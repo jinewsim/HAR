@@ -1,9 +1,10 @@
-// Official names and affiliations: 2026-1 HSU Academic Guide, p.13 (PDF p.14),
+import {OFFICIAL} from './official-data.js';
+// Official names and affiliations: 2026-1 HSU Academic Guide, p.13 (PDF p.15),
 // names as of 2026-01-20. Future Plus departments: official college page.
 // Keywords, field mapping and learning modules are HAR prototype interpretations.
 export const CATALOG = {year:2026,verified:'2026-12-01',basis:'2026-1학기 학업이수가이드 · 트랙명 2026.01.20 기준',guide:'https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do',policy:'https://www.hansung.ac.kr/hansung/6213/subview.do',future:'https://www.hansung.ac.kr/hansung/6088/subview.do',upcoming:'https://enter.hansung.ac.kr/api/file/get?path=board%2F%2F8e72d83c-bbb6-4d92-8754-7e97d6949483.pdf'};
 export const FIELDS = {
- data:{name:'데이터·통계',color:'#638567',skills:[1,2],icon:'chart'},
+ data:{name:'데이터·통계',color:'#5f7389',skills:[1,2],icon:'chart'},
  ai:{name:'AI·수학',color:'#9b87ae',skills:[0,2],icon:'sparkles'},
  web:{name:'소프트웨어',color:'#829bb1',skills:[0,2],icon:'code'},
  design:{name:'기획·디자인',color:'#d4a76a',skills:[2,3],icon:'layers'},
@@ -12,7 +13,7 @@ export const FIELDS = {
  engineering:{name:'공학·제조',color:'#7f93b6',skills:[1,2],icon:'code'},
  arts:{name:'예술·표현',color:'#ba8ea7',skills:[2,3],icon:'leaf'},
  global:{name:'언어·글로벌',color:'#b1a46e',skills:[0,4],icon:'book'},
- life:{name:'서비스·창업',color:'#8ca579',skills:[3,4],icon:'sparkles'}
+ life:{name:'서비스·창업',color:'#4e8dd0',skills:[3,4],icon:'sparkles'}
 };
 const groups=[
  ['크리에이티브인문예술대학','크리에이티브인문학부','human',[
@@ -64,6 +65,10 @@ export const TRACKS = Object.fromEntries(groups.flatMap(([college,faculty,field,
  const note=id==='entrepreneur'?'2026학년도 신설 · 2트랙으로만 선택 가능':id==='selfdesigned'?'자기설계전공 운영 절차와 승인 기준 확인 필요':special?`${special} · 일반 트랙 교차선택 대상으로 단정할 수 없어요`:'제1트랙은 소속 모집단위, 제2트랙은 교차선택 조건을 확인해 주세요';
  return [id,{name,college,faculty,kind,keywords,field:f,skills:FIELDS[f].skills,icon:FIELDS[f].icon,color:FIELDS[f].color,type:keywords.split('·').slice(0,2).join(' · '),desc:`${keywords} 분야의 배움을 탐색해요.`,note,special,source:college==='미래플러스대학'?CATALOG.future:CATALOG.guide,secondOnly:id==='entrepreneur'}];
 })));
+for(const [id,t] of Object.entries(OFFICIAL.extraUnits))TRACKS[id]={...t,skills:FIELDS[t.field].skills,color:FIELDS[t.field].color,icon:FIELDS[t.field].icon};
+for(const [id,t] of Object.entries(TRACKS)){
+ t.data=OFFICIAL.units[id];t.source=t.data?.sources.intro?.[0]?.url||t.data?.sources.curriculum?.[0]?.url||t.source;
+}
 export const COLLEGES=[...new Set(Object.values(TRACKS).map(t=>t.college))];
 export const FACULTIES=[...new Set(Object.values(TRACKS).filter(t=>!t.special).map(t=>t.faculty))];
-export function trackOptions(selected,includeAuto=true){return `${includeAuto?`<option value="auto" ${selected==='auto'?'selected':''}>직무에 따라 추천</option>`:''}${COLLEGES.map(college=>`<optgroup label="${college}">${Object.entries(TRACKS).filter(([id,t])=>t.college===college).map(([id,t])=>`<option value="${id}" ${selected===id?'selected':''}>${t.name}${t.special?' · 별도 대상':''}</option>`).join('')}</optgroup>`).join('')}`;}
+export function trackOptions(selected,includeAuto=true){return `${includeAuto?`<option value="auto" ${selected==='auto'?'selected':''}>직무에 따라 추천</option>`:''}${COLLEGES.map(college=>`<optgroup label="${college}">${Object.entries(TRACKS).filter(([id,t])=>t.college===college).map(([id,t])=>`<option value="${id}" ${selected===id?'selected':''}>${t.name}${t.special?' · 별도 대상':t.legacy?' · 기존 자료':''}</option>`).join('')}</optgroup>`).join('')}`;}
