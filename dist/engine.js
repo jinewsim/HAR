@@ -1,3 +1,4 @@
+import {schoolSourceUrl} from './school-reader.js';
 import {TRACKS,FIELDS,COLLEGES} from './catalog.js';
 import {CAREERS} from './careers.js';
 import {OFFICIAL} from './official-data.js';
@@ -17,7 +18,11 @@ export const PROGRAMS = [...OFFICIAL.programs, ...LEGACY_DATA.programs.map(p=>({
 export const courseMap = new Map(COURSES.map(c=>[c.id,c]));
 export function membership(c,unit) {const ms=(c.memberships||[]).filter(m=>m.unit===unit);return ms.find(m=>!m.source.includes('info.hansung'))||ms[0]||null;}
 export const semesterName = s => `${Math.ceil(s/2)}학년 ${s%2 ? 1:2}학기`;
-export const gradeValue = g=>({'A+':4.5,A:4,'B+':3.5,B:3,'C+':2.5,C:2,D:1,F:0})[g] ?? 0;
+export const gradeValue = g=>({'A+':4.5,A:4,'B+':3.5,B:3,'C+':2.5,C:2,'D+':1.5,D:1,F:0})[g] ?? 0;
+export const passedGrade=g=>g==='P'||gradeValue(g)>0;
+export function validSchoolCourse(c){try{return !!c&&/^school-[a-f0-9]{1,8}$/.test(c.id)&&typeof c.name==='string'&&c.name.trim().length>0&&c.name.length<=200&&typeof c.code==='string'&&c.code.length<=32&&Number.isFinite(c.credits)&&c.credits>=0&&c.credits<=10&&schoolSourceUrl(c.source)===c.source;}catch{return false;}}
+export function schoolCourseModel(c){return {...c,schoolImported:true,official:false,legacy:false,units:['all'],unit:'all',track:'all',skills:[0,0,0,0,0],prereq:[],earliest:1};}
+export function registerSchoolCourses(items=[]){if(!Array.isArray(items)||items.length>500||items.some(c=>!validSchoolCourse(c)))throw Error('학교 교과 이력 형식이 올바르지 않아요.');for(let i=COURSES.length-1;i>=0;i--)if(COURSES[i].schoolImported){courseMap.delete(COURSES[i].id);COURSES.splice(i,1);}for(const c of items){const model=schoolCourseModel(c);COURSES.push(model);courseMap.set(c.id,model);}}
 export function activitySemester(date,currentSemester,now=new Date()) {
   const currentYear=now.getFullYear()-(now.getMonth()<2?1:0),entryYear=currentYear-Math.floor((currentSemester-1)/2);
   const year=Number(date.slice(0,4)),month=Number(date.slice(5,7));
@@ -31,17 +36,20 @@ export function defaultState() {
 }
 export function validateState(s) {
   if(!s || ![2,3].includes(s.version) || typeof s.name!=='string' || s.name.length>30 || !JOBS[s.job] || !Number.isInteger(s.semester) || s.semester<1 || s.semester>8 || !['auto',...Object.keys(TRACKS)].includes(s.track) || ![6,9,12,15,18].includes(s.creditLimit) || !Number.isFinite(s.generalCredits) || s.generalCredits<0 || s.generalCredits>200 || !Array.isArray(s.records) || !Array.isArray(s.activities) || !Array.isArray(s.savedPlans) || !Array.isArray(s.checked)) return false;
-  if(s.records.length>COURSES.length || s.activities.length>500 || s.savedPlans.length>10) return false;
+  if(s.schoolCourses!==undefined&&(!Array.isArray(s.schoolCourses)||s.schoolCourses.length>500||s.schoolCourses.some(c=>!validSchoolCourse(c))||new Set(s.schoolCourses.map(c=>c.id)).size!==s.schoolCourses.length))return false;
+  const validationCourses=new Map([...COURSES.filter(c=>!c.schoolImported),...(s.schoolCourses||[]).map(schoolCourseModel)].map(c=>[c.id,c]));
+  if(s.records.length>validationCourses.size || s.activities.length>500 || s.savedPlans.length>10) return false;
   const seen = new Set();
-  for(const r of s.records) { if(!courseMap.has(r.course) || seen.has(r.course) || !['A+','A','B+','B','C+','C','D','F'].includes(r.grade) || !Number.isInteger(r.semester) || r.semester<1 || r.semester>s.semester || !Number.isFinite(r.hours) || r.hours<0 || r.hours>1000 || typeof r.id!=='string') return false; const c=courseMap.get(r.course);if(r.unit!==undefined&&(!TRACKS[r.unit]||c.official&&!c.units.includes(r.unit)))return false;if(r.category!==undefined&&!['전기','전필','전선','일선','교필','선필교','자율'].includes(r.category))return false;seen.add(r.course); }
+  for(const r of s.records) { if(!validationCourses.has(r.course) || seen.has(r.course) || !['A+','A','B+','B','C+','C','D+','D','F','P','NP'].includes(r.grade) || !Number.isInteger(r.semester) || r.semester<1 || r.semester>s.semester || !Number.isFinite(r.hours) || r.hours<0 || r.hours>1000 || typeof r.id!=='string') return false; const c=validationCourses.get(r.course);if(r.unit!==undefined&&(!TRACKS[r.unit]||c.official&&!c.units.includes(r.unit)))return false;if(r.category!==undefined&&!['전기','전필','전선','일선','교필','선필교','자율'].includes(r.category))return false;seen.add(r.course); }
   for(const a of s.activities) if(typeof a.id!=='string'|| typeof a.name!=='string' || a.name.length>200 || !Number.isFinite(a.hours) || a.hours<0 || a.hours>1000 || !Array.isArray(a.skills) || a.skills.length!==5 || a.skills.some(v=>!Number.isFinite(v)||v<0||v>40) || !['all',...Object.keys(FIELDS)].includes(a.track) || typeof a.date!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return false;
   if(s.secondaryTrack!==undefined&&!['auto',...Object.keys(TRACKS)].includes(s.secondaryTrack))return false;
   if(s.homeUnit!==undefined&&(typeof s.homeUnit!=='string'||s.homeUnit.length>80))return false;
-  if(s.savedPlans.some(p=>typeof p.id!=='string' || !JOBS[p.job] || !TRACKS[p.primary] || !TRACKS[p.secondary] || !['auto',...Object.keys(TRACKS)].includes(p.track) || ![6,9,12,15,18].includes(p.creditLimit) || typeof p.created!=='string' || !Number.isFinite(Date.parse(p.created)) || typeof p.label!=='string' || p.label.length>100 || !Array.isArray(p.terms) || p.terms.length>8 || !Number.isFinite(p.totalCredits) || p.totalCredits<0 || !Number.isFinite(p.readiness) || p.readiness<0 || p.readiness>100 || !Number.isFinite(p.forecast) || p.forecast<0 || p.forecast>100 || p.terms.some(t=>!Number.isInteger(t.semester) || t.semester<1 || t.semester>8 || !Number.isFinite(t.credits) || t.credits<0 || !Array.isArray(t.courses) || t.courses.length>32 || t.courses.some(id=>!courseMap.has(id)) || t.program&&!PROGRAMS.some(p=>p.id===t.program)))) return false;
-  if(s.checked.some(id=>!courseMap.has(id))) return false;
+  if(s.savedPlans.some(p=>typeof p.id!=='string' || !JOBS[p.job] || !TRACKS[p.primary] || !TRACKS[p.secondary] || !['auto',...Object.keys(TRACKS)].includes(p.track) || ![6,9,12,15,18].includes(p.creditLimit) || typeof p.created!=='string' || !Number.isFinite(Date.parse(p.created)) || typeof p.label!=='string' || p.label.length>100 || !Array.isArray(p.terms) || p.terms.length>8 || !Number.isFinite(p.totalCredits) || p.totalCredits<0 || !Number.isFinite(p.readiness) || p.readiness<0 || p.readiness>100 || !Number.isFinite(p.forecast) || p.forecast<0 || p.forecast>100 || p.terms.some(t=>!Number.isInteger(t.semester) || t.semester<1 || t.semester>8 || !Number.isFinite(t.credits) || t.credits<0 || !Array.isArray(t.courses) || t.courses.length>32 || t.courses.some(id=>!validationCourses.has(id)) || t.program&&!PROGRAMS.some(p=>p.id===t.program)))) return false;
+  if(s.checked.some(id=>!validationCourses.has(id))) return false;
   if(s.entryYear!==undefined&&(!Number.isInteger(s.entryYear)||s.entryYear<2000||s.entryYear>2030))return false;
   if(s.entryType!==undefined&&!['freshman','transfer'].includes(s.entryType))return false;
   if(s.expectedGraduation!==undefined&&!/^20\d{2}-(02|08)$/.test(s.expectedGraduation))return false;
+  if(s.schoolPointCarry&&(!/^20\d{2}[12]$/.test(s.schoolPointCarry.term)||!Number.isFinite(s.schoolPointCarry.points)||s.schoolPointCarry.points<0||s.schoolPointCarry.points>200||!String(s.schoolPointCarry.source).startsWith('https://hsportal.hansung.ac.kr/')))return false;
   if(s.pointBaseline!==undefined&&(!Number.isFinite(s.pointBaseline)||s.pointBaseline<0||s.pointBaseline>10000))return false;
   if(s.pointEntries!==undefined&&(!Array.isArray(s.pointEntries)||s.pointEntries.length>1000||s.pointEntries.some(p=>typeof p.id!=='string'||typeof p.name!=='string'||!p.name.trim()||p.name.length>200||!Number.isFinite(p.points)||p.points<0||p.points>200||!/^20\d{2}[12]$/.test(p.term)||typeof p.approved!=='boolean')))return false;
   if(s.generalBreakdown&&(['required','elective','free'].some(k=>!Number.isFinite(s.generalBreakdown[k])||s.generalBreakdown[k]<0||s.generalBreakdown[k]>200)||!Number.isInteger(s.generalBreakdown.areas)||s.generalBreakdown.areas<0||s.generalBreakdown.areas>5))return false;
@@ -51,7 +59,7 @@ export function validateState(s) {
 export function analyze(s) {
   let raw = [0,0,0,0,0], hours = Array(Object.keys(FIELDS).length).fill(0), credits=0, gradeSum=0;
   const completed = new Set();
-  for(const r of s.records) { const c=courseMap.get(r.course); if(!c) continue; const g=gradeValue(r.grade); if(g>0) { credits+=c.credits; completed.add(c.id); } gradeSum+=g*c.credits;
+  for(const r of s.records) { const c=courseMap.get(r.course); if(!c) continue; const g=gradeValue(r.grade); if(passedGrade(r.grade)) { credits+=c.credits; completed.add(c.id); } gradeSum+=g*c.credits;
     const weight=g/4.5; c.skills.forEach((v,i)=>raw[i]+=v*weight); const idx=Object.keys(FIELDS).indexOf(c.track); if(idx>=0) hours[idx]+=r.hours;
   }
   for(const a of s.activities) {a.skills.forEach((v,i)=>raw[i]+=v);const idx=Object.keys(FIELDS).indexOf(a.track);if(idx>=0)hours[idx]+=a.hours;}
@@ -61,7 +69,7 @@ export function analyze(s) {
   const readiness=Math.round(target.reduce((sum,v,i)=>sum+Math.min(1,scores[i]/v),0)/5*100);
   const strongest=scores.indexOf(Math.max(...scores));
   const need=gaps.indexOf(Math.max(...gaps));
-  const totalCourseCredits=s.records.reduce((sum,r)=>sum+(courseMap.get(r.course)?.credits||0),0);
+  const totalCourseCredits=s.records.filter(r=>!['P','NP'].includes(r.grade)).reduce((sum,r)=>sum+(courseMap.get(r.course)?.credits||0),0);
   const tracks=Object.entries(TRACKS).map(([id,t])=>({id,...t,fit:Math.min(98,Math.round(t.skills.reduce((sum,i)=>sum+scores[i],0)/2*.55+(JOBS[s.job].tracks.includes(id)?37:15))),priority:t.skills.reduce((sum,i)=>sum+gaps[i],0)})).sort((a,b)=>b.fit-a.fit);
   return {scores,target,gaps,readiness,strongest,need,hours,credits:credits+s.generalCredits,majorCredits:credits,gpa:totalCourseCredits?gradeSum/totalCourseCredits:0,completed,tracks,totalHours:s.records.reduce((sum,r)=>sum+r.hours,0)+s.activities.reduce((sum,a)=>sum+a.hours,0)};
 }
@@ -69,13 +77,13 @@ export function recommend(s) {
  const a=analyze(s),job=JOBS[s.job],primary=s.track==='auto'?job.tracks[0]:s.track,requested=s.secondaryTrack||'auto';
  const secondary=requested!=='auto'&&requested!==primary?requested:job.tracks.find(t=>t!==primary)||'web';
  const preferred=[primary,secondary],done=new Set(a.completed),terms=[];
- const earned=Object.fromEntries(preferred.map(u=>[u,s.records.filter(r=>gradeValue(r.grade)>0&&(r.unit||courseMap.get(r.course)?.unit)===u&&!courseMap.get(r.course)?.legacy).reduce((n,r)=>n+courseMap.get(r.course).credits,0)]));
+ const earned=Object.fromEntries(preferred.map(u=>[u,s.records.filter(r=>passedGrade(r.grade)&&(!r.category||['전기','전필','전선'].includes(r.category))&&(r.unit||courseMap.get(r.course)?.unit)===u&&!courseMap.get(r.course)?.legacy).reduce((n,r)=>n+courseMap.get(r.course).credits,0)]));
  const targets=Object.fromEntries(preferred.map(u=>[u,Math.max(39,earned[u])])),allocation={};
  const candidates=OFFICIAL.courses.filter(c=>c.units.some(u=>preferred.includes(u))&&!done.has(c.id));
  const now=new Date(),today=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),currentAcademicYear=now.getFullYear()-(now.getMonth()<2?1:0),entryYear=currentAcademicYear-Math.floor((s.semester-1)/2);
  const usedPrograms=new Set(s.activities.map(a=>a.program));
  const gradRequired=(c,u)=>(OFFICIAL.units[u]?.review?.graduationCoursePatterns||[]).some(p=>c.name.replace(/\s/g,'').toLowerCase().includes(p.replace(/\s/g,'').toLowerCase()));
- const gradSatisfied=new Set(preferred.filter(u=>s.records.some(r=>gradeValue(r.grade)>0&&(r.unit||courseMap.get(r.course)?.unit)===u&&gradRequired(courseMap.get(r.course),u))));
+ const gradSatisfied=new Set(preferred.filter(u=>s.records.some(r=>passedGrade(r.grade)&&(r.unit||courseMap.get(r.course)?.unit)===u&&gradRequired(courseMap.get(r.course),u))));
  const needsGrad=(c,u)=>!gradSatisfied.has(u)&&gradRequired(c,u);
  for(let sem=s.semester;sem<=8;sem++) {
   const termYear=entryYear+Math.floor((sem-1)/2),season=sem%2?1:2,termCode=String(termYear)+season;
@@ -94,7 +102,7 @@ export function recommend(s) {
 }
 export function projected(s,plan) {
   const copy=JSON.parse(JSON.stringify(s));
-  const seen=new Set(copy.records.filter(r=>r.grade!=='F').map(r=>r.course));
+  const seen=new Set(copy.records.filter(r=>passedGrade(r.grade)).map(r=>r.course));
   for(const t of plan.terms)for(const id of t.courses)if(!seen.has(id)) {copy.records=copy.records.filter(r=>r.course!==id);copy.records.push({id:`p-${id}`,course:id,grade:'B+',semester:t.semester,hours:30,unit:t.units?.[id]||courseMap.get(id)?.unit});seen.add(id);}
   return analyze(copy);
 }
