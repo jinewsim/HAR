@@ -1,0 +1,8 @@
+{
+  "name": "har-academic-replay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HAR 학습 리플레이 및 맞춤형 학업 로드맵 프로토타입",
+  "scripts": {"start": "node server.mjs", "test": "node --test tests/engine.test.mjs"}
+}
