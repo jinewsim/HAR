@@ -20,3 +20,10 @@ POST {{base}}/api/v1/analysis
 Content-Type: application/json
 
 {"state":{}}
+
+
+### 로컬 서버에 공개된 로드맵 조회
+GET http://127.0.0.1:8080/api/v1/public-roadmaps
+
+# 공개 등록·해제 요청의 입력/관리 토큰은 OpenAPI PublicRoadmapInput을 참고합니다.
+# 실제 개인 이력·계정·성적을 공개 요청에 넣지 않습니다.

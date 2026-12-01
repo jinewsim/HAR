@@ -40,7 +40,11 @@ export function TrackSelect({ value, onChange, allowAuto = true, label }) {
     <label className="field">
       {label}
       <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {allowAuto && <option value="auto">직무에 따라 추천</option>}
+        {allowAuto ? (
+          <option value="auto">직무에 따라 추천</option>
+        ) : (
+          <option value="">미등록 · 선택해 주세요</option>
+        )}
         {Object.entries(TRACKS).map(([id, t]) => (
           <option key={id} value={id}>
             {t.name}

@@ -1,3 +1,4 @@
+import { studentContext } from "./student-context.js";
 import { OFFICIAL } from "../data/official-data.js";
 import {
   courseMap,
@@ -20,6 +21,14 @@ export function schoolStableId(s) {
   return (n >>> 0).toString(16);
 }
 export function prepareSchoolImport(raw, state, defaultTerm = "") {
+  const academicContext = studentContext(state);
+  if (academicContext.enrolled)
+    state = {
+      ...state,
+      track: academicContext.primary,
+      secondaryTrack: academicContext.secondary,
+    };
+
   const packet = validateSchoolCapture(raw),
     entryYear = state.entryYear || 2025;
   const orderedTerms = [
@@ -157,6 +166,10 @@ export function applySchoolImport(state, draft, options = {}) {
       !/^20\d{2}[12]$/.test(r.term)
     )
       throw Error(`${r.name}의 학기와 재학 학기를 확인해 주세요.`);
+    if (r.requiresTrackReview && !r.unit)
+      throw Error(
+        `${r.name}의 인정 트랙을 학교 내역과 대조해 선택하거나 재학 트랙을 먼저 등록해 주세요.`,
+      );
     const index = copy.records.findIndex((x) => x.course === r.course);
     if (index >= 0 && !options.updateExisting) {
       skipped++;

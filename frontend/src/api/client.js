@@ -25,6 +25,12 @@ export async function request(path, body, { signal } = {}) {
 }
 export const api = {
   health: () => request("/health"),
+  publicRoadmaps: () => request("/public-roadmaps"),
+  publishRoadmap: (payload) => request("/public-roadmaps", payload),
+  withdrawRoadmap: (id, manageToken) =>
+    request(`/public-roadmaps/${encodeURIComponent(id)}/withdraw`, {
+      manageToken,
+    }),
   catalog: () => request("/catalog"),
   advice: (state, signal) =>
     request("/advice", { state: { ...state, name: "학습자" } }, { signal }),

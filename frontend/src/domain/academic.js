@@ -1,3 +1,4 @@
+import { studentContext } from "./student-context.js";
 import {
   COURSES,
   TRACKS,
@@ -92,7 +93,12 @@ export function graduationStats(s, plan = recommend(s)) {
     ];
     if (key) general[key] += courseMap.get(record.course)?.credits || 0;
   }
-  const major = [plan.primary, plan.secondary].map((unit) => {
+  const context = studentContext(s);
+  const major = (
+    context.enrolled
+      ? [context.primary, context.secondary]
+      : [plan.primary, plan.secondary]
+  ).map((unit) => {
     const counts = { basic: 0, required: 0, elective: 0, total: 0 };
     const recorded = [];
     for (const r of s.records) {

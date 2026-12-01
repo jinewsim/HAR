@@ -1,3 +1,4 @@
+import StudentContextBanner from "./StudentContextBanner.jsx";
 import React, { useState } from "react";
 import { pages } from "./Common.jsx";
 export default function Layout({
@@ -81,6 +82,7 @@ export default function Layout({
           </div>
         </header>
         <div className="content fade-in">
+          <StudentContextBanner state={state} onProfile={onProfile} />
           {children}
           <footer className="footer">
             <span>© 2026 HAR · HSU Academic Replay</span>

@@ -13,3 +13,4 @@ spring:
 har:
   catalog-path: ${HAR_CATALOG_PATH:classpath:catalog.json}
   openapi-path: ${HAR_OPENAPI_PATH:classpath:openapi.json}
+  public-roadmaps-path: ${HAR_PUBLIC_ROADMAPS_PATH:.local/public-roadmaps.json}

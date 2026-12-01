@@ -1,3 +1,4 @@
+import { studentContext } from "./student-context.js";
 export const ACTIVITY_TYPES = ["비교과", "교외", "상담", "기타"];
 export function planning(state) {
   return {
@@ -171,10 +172,16 @@ export function portfolioHtml(state, advice, courses, tracks) {
     p = reportPlanning(state, plan),
     table = (heads, rows) =>
       `<table><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const context = studentContext(state);
+  const academicLabel = context.firstYear
+    ? "1학년 트랙 탐색 중"
+    : context.enrolled
+      ? `${tracks[context.primary]?.name} + ${tracks[context.secondary]?.name} (직접 입력한 재학 트랙)`
+      : "재학 트랙 미등록 · 계획은 탐색용 가정";
   const gpa = (
     Math.floor((advice.analysis.gpa + Number.EPSILON) * 100) / 100
   ).toFixed(2);
-  return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(state.name)} 학업·진로 포트폴리오</title><style>body{max-width:1000px;margin:40px auto;padding:24px;font:15px/1.8 sans-serif;color:#203950}h1,h2{color:#0068b5}h2{margin-top:36px}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #d5e2ef;padding:8px;text-align:left}th{background:#edf5fc}p{white-space:pre-wrap}.note{color:#687e91;font-size:13px}@media print{body{margin:0;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}</style><body><h1>학업·진로 포트폴리오</h1><p>${esc(state.name)} · ${esc(state.homeUnit)} · ${state.entryYear}학년도 입학</p><p>이수 ${advice.analysis.credits}학점 · GPA ${gpa}/4.5 · 비교과 ${advice.points.total}/${advice.points.required}pt</p><h2>진로 목표</h2><p>${esc(p.goal || "미입력")}</p><h2>두 전공과 대표 로드맵</h2><p>${esc(tracks[plan?.primary || advice.roadmap.primary]?.name)} + ${esc(tracks[plan?.secondary || advice.roadmap.secondary]?.name)}</p><p>${esc(plan?.label || "저장된 대표 로드맵 없음")}</p>${table(
+  return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(state.name)} 학업·진로 포트폴리오</title><style>body{max-width:1000px;margin:40px auto;padding:24px;font:15px/1.8 sans-serif;color:#203950}h1,h2{color:#0068b5}h2{margin-top:36px}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #d5e2ef;padding:8px;text-align:left}th{background:#edf5fc}p{white-space:pre-wrap}.note{color:#687e91;font-size:13px}@media print{body{margin:0;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}</style><body><h1>학업·진로 포트폴리오</h1><p>${esc(state.name)} · ${esc(state.homeUnit)} · ${state.entryYear}학년도 입학</p><p>이수 ${advice.analysis.credits}학점 · GPA ${gpa}/4.5 · 비교과 ${advice.points.total}/${advice.points.required}pt</p><h2>재학 트랙과 설계 기준</h2><p>${esc(academicLabel)}</p><h2>진로 목표</h2><p>${esc(p.goal || "미입력")}</p><h2>두 전공과 대표 로드맵</h2><p>${esc(tracks[plan?.primary || advice.roadmap.primary]?.name)} + ${esc(tracks[plan?.secondary || advice.roadmap.secondary]?.name)}</p><p>${esc(plan?.label || "저장된 대표 로드맵 없음")}</p>${table(
     ["학기", "목표", "계획 교과", "계획 활동"],
     Array.from({ length: 8 }, (_, i) => {
       const sem = i + 1,

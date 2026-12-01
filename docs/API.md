@@ -46,3 +46,17 @@
 현재 API는 로컬 개발용이며 127.0.0.1에 바인딩합니다. JWT·세션·사용자 계정·DB·학생 레코드 CRUD는 미구현입니다. 기존 허용 Origin은 127.0.0.1/localhost의 5173과 8080입니다. 포트를 바꾸면 Vite와 필터도 함께 수정합니다. 인증이 없는 서버를 외부에 공개하는 배포 구성은 포함하지 않습니다.
 
 학교 공식 API와 LLM API를 호출하지 않습니다. 현재 학교 내역은 사용자가 복사한 표와 저장한 HAR JSON으로 가져옵니다. 개인 데이터를 보내는 외부 API 예시는 제공하지 않습니다.
+
+## 진로로드맵 공개·추천
+
+`GET /public-roadmaps`는 `{items, scope:"local-server"}`를 반환합니다. 관리 토큰은 반환하지 않습니다. `POST /public-roadmaps`는 OpenAPI의 PublicRoadmapInput을 받습니다. id(UUID)와 작성 브라우저가 생성한 64~128자 manageToken, 제목·소개·직무·두 트랙·학점 상한·학기별 공식 교과 ID·선택한 활동 이름/구분/학기만 허용합니다. 이름·성적·이수 원본·학번·증빙·성찰 등 추가 필드는 422로 거부합니다.
+
+등록 결과는 로컬 서버의 `backend/.local/public-roadmaps.json`에 영구 저장하며 Git에서 제외합니다. HAR_PUBLIC_ROADMAPS_PATH로 경로를 바꿀 수 있습니다. 관리 토큰은 SHA-256 해시로만 저장합니다. 최대 100개이며 초과하면 409/PUBLIC_LIMIT입니다. 같은 id·토큰의 재요청은 기존 항목을 반환하므로 응답 유실 후 재시도할 수 있습니다. 다른 토큰으로 같은 ID를 쓰면 409/PUBLIC_ID_CONFLICT입니다.
+
+`POST /public-roadmaps/{id}/withdraw`에 `{manageToken}`을 보내면 공개 목록에서 제외합니다. 토큰 불일치는 403/PUBLIC_OWNER_DENIED, 없는 ID는 404/PUBLIC_NOT_FOUND입니다. 데이터는 비공개로 보관하고 동일 id·토큰으로 재등록하면 다시 공개합니다. 파일 쓰기 실패는 503/PUBLIC_STORE_UNAVAILABLE입니다. 작성 권한은 브라우저의 별도 관리 저장소에 보관되며 개인 기록 JSON 내보내기에 포함하지 않습니다. 계정 복구·중앙 사용자 인증은 없습니다.
+
+추천순 정렬은 브라우저에서 직무 일치, 추천 트랙 중복, GAP 보완 교과를 비교합니다. 확률·취업률·인기도를 생성하지 않습니다. HAR 예시는 직무별 공식 교과 기반 탐색안이며 실제 학생 사례·학교 승인 표준안과 구분합니다. ‘내 이력에 맞춰 적용’은 직무·트랙·학점 상한만 가져오고 교과를 재추천합니다. 개인 이수·활동·목표·저장 계획을 덮어쓰지 않습니다. 공개 범위는 같은 로컬 서버이며 인터넷 공개 배포는 포함하지 않습니다.
+
+StudentState의 enrollment는 직접 입력한 재학 트랙을 뜻합니다. 1~2학기는 탐색, 3학기부터 등록된 재학 트랙 기준이 기본입니다. trackScenario=compare는 후보 조합으로 추천하되 graduation.major는 재학 트랙 기준을 유지합니다. 기존 track/secondaryTrack은 관심·비교 후보이며 재학 트랙을 자동 변경하지 않습니다. source=school-login 등 구현되지 않은 출처는 422로 거부합니다.
+
+자동 제2트랙 추천은 제1트랙과 같은 단과대학을 우선합니다. 명시한 secondaryTrack과 enrollment는 임의 변경하지 않습니다. 공개 목록 API는 전체 공개 자료를 제공하며, HAR 추천 단계에서는 2학년 이상의 재학 두 트랙 조합 일치를 강제합니다.

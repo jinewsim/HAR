@@ -3,7 +3,7 @@
   "info": {
     "title": "HAR HSU Academic Replay API",
     "version": "1.0.0",
-    "description": "현재 구현한 로컬 Spring Boot API. 학교 공식 API·AI API·DB·SSO 연동은 미구현. 학업 상태는 요청마다 계산하고 저장하지 않습니다."
+    "description": "현재 구현한 로컬 Spring Boot API. 학교 공식 API·AI API·DB·SSO 연동은 미구현. 학업 상태는 요청마다 계산하고 저장하지 않습니다. 공개 로드맵만 로컬 파일에 저장하며 개인 학업 상태의 계산 API는 비저장입니다."
   },
   "servers": [
     {
@@ -1455,6 +1455,286 @@
           }
         }
       }
+    },
+    "/api/v1/public-roadmaps": {
+      "get": {
+        "operationId": "listPublicRoadmaps",
+        "summary": "로컬 서버에 공개된 로드맵 목록",
+        "description": "같은 로컬 서버를 사용하는 브라우저에 공유됩니다. 인터넷 공개 배포가 아닙니다. HAR 예시는 프론트에서 별도로 구성하며 사용자 공개 자료와 구분합니다.",
+        "responses": {
+          "200": {
+            "description": "관리 토큰·개인 학업기록을 포함하지 않는 공개 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["items", "scope"],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PublicRoadmap"
+                          }
+                        },
+                        "scope": {
+                          "type": "string",
+                          "const": "local-server"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishPublicRoadmap",
+        "summary": "검토한 로드맵 공개",
+        "description": "명시한 허용 필드만 영구 저장. 이름·성적·학번·증빙·학교 원본은 받지 않습니다. id+관리 토큰으로 동일 요청 재시도 가능. 관리 토큰은 작성 브라우저가 보관합니다.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicRoadmapInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "공개 완료 또는 같은 ID·토큰의 재시도",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublicRoadmap"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "출처 또는 관리 토큰 불일치",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "공개 계획 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID 충돌 또는 최대 100개",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "본문 제한 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "허용하지 않은 필드·교과·학기·입력",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "공개 저장소 쓰기 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public-roadmaps/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawPublicRoadmap",
+        "summary": "작성 브라우저의 관리 토큰으로 공개 해제",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["manageToken"],
+                "properties": {
+                  "manageToken": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 128,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "공개 해제. 비공개 보관되어 복구 가능",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "withdrawn": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "출처 또는 관리 토큰 불일치",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "공개 계획 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID 충돌 또는 최대 100개",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "본문 제한 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "허용하지 않은 필드·교과·학기·입력",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "공개 저장소 쓰기 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2222,6 +2502,15 @@
           },
           "planning": {
             "$ref": "#/components/schemas/AcademicPlanning"
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/EnrolledTracks"
+          },
+          "trackScenario": {
+            "type": "string",
+            "enum": ["enrolled", "compare"],
+            "default": "enrolled",
+            "description": "등록된 재학 트랙 추천 또는 별도 트랙 변경 비교. 비교 중에도 졸업 현황은 재학 트랙 기준."
           }
         },
         "required": [
@@ -2353,6 +2642,231 @@
             "items": {
               "$ref": "#/components/schemas/PlannedActivity"
             }
+          }
+        }
+      },
+      "PublicRoadmapInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "manageToken",
+          "title",
+          "summary",
+          "job",
+          "primary",
+          "secondary",
+          "creditLimit",
+          "terms",
+          "activities"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manageToken": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 128,
+            "writeOnly": true
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "job": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "string"
+          },
+          "secondary": {
+            "type": "string"
+          },
+          "creditLimit": {
+            "type": "integer",
+            "enum": [6, 9, 12, 15, 18]
+          },
+          "terms": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["semester", "courses"],
+              "properties": {
+                "semester": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "courses": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "activities": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["semester", "type", "name"],
+              "properties": {
+                "semester": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["비교과", "교외", "상담", "기타"]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      },
+      "PublicRoadmap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "job": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "string"
+          },
+          "secondary": {
+            "type": "string"
+          },
+          "creditLimit": {
+            "type": "integer",
+            "enum": [6, 9, 12, 15, 18]
+          },
+          "terms": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["semester", "courses"],
+              "properties": {
+                "semester": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "courses": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "activities": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["semester", "type", "name"],
+              "properties": {
+                "semester": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["비교과", "교외", "상담", "기타"]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "const": "student"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "job",
+          "primary",
+          "secondary",
+          "creditLimit",
+          "terms",
+          "activities",
+          "created",
+          "source"
+        ]
+      },
+      "EnrolledTracks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["primary", "secondary", "source", "confirmedAt"],
+        "description": "2학년 이후 직접 확인해 입력한 재학 트랙. 희망/비교 트랙과 별개. 현재 source는 manual만 허용. 학교 로그인 연동 정보가 아님. 동일전공·단일트랙 예외는 현재 모델에서 지원하지 않음.",
+        "properties": {
+          "primary": {
+            "type": "string"
+          },
+          "secondary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "const": "manual"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

@@ -204,15 +204,15 @@ final class SchoolImportPreview {
       if (official && Set.of("전기", "전필", "전선").contains(t(c, "category"))) {
         String allocated =
             c.path("trackOrder").asInt() == 1
-                ? t(state, "track")
-                : c.path("trackOrder").asInt() == 2 ? t(state, "secondaryTrack") : "";
+                ? (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"primary"):t(state,"track"))
+                : c.path("trackOrder").asInt() == 2 ? (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"secondary"):t(state,"secondaryTrack")) : "";
         String unit =
             has(match.path("units"), allocated)
                 ? allocated
-                : has(match.path("units"), t(state, "track"))
-                    ? t(state, "track")
-                    : has(match.path("units"), t(state, "secondaryTrack"))
-                        ? t(state, "secondaryTrack")
+                : has(match.path("units"), (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"primary"):t(state,"track")))
+                    ? (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"primary"):t(state,"track"))
+                    : has(match.path("units"), (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"secondary"):t(state,"secondaryTrack")))
+                        ? (state.path("semester").asInt()>2 && state.path("enrollment").isObject()?t(state.path("enrollment"),"secondary"):t(state,"secondaryTrack"))
                         : match.path("units").path(0).asText();
         r.put("unit", unit);
       }

@@ -106,15 +106,23 @@ export default function Tracks({ state, update }) {
               <button
                 className={`btn small-btn ${state.track === id ? "primary" : ""}`}
                 disabled={t.secondOnly}
-                onClick={() => update((s) => ({ ...s, track: id }))}
+                onClick={() =>
+                  update((s) => ({ ...s, track: id, trackScenario: "compare" }))
+                }
               >
-                1트랙 선택
+                관심·비교 1트랙
               </button>
               <button
                 className={`btn small-btn ${state.secondaryTrack === id ? "primary" : ""}`}
-                onClick={() => update((s) => ({ ...s, secondaryTrack: id }))}
+                onClick={() =>
+                  update((s) => ({
+                    ...s,
+                    secondaryTrack: id,
+                    trackScenario: "compare",
+                  }))
+                }
               >
-                2트랙 선택
+                관심·비교 2트랙
               </button>
             </div>
           </article>

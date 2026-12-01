@@ -20,3 +20,5 @@ __pycache__/
 
 .openai/
 frontend/src/data/official-data.js
+
+backend/.local/

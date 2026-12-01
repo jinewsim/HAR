@@ -1,3 +1,4 @@
+import { studentContext } from "../domain/student-context.js";
 import React, { useState } from "react";
 import {
   prepareSchoolImport,
@@ -14,14 +15,21 @@ export default function Connect({ state, update, advice, notify }) {
     [overwrite, setOverwrite] = useState(false);
   function review(packet) {
     try {
-      const p = advice.roadmap;
-      setDraft(
-        prepareSchoolImport(packet, {
-          ...state,
-          track: p.primary,
-          secondaryTrack: p.secondary,
-        }),
-      );
+      const context = studentContext(state);
+      const prepared = prepareSchoolImport(packet, {
+        ...state,
+        track: context.enrolled ? context.primary : "auto",
+        secondaryTrack: context.enrolled ? context.secondary : "auto",
+      });
+      if (!context.enrolled)
+        for (const row of prepared.courses) {
+          if (row.official && ["전기", "전필", "전선"].includes(row.category)) {
+            row.unit = null;
+            row.requiresTrackReview = true;
+            row.warning += " · 재학 트랙 미확인: 인정 트랙 직접 확인 필요";
+          }
+        }
+      setDraft(prepared);
       setMode("review");
       setError("");
     } catch (e) {
@@ -346,6 +354,7 @@ export default function Connect({ state, update, advice, notify }) {
                                   })
                                 }
                               >
+                                <option value="">인정 트랙 확인 필요</option>
                                 {courseMap.get(r.course).units.map((u) => (
                                   <option key={u} value={u}>
                                     {TRACKS[u].name}

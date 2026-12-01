@@ -1,3 +1,4 @@
+import { planMatchesEnrollment } from "../domain/student-context.js";
 import React, { useState } from "react";
 import { COURSES, semesterName } from "../domain/engine.js";
 import {
@@ -18,6 +19,12 @@ export default function Dashboard({ state, update, advice, navigate }) {
         title="계획과 실적을 한눈에"
         description="저장한 대표 로드맵과 실제 이수·활동 기록을 비교합니다."
       />
+      {!planMatchesEnrollment(state, plan) && (
+        <p className="notice orange">
+          선택한 대표 로드맵은 현재 재학 트랙과 다른 조합입니다. 현재 트랙
+          기준으로 계획을 저장하거나 비교안임을 확인하세요.
+        </p>
+      )}
       <section className="card">
         <div className="form-row">
           <label className="field">

@@ -1,37 +1,45 @@
+import CareerRecommendations from "../components/CareerRecommendations.jsx";
+import { chooseCareer } from "../domain/career-recommendations.js";
 import React from "react";
 import { JOBS, SKILLS } from "../domain/engine.js";
 import { Heading, Radar } from "../components/Common.jsx";
-export default function Competency({ state, update, advice }) {
+export default function Competency({
+  state,
+  update,
+  advice,
+  navigate,
+  notify,
+}) {
   const a = advice.analysis;
   return (
     <>
       <Heading
-        title="나의 목표와 지금, 그 사이의 가능성"
-        description="희망 직무에 필요한 역량과 현재 기록을 비교해 학습 방향을 찾습니다."
+        title="내 트랙에서, 나의 직무로"
+        description="트랙과 연결된 직무를 찾고, 선택한 목표에 필요한 역량을 확인하세요."
       />
-      <section className="card">
-        <label className="field">
-          희망 직무
-          <select
-            value={state.job}
-            onChange={(e) => update((s) => ({ ...s, job: e.target.value }))}
-          >
-            {Object.entries(JOBS).map(([id, j]) => (
-              <option key={id} value={id}>
-                {j.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p>{JOBS[state.job].description}</p>
-      </section>
-      <div className="grid-2">
+      <CareerRecommendations
+        state={state}
+        analysis={a}
+        navigate={navigate}
+        onChoose={(job) => {
+          update((s) => chooseCareer(s, job));
+          notify(
+            `${JOBS[job].name}를 목표로 선택했어요. 재학 트랙은 유지됩니다.`,
+          );
+          requestAnimationFrame(() =>
+            document
+              .getElementById("competency-gap")
+              ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          );
+        }}
+      />
+      <div className="grid-2" id="competency-gap">
         <section className="card">
           <h2>현재와 목표의 역량 비교</h2>
           <Radar analysis={a} />
         </section>
         <section className="card">
-          <h2>역량 GAP</h2>
+          <h2>{JOBS[state.job].name} · 역량 GAP</h2>
           {SKILLS.map((s, i) => (
             <div className="har-gap" key={s}>
               <b>{s}</b>

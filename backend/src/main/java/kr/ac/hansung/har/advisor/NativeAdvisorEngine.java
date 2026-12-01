@@ -153,6 +153,13 @@ final class NativeAdvisorEngine {
       for (JsonNode skill : a.path("skills")) require(bounded(skill, 0, 40));
     }
     if (state.has("secondaryTrack")) require(validTrack(t(state, "secondaryTrack")));
+    if(state.has("trackScenario")) require(Set.of("enrolled","compare").contains(t(state,"trackScenario")));
+    if(state.has("enrollment")) {
+      JsonNode e=state.path("enrollment");
+      require(e.isObject() && data.path("tracks").has(t(e,"primary")) && data.path("tracks").has(t(e,"secondary")) && !t(e,"primary").equals(t(e,"secondary")) && t(e,"source").equals("manual"));
+      try { Instant.parse(t(e,"confirmedAt")); } catch(Exception ex) { require(false); }
+    }
+
     if (state.has("entryYear"))
       require(
           state.path("entryYear").isIntegralNumber()
@@ -343,6 +350,26 @@ final class NativeAdvisorEngine {
 
   record Choice(JsonNode course, String unit, double priority) {}
 
+  boolean hasEnrollment() { return state.path("semester").asInt()>2 && state.path("enrollment").isObject(); }
+
+  String automaticSecondary(String primary,JsonNode job) {
+    JsonNode base=data.path("tracks").path(primary);
+    List<String> eligible=new ArrayList<>(),peers=new ArrayList<>();
+    data.path("tracks").fields().forEachRemaining(e->{String id=e.getKey();JsonNode t=e.getValue();if(!id.equals(primary)&&!t.path("legacy").asBoolean()&&!id.equals("selfdesigned")&&(t.path("special").asText().isEmpty()||t.path("college").equals(base.path("college")))){eligible.add(id);if(t.path("college").equals(base.path("college")))peers.add(id);}});
+    String best="";int bestScore=Integer.MIN_VALUE;
+    for(String id:peers.isEmpty()?eligible:peers) {
+      JsonNode candidate=data.path("tracks").path(id);int score=0,index=0;
+      for(JsonNode track:job.path("tracks")){if(track.asText().equals(id))score+=1000-index;index++;}
+      if(candidate.path("faculty").equals(base.path("faculty")))score+=100;
+      if(candidate.path("field").equals(base.path("field")))score+=50;
+      for(JsonNode skill:candidate.path("skills"))for(JsonNode x:base.path("skills"))if(skill.equals(x))score+=10;
+      if(score>bestScore){best=id;bestScore=score;}
+    }
+    if(!best.isEmpty())return best;
+    for(JsonNode track:job.path("tracks"))if(!track.asText().equals(primary))return track.asText();
+    return primary.equals("web")?"mobile":"web";
+  }
+
   ObjectNode roadmap() {
     JsonNode a = analysis(), job = data.path("jobs").path(t(state, "job"));
     String
@@ -352,14 +379,9 @@ final class NativeAdvisorEngine {
                 : t(state, "track"),
         requested = state.path("secondaryTrack").asText("auto"),
         secondary = requested;
-    if (requested.equals("auto") || requested.equals(primary)) {
-      secondary = "web";
-      for (JsonNode track : job.path("tracks"))
-        if (!track.asText().equals(primary)) {
-          secondary = track.asText();
-          break;
-        }
-    }
+    if(t(state,"track").equals("auto"))for(JsonNode track:job.path("tracks"))if(data.path("tracks").path(track.asText()).path("faculty").asText().equals(t(state,"homeUnit"))){primary=track.asText();break;}
+    if(requested.equals("auto") || requested.equals(primary))secondary=automaticSecondary(primary,job);
+    if(hasEnrollment() && !t(state,"trackScenario").equals("compare")) { primary=t(state.path("enrollment"),"primary"); secondary=t(state.path("enrollment"),"secondary"); }
     List<String> preferred = List.of(primary, secondary);
     Set<String> done = new HashSet<>(), satisfied = new HashSet<>(), usedPrograms = new HashSet<>();
     a.path("completed").forEach(x -> done.add(x.asText()));
@@ -409,7 +431,7 @@ final class NativeAdvisorEngine {
                     + (t(m, "category").equals("전필")
                         ? 3000
                         : t(m, "category").equals("전기") ? 2500 : 1000)
-                    + (u.equals(primary) ? 120 : 0)
+                    + (u.equals(preferred.get(0)) ? 120 : 0)
                     + (targets.get(u) - earned.get(u)) * 5;
             for (int i = 0; i < 5; i++)
               priority += c.path("skills").path(i).asDouble() * a.path("gaps").path(i).asDouble();
@@ -614,7 +636,8 @@ final class NativeAdvisorEngine {
     int legacy = 0;
     for (JsonNode r : state.path("records"))
       if (courses.get(t(r, "course")).path("legacy").asBoolean()) legacy++;
-    for (String u : List.of(t(plan, "primary"), t(plan, "secondary"))) {
+    List<String> graduationTracks=hasEnrollment()?List.of(t(state.path("enrollment"),"primary"),t(state.path("enrollment"),"secondary")):List.of(t(plan,"primary"),t(plan,"secondary"));
+    for (String u : graduationTracks) {
       ObjectNode counts =
           M.createObjectNode()
               .put("unit", u)

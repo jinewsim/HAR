@@ -1,9 +1,11 @@
+import { studentContext } from "../domain/student-context.js";
 import React from "react";
 import { TRACKS } from "../domain/engine.js";
 import { OFFICIAL } from "../data/official-data.js";
 import { Heading, gpaText } from "../components/Common.jsx";
 export default function Graduation({ state, update, advice }) {
-  const g = advice.graduation;
+  const g = advice.graduation,
+    context = studentContext(state);
   return (
     <>
       <Heading
@@ -43,7 +45,17 @@ export default function Graduation({ state, update, advice }) {
           </section>
         ))}
       </div>
-      <h2>두 트랙의 전공 이수 현황</h2>
+      <h2>
+        {context.enrolled
+          ? "재학 트랙의 전공 이수 현황"
+          : "관심 트랙 기준의 참고 현황"}
+      </h2>
+      {!context.enrolled && (
+        <p className="notice">
+          아직 재학 트랙이 확인되지 않았습니다. 아래 전공 현황은 탐색 중인
+          조합의 가정이며 확정된 졸업 부족 학점이 아닙니다.
+        </p>
+      )}
       <div className="grid-2">
         {g.major.map((m) => (
           <section className="card" key={m.unit}>

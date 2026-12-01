@@ -1,3 +1,4 @@
+import { validEnrollment, recommendationTracks } from "./student-context.js";
 import { validPlanning, validActivityDetails } from "./academic-plan.js";
 import { schoolSourceUrl } from "./school-parser.js";
 import { TRACKS, FIELDS, COLLEGES } from "../data/catalog.js";
@@ -193,7 +194,7 @@ export function defaultState() {
   };
 }
 export function validateState(s) {
-  if (!s || !validPlanning(s)) return false;
+  if (!s || !validPlanning(s) || !validEnrollment(s)) return false;
   if (
     !s ||
     ![2, 3].includes(s.version) ||
@@ -475,13 +476,8 @@ export function analyze(s) {
 }
 export function recommend(s) {
   const a = analyze(s),
-    job = JOBS[s.job],
-    primary = s.track === "auto" ? job.tracks[0] : s.track,
-    requested = s.secondaryTrack || "auto";
-  const secondary =
-    requested !== "auto" && requested !== primary
-      ? requested
-      : job.tracks.find((t) => t !== primary) || "web";
+    job = JOBS[s.job];
+  const { primary, secondary } = recommendationTracks(s, job);
   const preferred = [primary, secondary],
     done = new Set(a.completed),
     terms = [];
