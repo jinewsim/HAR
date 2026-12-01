@@ -1,0 +1,18 @@
+{
+  "schema": "har.school.capture",
+  "version": 1,
+  "source": "https://info.hansung.ac.kr/",
+  "capturedAt": "2026-12-01T00:00:00Z",
+  "courses": [
+    {
+      "code": "SYNTH001",
+      "name": "합성 교양 예시",
+      "credits": 2,
+      "grade": "P",
+      "term": "20261",
+      "category": "교필"
+    }
+  ],
+  "points": [],
+  "issues": []
+}

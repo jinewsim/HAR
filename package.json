@@ -1,12 +1,16 @@
 {
-  "name": "har-academic-replay",
-  "version": "1.0.0",
+  "name": "hsu-advisor",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "HAR 학습 리플레이 및 맞춤형 학업 로드맵 프로토타입",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "build": "node scripts/package-helper.mjs && node scripts/build-site.mjs"
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs",
+    "build": "npm run prepare:data && npm --prefix frontend run build",
+    "test:core": "node pipeline/sync-official.mjs && node --test frontend/tests/*.test.mjs",
+    "test:backend": "node scripts/gradle.mjs test",
+    "test": "node scripts/check.mjs",
+    "prepare:data": "node pipeline/sync-official.mjs && node pipeline/compile-catalog.mjs",
+    "format": "frontend/node_modules/.bin/prettier --write frontend/src frontend/vite.config.js scripts pipeline docs README.md"
   }
 }

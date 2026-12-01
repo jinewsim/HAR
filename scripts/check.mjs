@@ -1,0 +1,21 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../", import.meta.url));
+for (const args of [
+  ["pipeline/sync-official.mjs"],
+  [
+    "--test",
+    "frontend/tests/engine.test.mjs",
+    "frontend/tests/school.test.mjs",
+    "frontend/tests/priority.test.mjs",
+  ],
+  ["pipeline/compile-catalog.mjs"],
+  ["scripts/gradle.mjs", "test", "--console=plain"],
+]) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: root,
+    stdio: "inherit",
+    windowsHide: true,
+  });
+  if (result.status !== 0) process.exit(result.status || 1);
+}

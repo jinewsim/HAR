@@ -1,0 +1,291 @@
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+a {
+  overflow-wrap: anywhere;
+}
+.card {
+  margin-bottom: 22px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+.har-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.har-table-wrap {
+  overflow: auto;
+  max-height: 65vh;
+}
+.har-table-wrap .data-table {
+  min-width: 650px;
+}
+.data-table td small {
+  display: block;
+  color: #7b8ea3;
+  margin-top: 5px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d5e2ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #29445d;
+}
+.field select {
+  min-width: 0;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 20px;
+  accent-color: #287fca;
+  margin: 12px 0;
+}
+progress::-webkit-progress-bar {
+  background: #e9f1f9;
+  border-radius: 20px;
+}
+progress::-webkit-progress-value {
+  background: #287fca;
+  border-radius: 20px;
+}
+.har-track-summary {
+  border-bottom: 1px solid #e7eef5;
+  padding: 17px 0;
+}
+.har-bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 60px;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+.har-gap {
+  margin: 20px 0;
+}
+.har-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.har-course-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #e7eef5;
+}
+.har-course-item small {
+  display: block;
+  margin: 8px 0;
+  color: #6d8196;
+}
+.har-requirement {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+.har-requirement progress {
+  grid-column: 1/-1;
+}
+.har-file-input {
+  display: none;
+}
+.nav-glyph {
+  font-size: 20px;
+  width: 24px;
+}
+.har-hero-orbit {
+  width: 260px;
+  height: 260px;
+  border: 1px solid #b8d4ef;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow:
+    0 0 0 28px #d5e7f560,
+    0 0 0 56px #e7f1fa70;
+  color: #286daf;
+  margin: 15px 55px;
+}
+.har-hero-orbit b {
+  font-size: 72px;
+}
+.har-hero-orbit small {
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 42px;
+  background: #eff6fd;
+}
+.hero h2 {
+  font-size: 36px;
+  line-height: 1.5;
+}
+.hero p {
+  margin: 18px 0;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.modal .data-table input:not([type="checkbox"]) {
+  min-width: 75px;
+  width: 90px;
+  padding: 6px;
+}
+.modal h3 {
+  margin: 24px 0 12px;
+}
+.modal form {
+  margin-top: 20px;
+}
+.catalog-actions {
+  gap: 8px;
+}
+.check-field {
+  margin: 14px 0;
+}
+.record-top {
+  gap: 12px;
+  margin: 20px 0;
+}
+.react-error {
+  padding: 60px;
+}
+.catalog-name {
+  text-align: left;
+}
+.page-heading h1 {
+  overflow-wrap: anywhere;
+}
+.metric-value {
+  font-size: 29px;
+}
+h2,
+h3 {
+  line-height: 1.5;
+}
+.card p {
+  line-height: 1.8;
+  margin-top: 10px;
+}
+.catalog-card .catalog-keywords {
+  min-height: 70px;
+}
+.har-table-wrap button {
+  margin-right: 10px;
+}
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .har-roadmap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .har-hero-orbit {
+    width: 180px;
+    height: 180px;
+    margin: 10px 20px;
+  }
+  .hero h2 {
+    font-size: 29px;
+  }
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 25px;
+  }
+  .har-hero-orbit {
+    display: none;
+  }
+  .har-roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+  .har-bar {
+    grid-template-columns: 95px 1fr 45px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .metric-value {
+    font-size: 23px;
+  }
+  .form-row {
+    display: flex;
+    flex-direction: column;
+  }
+  .field {
+    width: 100%;
+  }
+  .topbar-right .demo-badge {
+    display: none;
+  }
+  .breadcrumb {
+    font-size: 12px;
+  }
+}
+@media print {
+  .sidebar,
+  .topbar,
+  .har-actions,
+  .btn,
+  .footer {
+    display: none !important;
+  }
+  .main {
+    margin: 0 !important;
+  }
+  .har-roadmap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .card {
+    break-inside: avoid;
+  }
+}
+
+.hero .btn.primary {
+  background: #0068b5;
+  color: white;
+  border-color: #0068b5;
+}
+.hero .btn.primary:hover {
+  background: #00599c;
+}
+.nav-glyph {
+  flex-shrink: 0;
+}
+.nav-item span:last-child {
+  text-align: left;
+}
+
+.no-print{display:flex}.card textarea{white-space:pre-wrap}.card p{overflow-wrap:anywhere}@media print{.no-print{display:none!important}.har-table-wrap{max-height:none;overflow:visible}.content{padding:10px!important}}

@@ -1,0 +1,32 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "예시학생",
+    "semester": 6,
+    "entryYear": 2022,
+    "entryType": "freshman",
+    "expectedGraduation": "2028-02",
+    "job": "data",
+    "track": "vr",
+    "secondaryTrack": "web",
+    "homeUnit": "컴퓨터공학부",
+    "creditLimit": 12,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": []
+  }
+}

@@ -1,0 +1,22 @@
+@base = http://127.0.0.1:8080
+
+### 서비스 상태
+GET {{base}}/api/v1/health
+
+### 현재 안내 트랙
+GET {{base}}/api/v1/tracks?kind=트랙&page=1&pageSize=50
+
+### 웹공학 교과
+GET {{base}}/api/v1/courses?track=web&page=1&pageSize=50
+
+### 통합 분석 (합성 예시만 사용)
+POST {{base}}/api/v1/advice
+Content-Type: application/json
+
+< ./examples/advice-request.json
+
+### 잘못된 학업 상태
+POST {{base}}/api/v1/analysis
+Content-Type: application/json
+
+{"state":{}}

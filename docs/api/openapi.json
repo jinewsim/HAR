@@ -1,0 +1,2361 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HAR HSU Academic Replay API",
+    "version": "1.0.0",
+    "description": "현재 구현한 로컬 Spring Boot API. 학교 공식 API·AI API·DB·SSO 연동은 미구현. 학업 상태는 요청마다 계산하고 저장하지 않습니다."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Spring Boot 로컬"
+    },
+    {
+      "url": "http://127.0.0.1:5173",
+      "description": "Vite 프록시"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "서비스 상태",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Health"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local"
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "summary": "공식 자료 메타데이터",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Catalog"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local"
+      }
+    },
+    "/api/v1/tracks": {
+      "get": {
+        "operationId": "listTracks",
+        "summary": "전공 탐색 목록",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "college",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/tracks/{id}": {
+      "get": {
+        "operationId": "getTrack",
+        "summary": "전공 상세",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "vr"
+          }
+        ]
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "operationId": "listCourses",
+        "summary": "공식 교과 목록",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/programs": {
+      "get": {
+        "operationId": "listPrograms",
+        "summary": "수집한 비교과 공고",
+        "tags": ["공개 자료"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local"
+      }
+    },
+    "/api/v1/analysis": {
+      "post": {
+        "operationId": "analyzeState",
+        "summary": "학습·직무 GAP 분석",
+        "tags": ["분석"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Analysis"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roadmaps": {
+      "post": {
+        "operationId": "recommendRoadmap",
+        "summary": "두 전공 학업 로드맵",
+        "tags": ["분석"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Roadmap"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/graduation": {
+      "post": {
+        "operationId": "checkGraduation",
+        "summary": "졸업요건 참고 현황",
+        "tags": ["분석"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Graduation"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advice": {
+      "post": {
+        "operationId": "getAdvice",
+        "summary": "화면용 통합 분석",
+        "tags": ["분석"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Advice"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/preview": {
+      "post": {
+        "operationId": "previewSchoolImport",
+        "summary": "학교 내역 미리보기",
+        "tags": ["분석"],
+        "responses": {
+          "200": {
+            "description": "성공. 데이터는 저장하지 않습니다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportPreview"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "apiVersion": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["apiVersion", "basis"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 또는 매개변수 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "허용하지 않은 출처 또는 Host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "경로 또는 전공 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "지원하지 않는 메서드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "2MiB 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "학업 상태 또는 가져오기 검증 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-status": "implemented-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["status", "code", "message"]
+      },
+      "CourseRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "course": {
+            "type": "string"
+          },
+          "grade": {
+            "enum": ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F", "P", "NP"]
+          },
+          "semester": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "unit": {
+            "type": "string"
+          },
+          "category": {
+            "enum": ["전기", "전필", "전선", "교필", "선필교", "자율", "일선"]
+          }
+        },
+        "required": ["id", "course", "grade", "semester", "hours"]
+      },
+      "PointEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "points": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "term": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}[12]$"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "ledgerKey": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "points", "term", "approved"]
+      },
+      "SchoolCourse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^school-[a-f0-9]{1,8}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "credits": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["id", "name", "code", "credits", "source"]
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "hours": {
+            "type": "number"
+          },
+          "track": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "type": {
+            "enum": ["비교과", "교외", "상담", "기타"]
+          },
+          "semester": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "evidenceUrl": {
+            "type": "string",
+            "description": "선택 HTTPS 결과물·증빙 링크"
+          },
+          "planTaskId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "weightBasis": {
+            "type": "string",
+            "description": "HAR 추정 가중치 또는 기존 사용자 입력 구분"
+          }
+        },
+        "required": ["id", "name", "date", "hours", "track", "skills"]
+      },
+      "SavedPlan": {
+        "type": "object",
+        "description": "저장한 계획. id, created, label, job, track, primary, secondary, creditLimit, terms, totalCredits, readiness, forecast 필요. 상세 형식은 docs/DEVELOPMENT.md의 개인 학업 상태 절 참고.",
+        "properties": {
+          "plannedActivities": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/PlannedActivity"
+            }
+          },
+          "semesterGoals": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "careerGoal": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "GeneralBreakdown": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "number"
+          },
+          "elective": {
+            "type": "number"
+          },
+          "free": {
+            "type": "number"
+          },
+          "areas": {
+            "type": "integer"
+          }
+        },
+        "required": ["required", "elective", "free", "areas"]
+      },
+      "Analysis": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "target": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "readiness": {
+            "type": "number"
+          },
+          "strongest": {
+            "type": "integer"
+          },
+          "need": {
+            "type": "integer"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "credits": {
+            "type": "number"
+          },
+          "majorCredits": {
+            "type": "number",
+            "description": "이전 필드명을 유지한 교과 기록 취득학점. 교양 포함. 전공 판정은 graduation.major 사용."
+          },
+          "gpa": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "totalHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "scores",
+          "target",
+          "gaps",
+          "readiness",
+          "strongest",
+          "need",
+          "hours",
+          "credits",
+          "majorCredits",
+          "gpa",
+          "completed",
+          "tracks",
+          "totalHours"
+        ]
+      },
+      "Roadmap": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "string"
+          },
+          "secondary": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "remaining": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shortfalls": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "allocation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "totalCredits": {
+            "type": "number"
+          },
+          "courseBasis": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "primary",
+          "secondary",
+          "terms",
+          "remaining",
+          "shortfalls",
+          "allocation",
+          "totalCredits",
+          "courseBasis",
+          "note"
+        ]
+      },
+      "Graduation": {
+        "type": "object",
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "major": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "general": {
+            "$ref": "#/components/schemas/GeneralBreakdown"
+          },
+          "point": {
+            "$ref": "#/components/schemas/PointStats"
+          },
+          "oldCohort": {
+            "type": "boolean"
+          },
+          "hasDetailedGeneral": {
+            "type": "boolean"
+          },
+          "legacyRecords": {
+            "type": "integer"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "basis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirements",
+          "major",
+          "general",
+          "point",
+          "oldCohort",
+          "hasDetailedGeneral",
+          "legacyRecords",
+          "checks",
+          "basis"
+        ]
+      },
+      "PointStats": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number"
+          },
+          "current": {
+            "type": "number"
+          },
+          "currentCap": {
+            "type": "number"
+          },
+          "currentTerm": {
+            "type": "string"
+          },
+          "carry": {
+            "type": "number"
+          },
+          "currentAvailable": {
+            "type": "number"
+          },
+          "overLimit": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "byTerm": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "baseline": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "required",
+          "total",
+          "remaining",
+          "pending",
+          "current",
+          "currentCap",
+          "currentTerm",
+          "carry",
+          "currentAvailable",
+          "overLimit",
+          "byTerm",
+          "baseline"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "const": "har-backend"
+          },
+          "status": {
+            "const": "ok"
+          },
+          "storage": {
+            "const": "browser-local"
+          },
+          "schoolApiConnected": {
+            "const": false
+          },
+          "aiApiConnected": {
+            "const": false
+          }
+        },
+        "required": [
+          "service",
+          "status",
+          "storage",
+          "schoolApiConnected",
+          "aiApiConnected"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object"
+          },
+          "catalog": {
+            "type": "object"
+          },
+          "colleges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "faculties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "object"
+          },
+          "jobs": {
+            "type": "object"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "units": {
+                "type": "integer"
+              },
+              "courses": {
+                "type": "integer"
+              },
+              "programs": {
+                "type": "integer"
+              }
+            },
+            "required": ["units", "courses", "programs"]
+          }
+        },
+        "required": [
+          "meta",
+          "catalog",
+          "colleges",
+          "faculties",
+          "skills",
+          "fields",
+          "jobs",
+          "counts"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": ["items", "page", "pageSize", "total"]
+      },
+      "SchoolCapture": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "har.school.capture"
+          },
+          "version": {
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pointCarry": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "points": {
+                "type": "number"
+              }
+            },
+            "required": ["term", "points"]
+          }
+        },
+        "required": [
+          "schema",
+          "version",
+          "source",
+          "capturedAt",
+          "courses",
+          "points",
+          "issues"
+        ]
+      },
+      "ImportPreview": {
+        "type": "object",
+        "properties": {
+          "packet": {
+            "$ref": "#/components/schemas/SchoolCapture"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": ["packet", "courses", "points"]
+      },
+      "StudentState": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "enum": [2, 3]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "semester": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "job": {
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          },
+          "secondaryTrack": {
+            "type": "string"
+          },
+          "creditLimit": {
+            "enum": [6, 9, 12, 15, 18]
+          },
+          "generalCredits": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseRecord"
+            }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            }
+          },
+          "savedPlans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedPlan"
+            }
+          },
+          "checked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "entryYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2030
+          },
+          "entryType": {
+            "enum": ["freshman", "transfer"]
+          },
+          "expectedGraduation": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(02|08)$"
+          },
+          "homeUnit": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "generalBreakdown": {
+            "$ref": "#/components/schemas/GeneralBreakdown"
+          },
+          "pointBaseline": {
+            "type": "number"
+          },
+          "pointEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointEntry"
+            }
+          },
+          "graduationChecks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "schoolCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolCourse"
+            }
+          },
+          "schoolPointCarry": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "points": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": ["term", "points", "source"]
+          },
+          "schoolImports": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "planning": {
+            "$ref": "#/components/schemas/AcademicPlanning"
+          }
+        },
+        "required": [
+          "version",
+          "name",
+          "semester",
+          "job",
+          "track",
+          "creditLimit",
+          "generalCredits",
+          "records",
+          "activities",
+          "savedPlans",
+          "checked"
+        ]
+      },
+      "StateRequest": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/StudentState"
+          }
+        },
+        "required": ["state"]
+      },
+      "PreviewRequest": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/StudentState"
+          },
+          "capture": {
+            "$ref": "#/components/schemas/SchoolCapture"
+          },
+          "defaultTerm": {
+            "type": "string"
+          }
+        },
+        "required": ["state", "capture"]
+      },
+      "Advice": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/Analysis"
+          },
+          "roadmap": {
+            "$ref": "#/components/schemas/Roadmap"
+          },
+          "graduation": {
+            "$ref": "#/components/schemas/Graduation"
+          },
+          "points": {
+            "$ref": "#/components/schemas/PointStats"
+          },
+          "pointPlan": {
+            "type": "object"
+          },
+          "projection": {
+            "$ref": "#/components/schemas/Analysis"
+          }
+        },
+        "required": [
+          "analysis",
+          "roadmap",
+          "graduation",
+          "points",
+          "pointPlan",
+          "projection"
+        ]
+      },
+      "PlannedActivity": {
+        "type": "object",
+        "required": ["id", "name", "type", "semester", "dueDate", "note"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "enum": ["비교과", "교외", "상담", "기타"]
+          },
+          "semester": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "빈 문자열 또는 YYYY-MM-DD"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "AcademicPlanning": {
+        "type": "object",
+        "description": "브라우저에서 저장·검증하는 계획 상태. 현재 서버는 개인 계획을 저장하지 않음.",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "reflection": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "activePlanId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "semesterGoals": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/PlannedActivity"
+            }
+          }
+        }
+      }
+    }
+  }
+}
