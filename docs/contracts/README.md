@@ -1,8 +1,10 @@
-# 팀 데이터 계약 (초안 v0.1.0)
+# 팀 데이터 계약 (초안)
 
 팀원끼리 주고받는 JSON의 모양을 예시 파일로 고정해 둔 폴더예요. 말로 정한 형식은 꼭 어긋나기 때문에, **여기 있는 예시가 곧 약속**이에요. 각자 만든 결과물은 이 예시와 같은 필드 이름·타입·범위로 내보내고, 받는 쪽은 이 예시만 보고 개발해요.
 
-> 지금 값은 모두 초안이에요. 숫자는 현재 엔진(`frontend/src/domain/engine.js`)을 데모 학생에게 돌린 결과와 예시 가중치로 채웠고, 각 소유자가 실제 값으로 바꿔요.
+> 지금 값은 모두 초안이에요. 숫자는 현재 엔진(`frontend/src/domain/engine.js`)을 데모 학생에게 돌린 결과와 예시 가중치로 채웠고, 각 소유자가 실제 값으로 바꿔요. 각 파일의 버전은 `_contract.version`을 봐요.
+>
+> **범위는 한성대 전체예요.** 형식은 트랙과 상관없이 같고, 예시는 컴퓨터공학부와 다른 단과대(기업경영·시각디자인·역사콘텐츠) 과목을 함께 보여줘요.
 
 ## 파일과 담당
 
@@ -23,8 +25,9 @@
 - **`examples`**: 한 파일에 상황별 예시가 여러 개면 `examples.<상황>` 아래에 둬요. 실제로 주고받는 단위는 예시 하나예요.
 - **ID는 기존 코드 그대로 써요.**
   - 과목: `courseId` = `hsu-` + 학교 과목코드 (예: `hsu-V020002`). `data/hansung-official.json`의 `courses[].id`와 같아요.
-  - 트랙: `trackId` = `mobile`, `data`, `vr`, `web` (컴공 4개 트랙, `frontend/src/data/catalog.js`의 키).
-  - 직무: `jobId` = `data`, `ai`, `frontend`, `product`, `game` 등 `JOBS`의 키.
+  - 트랙: `trackId` = `frontend/src/data/catalog.js`의 `TRACKS` 키. 현재 트랙 40개·예술 전공 5개·학과 21개, 모두 66개예요 (예: `data`, `mobile`, `management`, `visualdesign`, `historycontent`).
+  - 직무: `jobId` = `frontend/src/domain/engine.js`의 `JOBS` 키 21개 (예: `data`, `ai`, `management`, `visual`, `culture`).
+  - `data`, `ai`는 트랙 ID와 직무 ID에 둘 다 있어요. 필드 이름(`trackId`/`track` 대 `jobId`)으로 구분해요.
 - **역량 키 5개**는 순서가 고정이에요. 현재 엔진은 길이 5 배열(`skills`, `scores`, `target`, `gaps`)로 쓰고, 계약에서는 읽기 쉽게 키 이름으로 써요. 인덱스가 곧 배열 위치예요.
 
   | index | key             | 라벨          |
@@ -46,18 +49,21 @@
 | ---------------------------------------- | --------------- | --------------------------- | -------------------------------------------------------- |
 | `scale`                                  | object          | min 0, max 40, 정수         | 가중치 단위 설명                                         |
 | `competencies[]`                         | object          | 5개 고정                    | 역량 키·인덱스·라벨                                      |
-| `tracks[]`                               | object          | 4개                         | 이 파일이 다루는 트랙                                    |
+| `generator`                              | object          | `method`, `model`, `inputs[]`, `generatedAt` | 가중치를 만든 방법. `method`는 `llm` / `embedding` / `manual` |
+| `tracks[]`                               | object          | 실제 파일은 66개            | 이 파일이 다루는 트랙                                    |
 | `courses[].courseId`                     | string          | `hsu-…`                     | 과목 ID                                                  |
 | `courses[].code` / `name` / `credits`    | string / number | 공식 자료와 같음            | 확인용. 공식 자료가 기준                                 |
-| `courses[].tracks`                       | string[]        | 4개 트랙 중                 | 이 과목이 속한 컴공 트랙                                 |
+| `courses[].tracks`                       | string[]        | trackId                     | 이 과목이 속한 트랙 (공식 자료의 `memberships[].unit`)   |
 | `courses[].weights.<key>`                | integer         | 0~40                        | A+로 이수했을 때 그 역량에 더해지는 원점수               |
 | `courses[].tags`                         | string[]        | 자유                        | 화면·근거 문장용 키워드                                  |
-| `courses[].basis`                        | string          | 한 문장                     | 가중치를 이렇게 준 이유 (강의계획서 등)                  |
+| `courses[].basis`                        | string          | 한 문장                     | 가중치를 이렇게 준 이유와 무엇을 보고 정했는지           |
+| `courses[].method`                       | string          | `auto` / `reviewed`         | 자동 생성 그대로인지, 사람이 확인·수정했는지             |
 | `courses[].status`                       | string          | `draft` / `confirmed`       | 과목별 확정 여부                                         |
 
 - 단위를 0~40으로 둔 이유: 현재 엔진의 `course.skills`, `activity.skills`와 같은 단위라 값만 바꿔 넣으면 돼요. 엔진은 `원점수 × (평점/4.5)`를 더한 뒤 `100 × (1 − e^(−합/145))`로 0~100 점수를 만들어요.
-- **지금 문제**: 공식 자료의 컴공 과목은 대부분 `[26, 8, 26, 8, 6]`으로 똑같아서 과목 간 차이가 없어요. 이 파일이 그 값을 대체해요.
-- 초안에는 공통·트랙별 대표 과목 21개만 넣었어요. 민주가 4개 트랙 전공 과목 전체로 늘려요.
+- **지금 문제**: 공식 자료의 `skills`는 트랙 분야마다 정해진 값이라 1,123과목에 조합이 14가지뿐이에요(컴공 63과목 중 46개가 `[26, 8, 26, 8, 6]`). 그래서 과목 간 차이가 거의 없어요. 이 파일이 그 값을 대체해요.
+- 예시에는 컴공 21개와 다른 단과대 4개 과목만 넣었어요. 실제 파일은 민주가 **1,123과목 전체**를 같은 방법으로 자동 생성해서 `data/`에 둬요.
+- 공식 자료에는 과목 설명이 없어서, 지금 쓸 수 있는 입력은 과목명·학점·트랙·이수 구분·권장 학년·트랙 키워드예요. 설명을 모으면 `generator.inputs`에 더해요.
 
 ## gap-result.json (민주 → 서현, 상언)
 
@@ -84,6 +90,7 @@
 
 - **기록 부족 처리**: 통과한 과목이 3개 미만이고 활동이 0개면 `status: "insufficient_data"`. 이때 `current`·`gap`·`readiness`는 `null`, `level`은 `unknown`이고 `target`은 그대로 보여줘요. (기준 3개는 초안이라 회의에서 정해요.)
 - 같은 학생의 여러 직무를 `jobs[]`에 함께 넣어요. 서현이 직무별 추천 차이를 비교할 때 써요.
+- 예시: `ok`(컴공 학생), `insufficientData`(기록 부족), `okOtherCollege`(기업경영트랙 학생).
 
 ## recommendation.json (서현 → 유진, 상언)
 
@@ -130,6 +137,7 @@
 
 - **지금 문제**: 현재 엔진은 데모 학생에게 `data`(데이터 분석가)와 `ai`(AI 엔지니어)를 넣으면 추천 과목이 완전히 같아요. 예시의 redesign은 서현이 만들 **목표 결과**예요.
 - 공식 자료의 `prereq`는 지금 모두 비어 있어서, 예시의 `prereqs`는 서현이 채울 형태를 보여주는 값이에요.
+- `category`는 공식 자료에서 그 과목이 `track`에 속한 이수 구분과 같아야 해요. 그 트랙의 전공필수는 `reason.code = REQUIRED`로 먼저 넣어요.
 
 ## api-responses.json (유진 → 상언)
 
@@ -170,5 +178,5 @@
 
 - 리플레이에 들어갈 하이라이트 데이터(민주 → 상언) 형식. `gap-result`에 넣을지 별도 파일로 둘지 회의에서 정해요.
 - 기록 부족 기준(통과 과목 3개)과 GAP level 구간(15, 30).
-- 서현의 추천 결과를 서버(Spring)에서 계산할지, 서현이 만든 파일을 유진이 읽어서 쓸지.
-- 컴공 4개 트랙 밖 과목·직무로 넓힐 시점.
+- 서현의 추천 결과를 서버(Spring)에서 계산할지, 서현이 만든 파일을 유진이 읽어서 쓸지. 전체 트랙·직무 조합을 미리 파일로 만들기는 어려워서 Spring 계산이 현실적이에요.
+- 어느 직무의 추천 트랙에도 없는 29개 트랙·학과 학생에게 맞는 직무를 더할지 ([tasks README](../tasks/README.md) "아직 정할 것").

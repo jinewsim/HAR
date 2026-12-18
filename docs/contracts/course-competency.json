@@ -1,20 +1,34 @@
 {
   "_contract": {
     "contract": "course-competency",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "status": "draft",
     "owner": "민주",
     "consumers": [
       "서현"
     ],
     "updated": "2026-12-18",
-    "description": "컴퓨터공학부 4개 트랙 과목별 역량 가중치. 값은 초안이며 민주가 확정한다."
+    "description": "과목별 역량 가중치. 실제 파일은 한성대 전체 1,123과목을 같은 방법으로 자동 생성하고, 이 예시는 여러 단과대 과목 일부만 보여준다. 값은 초안이며 민주가 확정한다."
   },
   "scale": {
     "min": 0,
     "max": 40,
     "type": "integer",
     "meaning": "A+ 성적으로 이수했을 때 그 역량에 더해지는 원점수. 현재 엔진의 course.skills와 같은 단위라 그대로 넣을 수 있다."
+  },
+  "generator": {
+    "method": "llm",
+    "model": "<생성에 쓴 모델 이름>",
+    "inputs": [
+      "name",
+      "credits",
+      "tracks",
+      "category",
+      "year",
+      "trackKeywords"
+    ],
+    "generatedAt": "2026-12-18T09:00:00+09:00",
+    "note": "과목 설명을 모으면 inputs에 description을 더한다. 생성 스크립트는 pipeline/competency/에 둔다."
   },
   "competencies": [
     {
@@ -59,6 +73,18 @@
     {
       "trackId": "web",
       "name": "웹공학트랙"
+    },
+    {
+      "trackId": "management",
+      "name": "기업경영트랙"
+    },
+    {
+      "trackId": "visualdesign",
+      "name": "시각디자인트랙"
+    },
+    {
+      "trackId": "historycontent",
+      "name": "역사콘텐츠트랙"
     }
   ],
   "courses": [
@@ -82,7 +108,8 @@
         "프로그래밍 기초"
       ],
       "basis": "1학년 전공기초. 문법·제어구조 중심이라 전공 기초와 실무 비중을 높게 줌",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020002",
@@ -107,7 +134,8 @@
         "알고리즘 기초"
       ],
       "basis": "리스트·트리·그래프 구현과 복잡도 분석",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020006",
@@ -132,7 +160,8 @@
         "확률"
       ],
       "basis": "데이터 분석의 수학적 기반이라 분석 비중이 가장 큼",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020009",
@@ -157,7 +186,8 @@
         "AI 기초"
       ],
       "basis": "행렬·벡터 연산. AI·그래픽스 과목의 선수 지식",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020010",
@@ -182,7 +212,8 @@
         "문제해결"
       ],
       "basis": "설계 기법과 복잡도 분석",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020012",
@@ -207,7 +238,8 @@
         "SQL"
       ],
       "basis": "모델링과 SQL 실습",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020013",
@@ -232,7 +264,8 @@
         "협업"
       ],
       "basis": "요구사항·설계 문서와 팀 과제가 있어 기획·협업 비중을 줌",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V022006",
@@ -255,7 +288,8 @@
         "파이썬"
       ],
       "basis": "데이터 수집·전처리 실습",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V022003",
@@ -279,7 +313,8 @@
         "머신러닝"
       ],
       "basis": "분류·군집 등 분석 기법 중심",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V022009",
@@ -301,7 +336,8 @@
         "머신러닝"
       ],
       "basis": "모델 원리와 구현",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V022008",
@@ -323,7 +359,8 @@
         "프로젝트"
       ],
       "basis": "팀 프로젝트라 협업·실무 비중이 큼",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V021003",
@@ -345,7 +382,8 @@
         "임베디드"
       ],
       "basis": "스마트기기 플랫폼 이해와 실습",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V021004",
@@ -370,7 +408,8 @@
         "앱 개발"
       ],
       "basis": "앱 구현 실습 중심",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V021008",
@@ -392,7 +431,8 @@
         "앱 개발"
       ],
       "basis": "팀 프로젝트",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V020015",
@@ -417,7 +457,8 @@
         "수학"
       ],
       "basis": "렌더링 원리와 구현",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V023009",
@@ -439,7 +480,8 @@
         "Unity"
       ],
       "basis": "XR 콘텐츠 구현 실습",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V023008",
@@ -461,7 +503,8 @@
         "XR"
       ],
       "basis": "콘텐츠 기획부터 구현까지 팀 프로젝트",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V024003",
@@ -485,7 +528,8 @@
         "프론트엔드"
       ],
       "basis": "HTML·CSS·JS 구현",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V024004",
@@ -508,7 +552,8 @@
         "백엔드"
       ],
       "basis": "서버 구현과 데이터 연동",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V024005",
@@ -529,7 +574,8 @@
         "웹 프레임워크"
       ],
       "basis": "프레임워크 기반 서비스 구현",
-      "status": "draft"
+      "status": "draft",
+      "method": "reviewed"
     },
     {
       "courseId": "hsu-V024008",
@@ -551,6 +597,107 @@
         "웹 서비스"
       ],
       "basis": "팀 프로젝트",
+      "status": "draft",
+      "method": "reviewed"
+    },
+    {
+      "courseId": "hsu-R019005",
+      "code": "R019005",
+      "name": "경영전략",
+      "credits": 3,
+      "tracks": [
+        "management",
+        "accounting"
+      ],
+      "weights": {
+        "foundation": 22,
+        "analysis": 24,
+        "practice": 10,
+        "planning": 30,
+        "collaboration": 14
+      },
+      "tags": [
+        "경영전략",
+        "사례 분석"
+      ],
+      "basis": "기업경영트랙 3학년 전필. 과목명과 트랙 키워드로 보아 전략 수립·분석 중심이라 기획과 분석을 높게 줌 (자동 생성)",
+      "method": "auto",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-R01G016",
+      "code": "R01G016",
+      "name": "마케팅데이터분석",
+      "credits": 3,
+      "tracks": [
+        "management",
+        "businessanalytics"
+      ],
+      "weights": {
+        "foundation": 12,
+        "analysis": 32,
+        "practice": 24,
+        "planning": 12,
+        "collaboration": 6
+      },
+      "tags": [
+        "마케팅",
+        "데이터 분석"
+      ],
+      "basis": "마케팅 데이터를 다루는 전공선택. 분석과 실무·도구를 높게 줌 (자동 생성)",
+      "method": "auto",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-T020078",
+      "code": "T020078",
+      "name": "타이포그래피",
+      "credits": 3,
+      "tracks": [
+        "animation",
+        "gamegraphic",
+        "design",
+        "media",
+        "visualdesign"
+      ],
+      "weights": {
+        "foundation": 24,
+        "analysis": 6,
+        "practice": 30,
+        "planning": 22,
+        "collaboration": 4
+      },
+      "tags": [
+        "타이포그래피",
+        "시각 표현"
+      ],
+      "basis": "시각디자인 2학년 실기 과목. 표현 도구 실습이 중심이라 실무와 기획·창의를 높게 줌 (자동 생성)",
+      "method": "auto",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-P010183",
+      "code": "P010183",
+      "name": "역사콘텐츠 기획, 제작 실습",
+      "credits": 3,
+      "tracks": [
+        "historycontent",
+        "existing-4184e495c"
+      ],
+      "weights": {
+        "foundation": 14,
+        "analysis": 10,
+        "practice": 22,
+        "planning": 30,
+        "collaboration": 20
+      },
+      "tags": [
+        "역사콘텐츠",
+        "기획·제작",
+        "팀 실습"
+      ],
+      "basis": "역사콘텐츠트랙 3학년 실습. 콘텐츠를 기획해 팀으로 제작하므로 기획·창의와 협업을 높게 줌 (자동 생성)",
+      "method": "auto",
       "status": "draft"
     }
   ]

@@ -1,7 +1,7 @@
 {
   "_contract": {
     "contract": "recommendation",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "status": "draft",
     "owner": "서현",
     "consumers": [
@@ -45,11 +45,11 @@
               "name": "빅데이터기초",
               "credits": 3,
               "track": "data",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "FILL_GAP",
-                "competency": "analysis",
-                "text": "분석 역량이 55 부족해서 빅데이터 입문을 먼저 넣었어요."
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "빅데이터트랙 2학년 2학기 전공필수예요."
               },
               "prereqs": []
             },
@@ -58,37 +58,39 @@
               "name": "모바일&스마트시스템",
               "credits": 3,
               "track": "mobile",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "TRACK_PATH",
+                "code": "REQUIRED",
                 "competency": null,
-                "text": "제2트랙(모바일) 이수를 위한 기본 과목이에요."
+                "text": "제2트랙(모바일) 2학년 2학기 전공필수예요."
               },
               "prereqs": []
             },
             {
-              "courseId": "hsu-V024003",
-              "name": "웹프로그래밍",
-              "credits": 3,
-              "track": "data",
-              "category": "전선",
-              "reason": {
-                "code": "TRACK_PATH",
-                "competency": null,
-                "text": "데이터 시각화·서비스화에 필요한 웹 기초예요."
-              },
-              "prereqs": []
-            },
-            {
-              "courseId": "hsu-M020046",
-              "name": "오픈소스 AI·SW 융합 프로젝트",
+              "courseId": "hsu-V020010",
+              "name": "알고리즘",
               "credits": 3,
               "track": "data",
               "category": "전선",
               "reason": {
                 "code": "FILL_GAP",
-                "competency": "collaboration",
-                "text": "팀 프로젝트로 협업 역량을 보완해요."
+                "competency": "analysis",
+                "text": "분석 역량이 55 부족해서 알고리즘을 먼저 넣었어요."
+              },
+              "prereqs": [
+                "hsu-V020002"
+              ]
+            },
+            {
+              "courseId": "hsu-V020009",
+              "name": "선형대수",
+              "credits": 3,
+              "track": "mobile",
+              "category": "전선",
+              "reason": {
+                "code": "FILL_GAP",
+                "competency": "foundation",
+                "text": "데이터 분석에 필요한 수학 기초예요."
               },
               "prereqs": []
             }
@@ -105,11 +107,11 @@
               "name": "데이터마이닝",
               "credits": 3,
               "track": "data",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "FILL_GAP",
-                "competency": "analysis",
-                "text": "분석 역량을 가장 크게 올리는 과목이에요."
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "빅데이터트랙 전공필수이고 분석 역량을 가장 크게 올려요."
               },
               "prereqs": [
                 "hsu-V022006"
@@ -120,24 +122,24 @@
               "name": "안드로이드프로그래밍",
               "credits": 3,
               "track": "mobile",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "TRACK_PATH",
+                "code": "REQUIRED",
                 "competency": null,
-                "text": "모바일 트랙 핵심 실습 과목이에요."
+                "text": "모바일 트랙 전공필수 실습 과목이에요."
               },
               "prereqs": []
             },
             {
-              "courseId": "hsu-M020026",
-              "name": "AI를 이용한 주식가치평가",
+              "courseId": "hsu-V020012",
+              "name": "데이터베이스",
               "credits": 3,
-              "track": "mobile",
+              "track": "data",
               "category": "전선",
               "reason": {
-                "code": "FILL_GAP",
-                "competency": "analysis",
-                "text": "실제 데이터로 분석을 연습해요."
+                "code": "TRACK_PATH",
+                "competency": null,
+                "text": "데이터를 저장·조회하는 기본기예요."
               },
               "prereqs": []
             },
@@ -163,23 +165,38 @@
           "credits": 12,
           "courses": [
             {
-              "courseId": "hsu-V020009",
-              "name": "선형대수",
+              "courseId": "hsu-V022004",
+              "name": "데이터베이스설계",
               "credits": 3,
-              "track": "mobile",
-              "category": "전선",
+              "track": "data",
+              "category": "전필",
               "reason": {
-                "code": "FILL_GAP",
-                "competency": "foundation",
-                "text": "데이터 분석에 필요한 수학 기초예요."
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "빅데이터트랙 3학년 2학기 전공필수예요."
               },
               "prereqs": []
+            },
+            {
+              "courseId": "hsu-V021006",
+              "name": "고급모바일프로그래밍",
+              "credits": 3,
+              "track": "mobile",
+              "category": "전필",
+              "reason": {
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "모바일 트랙 심화 전공필수예요."
+              },
+              "prereqs": [
+                "hsu-V021004"
+              ]
             },
             {
               "courseId": "hsu-V020038",
               "name": "기업연계 SW캡스톤디자인",
               "credits": 3,
-              "track": "mobile",
+              "track": "data",
               "category": "전선",
               "reason": {
                 "code": "CAPSTONE",
@@ -189,30 +206,15 @@
               "prereqs": []
             },
             {
-              "courseId": "hsu-V021006",
-              "name": "고급모바일프로그래밍",
+              "courseId": "hsu-V020018",
+              "name": "설계패턴",
               "credits": 3,
               "track": "mobile",
               "category": "전선",
               "reason": {
-                "code": "TRACK_PATH",
-                "competency": null,
-                "text": "모바일 트랙 심화 과목이에요."
-              },
-              "prereqs": [
-                "hsu-V021004"
-              ]
-            },
-            {
-              "courseId": "hsu-V020007",
-              "name": "객체지향언어2",
-              "credits": 3,
-              "track": "mobile",
-              "category": "전선",
-              "reason": {
-                "code": "TRACK_PATH",
-                "competency": null,
-                "text": "객체지향언어1 다음 단계예요."
+                "code": "FILL_GAP",
+                "competency": "planning",
+                "text": "설계 방법을 익혀 기획 역량을 보완해요."
               },
               "prereqs": []
             }
@@ -225,11 +227,24 @@
           "credits": 12,
           "courses": [
             {
+              "courseId": "hsu-V022005",
+              "name": "빅데이터프로그래밍",
+              "credits": 3,
+              "track": "data",
+              "category": "전필",
+              "reason": {
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "빅데이터트랙 4학년 1학기 전공필수예요."
+              },
+              "prereqs": []
+            },
+            {
               "courseId": "hsu-V022008",
               "name": "빅데이터 캡스톤디자인",
               "credits": 3,
               "track": "data",
-              "category": "전선",
+              "category": "전필",
               "reason": {
                 "code": "CAPSTONE",
                 "competency": "collaboration",
@@ -244,7 +259,7 @@
               "name": "모바일 캡스톤디자인",
               "credits": 3,
               "track": "mobile",
-              "category": "전선",
+              "category": "전필",
               "reason": {
                 "code": "CAPSTONE",
                 "competency": "planning",
@@ -259,24 +274,11 @@
               "name": "SW설계 및 테스트(IPP)",
               "credits": 3,
               "track": "mobile",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "TRACK_PATH",
+                "code": "REQUIRED",
                 "competency": null,
-                "text": "설계·테스트 실무를 익혀요."
-              },
-              "prereqs": []
-            },
-            {
-              "courseId": "hsu-V021005",
-              "name": "Ios프로그래밍",
-              "credits": 3,
-              "track": "mobile",
-              "category": "전선",
-              "reason": {
-                "code": "TRACK_PATH",
-                "competency": null,
-                "text": "모바일 트랙 학점을 채워요."
+                "text": "4학년 1학기 전공필수예요."
               },
               "prereqs": []
             }
@@ -289,45 +291,43 @@
           "credits": 9,
           "courses": [
             {
+              "courseId": "hsu-V022009",
+              "name": "인공지능",
+              "credits": 3,
+              "track": "data",
+              "category": "전필",
+              "reason": {
+                "code": "REQUIRED",
+                "competency": null,
+                "text": "빅데이터트랙 4학년 2학기 전공필수예요."
+              },
+              "prereqs": []
+            },
+            {
               "courseId": "hsu-V021009",
               "name": "모바일시스템응용프로젝트",
               "credits": 3,
               "track": "mobile",
-              "category": "전선",
+              "category": "전필",
               "reason": {
-                "code": "TRACK_PATH",
+                "code": "REQUIRED",
                 "competency": null,
                 "text": "모바일 트랙 마무리 프로젝트예요."
               },
               "prereqs": []
             },
             {
-              "courseId": "hsu-V020023",
-              "name": "융합캡스톤디자인",
+              "courseId": "hsu-V020037",
+              "name": "AI/클라우드 온캠퍼스 인턴십",
               "credits": 3,
-              "track": "mobile",
-              "category": "전선",
-              "reason": {
-                "code": "CAPSTONE",
-                "competency": "collaboration",
-                "text": "융합 팀 프로젝트로 협업 역량을 마무리해요."
-              },
-              "prereqs": []
-            },
-            {
-              "courseId": "hsu-V020010",
-              "name": "알고리즘",
-              "credits": 3,
-              "track": "mobile",
+              "track": "data",
               "category": "전선",
               "reason": {
                 "code": "FILL_GAP",
-                "competency": "analysis",
-                "text": "문제해결 역량을 보완해요."
+                "competency": "collaboration",
+                "text": "현장 인턴십으로 협업 역량을 마무리해요."
               },
-              "prereqs": [
-                "hsu-V020002"
-              ]
+              "prereqs": []
             }
           ]
         }
@@ -336,11 +336,11 @@
       "shortfalls": [],
       "unplaced": [
         {
-          "courseId": "hsu-V022009",
-          "name": "인공지능",
+          "courseId": "hsu-V021005",
+          "name": "Ios프로그래밍",
           "reason": {
             "code": "CREDIT_LIMIT",
-            "text": "4학년 2학기 학점 상한(12학점)을 넘어서 넣지 못했어요."
+            "text": "4학년 1학기에 주전공 필수 과목이 먼저 들어가서 학점 상한(12학점)을 넘었어요. 이 과목은 1학기에만 열려요."
           }
         }
       ],
@@ -370,52 +370,36 @@
       "changes": [
         {
           "type": "removed",
-          "courseId": "hsu-V021003",
-          "name": "모바일&스마트시스템",
-          "fromSemester": 4,
+          "courseId": "hsu-V020018",
+          "name": "설계패턴",
+          "fromSemester": 6,
           "toSemester": null,
-          "reason": "AI 엔지니어 목표 역량과 관련이 낮아요."
+          "reason": "AI 엔지니어 목표 역량과 관련이 낮아서 뺐어요."
         },
         {
           "type": "added",
-          "courseId": "hsu-V020009",
-          "name": "선형대수",
+          "courseId": "hsu-V020019",
+          "name": "컴퓨터비젼",
           "fromSemester": null,
-          "toSemester": 4,
-          "reason": "AI 모델에 필요한 수학 기초를 먼저 채워요."
+          "toSemester": 6,
+          "reason": "이미지 인식 실습으로 부족한 실무·도구 역량을 채워요."
         },
         {
           "type": "moved",
-          "courseId": "hsu-V020010",
-          "name": "알고리즘",
-          "fromSemester": 8,
-          "toSemester": 5,
-          "reason": "문제해결 역량 GAP이 커서 앞당겼어요."
-        },
-        {
-          "type": "removed",
-          "courseId": "hsu-V021005",
-          "name": "Ios프로그래밍",
-          "fromSemester": 7,
-          "toSemester": null,
-          "reason": "직무 연관성이 낮아요."
-        },
-        {
-          "type": "added",
-          "courseId": "hsu-V022009",
-          "name": "인공지능",
-          "fromSemester": null,
+          "courseId": "hsu-V020038",
+          "name": "기업연계 SW캡스톤디자인",
+          "fromSemester": 6,
           "toSemester": 8,
-          "reason": "AI 엔지니어 핵심 과목이에요."
+          "reason": "AI 과목을 3학년 2학기에 먼저 듣고, 기업 과제는 4학년 2학기에 해요."
         }
       ],
       "summary": {
-        "added": 2,
-        "removed": 2,
+        "added": 1,
+        "removed": 1,
         "moved": 1,
         "readinessBefore": 61,
         "readinessAfter": 93,
-        "text": "모바일 과목 2개를 빼고 선형대수·인공지능을 넣었어요."
+        "text": "설계패턴을 빼고 컴퓨터비젼을 넣었고, 기업연계 캡스톤은 4학년 2학기로 옮겼어요."
       }
     }
   }
