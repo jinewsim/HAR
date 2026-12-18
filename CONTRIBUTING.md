@@ -48,7 +48,7 @@ docs: 협업 규칙 추가
   - 확인 방법: /api/v1/login 에 테스트 계정으로 요청해 200 응답 확인
   ```
 
-- **최소 1명이 승인(Approve)** 하면 PR을 올린 사람을 포함해 **누구나 merge**할 수 있습니다. 단, `docs/contracts/`는 아래 4절처럼 전원 승인이 필요합니다.
+- **최소 1명이 승인(Approve)** 하면 PR을 올린 사람을 포함해 **누구나 merge**할 수 있습니다. `docs/contracts/`도 같고, 유진이 승인하면 바로 merge할 수 있습니다.
 - `main`에 merge되면 Vercel이 프론트엔드를 자동으로 배포합니다. 저장소가 Public이라 누가 merge해도 배포됩니다. 백엔드(Spring)는 Vercel에 올라가지 않습니다.
 - merge한 뒤에는 브랜치를 삭제합니다.
 
@@ -59,12 +59,12 @@ docs: 협업 규칙 추가
 | `frontend/`          | 상언                                         |
 | `backend/`           | 유진, 서현 (`recommendation/` 패키지는 서현) |
 | `pipeline/`, `data/` | 민주                                         |
-| `docs/contracts/`    | **전원 승인 필요**                           |
+| `docs/contracts/`    | 받는 사람이 검토, 유진 승인으로 merge 가능   |
 | `docs/tasks/`        | 각자 자기 이름 파일                          |
 
 - 담당 폴더를 바꾸는 PR은 해당 담당자가 리뷰합니다.
 - 다른 사람 담당 폴더를 고쳐야 하면, 먼저 담당자에게 알리고 그 사람에게 리뷰를 요청합니다.
-- `docs/contracts/`는 팀 전체가 함께 쓰는 데이터 형식 약속이므로, 전원이 승인해야 merge합니다.
+- `docs/contracts/`는 팀 전체가 함께 쓰는 데이터 형식 약속이므로 받는 사람에게 리뷰를 요청합니다. merge는 유진의 승인만으로도 할 수 있습니다.
 
 ## 5. 소통
 
