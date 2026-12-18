@@ -17,6 +17,12 @@
 
 공통 경로는 `advisor/AdvisorContext.java`, `advisor/NativeAdvisorEngine.java`, `domain/core.js`, `domain/engine.js`, `domain/student-context.js`, `frontend/src/data/`, 학교 원본과 빌드 도구다. 공통 변경은 관련 담당자와 리뷰한다.
 
+## 적용 범위와 시연 표본
+
+현재 카탈로그 82개 단위에서 기존 교육과정 16개는 이력 확인용으로 구분한다. 현행 66개(트랙 40개, 전공 5개, 학과 21개)에 같은 분석·추천 규칙을 적용하는 것이 목표다. 21개 직무의 직접 연결 대상은 37개다. 나머지 29개를 적합도 0으로 간주하지 않는다.
+
+12/24에는 빅데이터(data), AI응용(ai), 기업경영(management), 시각디자인(visualdesign), 역사콘텐츠(historycontent)를 표본으로 점검한다. 이 중 서로 다른 단과대의 가상 학생 2~3명으로 시연한다. 표본 결과와 전체 검증 범위는 보고서에 구분해서 적는다.
+
 ## 일정
 
 - 12/24 각자 가상 학생으로 기능 시연 및 데이터 형식 확인

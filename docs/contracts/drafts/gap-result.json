@@ -1,7 +1,7 @@
 {
   "_contract": {
     "contract": "gap-result",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "status": "draft",
     "owner": "유진",
     "consumers": [
@@ -16,7 +16,7 @@
       "status": "ok",
       "studentRef": "demo-student-01",
       "basisSemester": 4,
-      "generatedAt": "2026-12-19T09:00:00+09:00",
+      "generatedAt": "2026-12-18T09:00:00+09:00",
       "summary": {
         "completedCourses": 9,
         "activities": 0,
@@ -194,7 +194,7 @@
       "status": "insufficient_data",
       "studentRef": "demo-student-02",
       "basisSemester": 1,
-      "generatedAt": "2026-12-19T09:00:00+09:00",
+      "generatedAt": "2026-12-18T09:00:00+09:00",
       "summary": {
         "completedCourses": 1,
         "activities": 0,
@@ -258,6 +258,106 @@
               "level": "unknown",
               "reason": "기록이 부족해요.",
               "evidence": []
+            }
+          ]
+        }
+      ]
+    },
+    "okOtherCollege": {
+      "status": "ok",
+      "studentRef": "demo-student-03",
+      "basisSemester": 4,
+      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "summary": {
+        "completedCourses": 8,
+        "activities": 1,
+        "credits": 48,
+        "gpa": 3.81
+      },
+      "jobs": [
+        {
+          "jobId": "management",
+          "jobName": "경영·마케팅 기획자",
+          "readiness": 73,
+          "topGaps": [
+            "planning",
+            "analysis",
+            "collaboration"
+          ],
+          "competencies": [
+            {
+              "key": "foundation",
+              "label": "전공 기초",
+              "current": 70,
+              "target": 80,
+              "gap": 10,
+              "level": "low",
+              "reason": "경영 기초 과목을 고르게 들어서 목표에 가까워요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-CTS0009",
+                  "name": "경영학의 이해",
+                  "grade": "A",
+                  "text": "경영 전반의 기초를 다졌어요."
+                }
+              ]
+            },
+            {
+              "key": "analysis",
+              "label": "분석·문제해결",
+              "current": 58,
+              "target": 85,
+              "gap": 27,
+              "level": "medium",
+              "reason": "분석 과목이 재무관리 하나라 목표보다 27 낮아요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-R010013",
+                  "name": "재무관리",
+                  "grade": "B+",
+                  "text": "분석 역량에 기여한 과목은 이 하나예요."
+                }
+              ]
+            },
+            {
+              "key": "practice",
+              "label": "실무·도구",
+              "current": 52,
+              "target": 75,
+              "gap": 23,
+              "level": "medium",
+              "reason": "데이터·도구를 다루는 실습 과목이 아직 없어요.",
+              "evidence": []
+            },
+            {
+              "key": "planning",
+              "label": "기획·창의",
+              "current": 61,
+              "target": 90,
+              "gap": 29,
+              "level": "medium",
+              "reason": "전략·기획 과목을 아직 듣지 않아 목표보다 29 낮아요.",
+              "evidence": []
+            },
+            {
+              "key": "collaboration",
+              "label": "협업·소통",
+              "current": 66,
+              "target": 90,
+              "gap": 24,
+              "level": "medium",
+              "reason": "팀 과제가 있는 과목은 조직행동론 하나예요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-R010056",
+                  "name": "조직행동론",
+                  "grade": "A",
+                  "text": "팀 발표로 협업 경험을 쌓았어요."
+                }
+              ]
             }
           ]
         }

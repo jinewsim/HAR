@@ -23,6 +23,10 @@
 - 두 파일은 빈 객체로 시작한다. 키가 없으면 학교 스냅샷의 기존 값을 유지한다. `npm.cmd run prepare:data`로 합친다. 가중치와 선수 조건은 출처·판단 근거를 해당 폴더에 기록한다.
 - 로그인, 상세 근거, 재설계 차이 등 [확장 초안](drafts/README.md)은 현재 API에 포함되지 않는다.
 
+### 전교 검증용 초안
+
+[과목 가중치](drafts/course-competency.json)의 generator와 method는 생성·검토 이력 예시다. [직무 분석](drafts/gap-result.json)의 okOtherCollege와 [재설계](drafts/recommendation.json)는 화면 설계에 활용한다. 이 예시들은 실행 결과 검증용 v1 파일과 구분한다. data와 ai는 트랙과 직무 양쪽에 쓰이므로 필드별로 해석한다.
+
 ### 합의와 변경
 
 1. 같은 예제를 사용해 점수와 GAP, 추천 트랙, 학점, 이수 과목 제외를 확인한다. `npm.cmd test`가 서버와 브라우저 예제를 검증한다.
