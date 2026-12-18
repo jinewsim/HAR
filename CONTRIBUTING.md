@@ -26,7 +26,7 @@ docs: 협업 규칙 추가
 ## 2. 브랜치
 
 - 이름은 `종류/이름-내용` 형식입니다. 종류는 커밋 메시지와 같습니다.
-  - 예: `feat/yujin-login`, `fix/sanghun-sidebar`
+  - 예: `feat/yujin-login`, `fix/sangeon-sidebar`
 - 새 브랜치는 항상 최신 `main`에서 만듭니다.
 
   ```bash
