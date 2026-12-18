@@ -1,0 +1,330 @@
+{
+  "_contract": {
+    "contract": "api-responses",
+    "version": "0.1.0",
+    "status": "draft",
+    "owner": "유진",
+    "consumers": [
+      "상언"
+    ],
+    "updated": "2026-12-18",
+    "description": "로그인·내 정보·학업 기록·로드맵 API의 요청·응답 예시. 아직 구현 전인 엔드포인트이며, 이 파일이 먼저 확정되고 구현이 따라간다."
+  },
+  "conventions": {
+    "baseUrl": "http://127.0.0.1:8080/api/v1",
+    "auth": "Authorization: Bearer <accessToken>",
+    "success": "{ data, meta } 형식 (기존 API와 같음)",
+    "error": "{ status, code, message } 형식 (기존 API와 같음)",
+    "time": "ISO 8601, +09:00"
+  },
+  "endpoints": [
+    {
+      "name": "login",
+      "method": "POST",
+      "path": "/auth/login",
+      "auth": false,
+      "request": {
+        "email": "student@example.com",
+        "password": "<비밀번호>"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "accessToken": "<JWT>",
+            "tokenType": "Bearer",
+            "expiresIn": 3600,
+            "user": {
+              "id": "u_01",
+              "name": "한서연"
+            }
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "이메일 또는 비밀번호가 맞지 않아요."
+        },
+        {
+          "status": 422,
+          "code": "INVALID_INPUT",
+          "message": "이메일 형식이 올바르지 않아요."
+        }
+      ]
+    },
+    {
+      "name": "me",
+      "method": "GET",
+      "path": "/me",
+      "auth": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "id": "u_01",
+            "email": "student@example.com",
+            "name": "한서연",
+            "homeUnit": "컴퓨터공학부",
+            "entryYear": 2025,
+            "semester": 4,
+            "jobId": "data",
+            "enrollment": {
+              "primary": "data",
+              "secondary": "mobile"
+            },
+            "creditLimit": 12,
+            "createdAt": "2026-12-01T10:00:00+09:00"
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "UNAUTHORIZED",
+          "message": "로그인이 필요해요."
+        }
+      ]
+    },
+    {
+      "name": "updateMe",
+      "method": "PATCH",
+      "path": "/me",
+      "auth": true,
+      "request": {
+        "jobId": "ai",
+        "creditLimit": 15
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "id": "u_01",
+            "email": "student@example.com",
+            "name": "한서연",
+            "homeUnit": "컴퓨터공학부",
+            "entryYear": 2025,
+            "semester": 4,
+            "jobId": "ai",
+            "enrollment": {
+              "primary": "data",
+              "secondary": "mobile"
+            },
+            "creditLimit": 15,
+            "createdAt": "2026-12-01T10:00:00+09:00"
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 422,
+          "code": "INVALID_INPUT",
+          "message": "creditLimit는 6, 9, 12, 15, 18 중 하나여야 해요."
+        }
+      ]
+    },
+    {
+      "name": "listRecords",
+      "method": "GET",
+      "path": "/me/records",
+      "auth": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "items": [
+              {
+                "id": "r_01",
+                "courseId": "hsu-CTE0001",
+                "name": "컴퓨터프로그래밍",
+                "credits": 3,
+                "grade": "A+",
+                "semester": 1,
+                "hours": 42,
+                "track": "data",
+                "category": "전기"
+              },
+              {
+                "id": "r_02",
+                "courseId": "hsu-V020002",
+                "name": "자료구조",
+                "credits": 3,
+                "grade": "B+",
+                "semester": 3,
+                "hours": 30,
+                "track": "data",
+                "category": "전선"
+              },
+              {
+                "id": "r_03",
+                "courseId": "hsu-V020006",
+                "name": "확률및통계",
+                "credits": 3,
+                "grade": "A",
+                "semester": 3,
+                "hours": 36,
+                "track": "data",
+                "category": "전선"
+              }
+            ],
+            "total": 3,
+            "credits": 9,
+            "gpa": 4.17
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "UNAUTHORIZED",
+          "message": "로그인이 필요해요."
+        }
+      ]
+    },
+    {
+      "name": "createRecord",
+      "method": "POST",
+      "path": "/me/records",
+      "auth": true,
+      "request": {
+        "courseId": "hsu-V020008",
+        "grade": "A",
+        "semester": 4,
+        "hours": 18,
+        "track": "data",
+        "category": "전선"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "id": "r_04",
+            "courseId": "hsu-V020008",
+            "name": "데이터통신",
+            "credits": 3,
+            "grade": "A",
+            "semester": 4,
+            "hours": 18,
+            "track": "data",
+            "category": "전선"
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "code": "COURSE_NOT_FOUND",
+          "message": "없는 과목이에요."
+        },
+        {
+          "status": 409,
+          "code": "DUPLICATE_RECORD",
+          "message": "이미 기록한 과목이에요."
+        },
+        {
+          "status": 422,
+          "code": "INVALID_INPUT",
+          "message": "semester는 현재 학기 이하여야 해요."
+        }
+      ]
+    },
+    {
+      "name": "deleteRecord",
+      "method": "DELETE",
+      "path": "/me/records/{id}",
+      "auth": true,
+      "response": {
+        "status": 204,
+        "body": null
+      },
+      "errors": [
+        {
+          "status": 404,
+          "code": "RECORD_NOT_FOUND",
+          "message": "없는 기록이에요."
+        }
+      ]
+    },
+    {
+      "name": "getRoadmap",
+      "method": "GET",
+      "path": "/me/roadmap",
+      "auth": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "planId": "plan-data-01",
+            "savedAt": "2026-12-18T09:05:00+09:00",
+            "recommendation": "<recommendation.json examples.roadmap 전체>",
+            "gap": "<gap-result.json examples.ok의 jobs 중 jobId가 같은 항목>"
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "code": "ROADMAP_NOT_FOUND",
+          "message": "아직 만든 로드맵이 없어요. POST /me/roadmap으로 만들어 주세요."
+        }
+      ]
+    },
+    {
+      "name": "createRoadmap",
+      "method": "POST",
+      "path": "/me/roadmap",
+      "auth": true,
+      "request": {
+        "jobId": "ai",
+        "reason": "JOB_CHANGED"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "planId": "plan-ai-01",
+            "savedAt": "2026-12-18T09:10:00+09:00",
+            "recommendation": "<recommendation.json examples.roadmap 형식>",
+            "redesign": "<recommendation.json examples.redesign 형식, 첫 로드맵이면 null>"
+          },
+          "meta": {
+            "apiVersion": "1.0",
+            "basis": "HAR rule-based prototype"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 422,
+          "code": "INSUFFICIENT_DATA",
+          "message": "기록이 부족해 로드맵을 만들 수 없어요."
+        }
+      ]
+    }
+  ]
+}

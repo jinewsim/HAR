@@ -1,0 +1,267 @@
+{
+  "_contract": {
+    "contract": "gap-result",
+    "version": "0.1.0",
+    "status": "draft",
+    "owner": "민주",
+    "consumers": [
+      "서현",
+      "상언"
+    ],
+    "updated": "2026-12-18",
+    "description": "학생 한 명의 직무별 역량 GAP과 근거. 서현은 gap·level로 추천 우선순위를, 상언은 reason·evidence로 화면 문구를 만든다."
+  },
+  "examples": {
+    "ok": {
+      "status": "ok",
+      "studentRef": "demo-student-01",
+      "basisSemester": 4,
+      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "summary": {
+        "completedCourses": 9,
+        "activities": 0,
+        "credits": 54,
+        "gpa": 3.94
+      },
+      "jobs": [
+        {
+          "jobId": "data",
+          "jobName": "데이터 분석가",
+          "readiness": 67,
+          "topGaps": [
+            "analysis",
+            "collaboration",
+            "planning"
+          ],
+          "competencies": [
+            {
+              "key": "foundation",
+              "label": "전공 기초",
+              "current": 76,
+              "target": 72,
+              "gap": 0,
+              "level": "none",
+              "reason": "목표를 이미 넘었어요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-V020002",
+                  "name": "자료구조",
+                  "grade": "B+",
+                  "text": "핵심 전공기초 과목을 모두 이수했어요."
+                }
+              ]
+            },
+            {
+              "key": "analysis",
+              "label": "분석·문제해결",
+              "current": 35,
+              "target": 90,
+              "gap": 55,
+              "level": "high",
+              "reason": "분석 과목이 확률및통계 하나뿐이라 목표보다 55 낮아요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-V020006",
+                  "name": "확률및통계",
+                  "grade": "A",
+                  "text": "분석 역량에 크게 기여한 과목은 이 하나예요."
+                }
+              ]
+            },
+            {
+              "key": "practice",
+              "label": "실무·도구",
+              "current": 76,
+              "target": 75,
+              "gap": 0,
+              "level": "none",
+              "reason": "목표 수준이에요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-CTE0001",
+                  "name": "컴퓨터프로그래밍",
+                  "grade": "A+",
+                  "text": "실습 중심 과목을 꾸준히 들었어요."
+                }
+              ]
+            },
+            {
+              "key": "planning",
+              "label": "기획·창의",
+              "current": 35,
+              "target": 62,
+              "gap": 27,
+              "level": "medium",
+              "reason": "기획·창의 역량을 쌓은 과목이나 활동 기록이 없어요.",
+              "evidence": []
+            },
+            {
+              "key": "collaboration",
+              "label": "협업·소통",
+              "current": 28,
+              "target": 75,
+              "gap": 47,
+              "level": "high",
+              "reason": "팀 프로젝트, 캡스톤, 대외활동 기록이 없어요.",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "jobId": "ai",
+          "jobName": "AI 엔지니어",
+          "readiness": 61,
+          "topGaps": [
+            "analysis",
+            "collaboration",
+            "planning"
+          ],
+          "competencies": [
+            {
+              "key": "foundation",
+              "label": "전공 기초",
+              "current": 76,
+              "target": 90,
+              "gap": 14,
+              "level": "low",
+              "reason": "AI에 필요한 수학 기초(선형대수)가 비어 있어요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-V020003",
+                  "name": "컴퓨터구조",
+                  "grade": "A+",
+                  "text": "전공기초는 탄탄하지만 선형대수를 아직 듣지 않았어요."
+                }
+              ]
+            },
+            {
+              "key": "analysis",
+              "label": "분석·문제해결",
+              "current": 35,
+              "target": 82,
+              "gap": 47,
+              "level": "high",
+              "reason": "모델링에 필요한 분석 과목이 부족해요.",
+              "evidence": [
+                {
+                  "type": "course",
+                  "courseId": "hsu-V020006",
+                  "name": "확률및통계",
+                  "grade": "A",
+                  "text": "분석 과목은 이 하나예요."
+                }
+              ]
+            },
+            {
+              "key": "practice",
+              "label": "실무·도구",
+              "current": 76,
+              "target": 95,
+              "gap": 19,
+              "level": "medium",
+              "reason": "구현 경험은 있지만 AI 도구를 다룬 과목이 없어요.",
+              "evidence": []
+            },
+            {
+              "key": "planning",
+              "label": "기획·창의",
+              "current": 35,
+              "target": 60,
+              "gap": 25,
+              "level": "medium",
+              "reason": "기획·창의 역량을 쌓은 기록이 없어요.",
+              "evidence": []
+            },
+            {
+              "key": "collaboration",
+              "label": "협업·소통",
+              "current": 28,
+              "target": 75,
+              "gap": 47,
+              "level": "high",
+              "reason": "팀 프로젝트 기록이 없어요.",
+              "evidence": []
+            }
+          ]
+        }
+      ]
+    },
+    "insufficientData": {
+      "status": "insufficient_data",
+      "studentRef": "demo-student-02",
+      "basisSemester": 1,
+      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "summary": {
+        "completedCourses": 1,
+        "activities": 0,
+        "credits": 3,
+        "gpa": 4.5
+      },
+      "message": "이수한 과목이 3개 미만이라 역량을 판단하기 어려워요. 과목이나 활동을 더 기록하면 분석해 드릴게요.",
+      "jobs": [
+        {
+          "jobId": "data",
+          "jobName": "데이터 분석가",
+          "readiness": null,
+          "topGaps": [],
+          "competencies": [
+            {
+              "key": "foundation",
+              "label": "전공 기초",
+              "current": null,
+              "target": 72,
+              "gap": null,
+              "level": "unknown",
+              "reason": "기록이 부족해요.",
+              "evidence": []
+            },
+            {
+              "key": "analysis",
+              "label": "분석·문제해결",
+              "current": null,
+              "target": 90,
+              "gap": null,
+              "level": "unknown",
+              "reason": "기록이 부족해요.",
+              "evidence": []
+            },
+            {
+              "key": "practice",
+              "label": "실무·도구",
+              "current": null,
+              "target": 75,
+              "gap": null,
+              "level": "unknown",
+              "reason": "기록이 부족해요.",
+              "evidence": []
+            },
+            {
+              "key": "planning",
+              "label": "기획·창의",
+              "current": null,
+              "target": 62,
+              "gap": null,
+              "level": "unknown",
+              "reason": "기록이 부족해요.",
+              "evidence": []
+            },
+            {
+              "key": "collaboration",
+              "label": "협업·소통",
+              "current": null,
+              "target": 75,
+              "gap": null,
+              "level": "unknown",
+              "reason": "기록이 부족해요.",
+              "evidence": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,557 @@
+{
+  "_contract": {
+    "contract": "course-competency",
+    "version": "0.1.0",
+    "status": "draft",
+    "owner": "민주",
+    "consumers": [
+      "서현"
+    ],
+    "updated": "2026-12-18",
+    "description": "컴퓨터공학부 4개 트랙 과목별 역량 가중치. 값은 초안이며 민주가 확정한다."
+  },
+  "scale": {
+    "min": 0,
+    "max": 40,
+    "type": "integer",
+    "meaning": "A+ 성적으로 이수했을 때 그 역량에 더해지는 원점수. 현재 엔진의 course.skills와 같은 단위라 그대로 넣을 수 있다."
+  },
+  "competencies": [
+    {
+      "key": "foundation",
+      "index": 0,
+      "label": "전공 기초"
+    },
+    {
+      "key": "analysis",
+      "index": 1,
+      "label": "분석·문제해결"
+    },
+    {
+      "key": "practice",
+      "index": 2,
+      "label": "실무·도구"
+    },
+    {
+      "key": "planning",
+      "index": 3,
+      "label": "기획·창의"
+    },
+    {
+      "key": "collaboration",
+      "index": 4,
+      "label": "협업·소통"
+    }
+  ],
+  "tracks": [
+    {
+      "trackId": "mobile",
+      "name": "모바일소프트웨어트랙"
+    },
+    {
+      "trackId": "data",
+      "name": "빅데이터트랙"
+    },
+    {
+      "trackId": "vr",
+      "name": "디지털콘텐츠·가상현실트랙"
+    },
+    {
+      "trackId": "web",
+      "name": "웹공학트랙"
+    }
+  ],
+  "courses": [
+    {
+      "courseId": "hsu-CTE0001",
+      "code": "CTE0001",
+      "name": "컴퓨터프로그래밍",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data"
+      ],
+      "weights": {
+        "foundation": 30,
+        "analysis": 12,
+        "practice": 22,
+        "planning": 4,
+        "collaboration": 2
+      },
+      "tags": [
+        "프로그래밍 기초"
+      ],
+      "basis": "1학년 전공기초. 문법·제어구조 중심이라 전공 기초와 실무 비중을 높게 줌",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020002",
+      "code": "V020002",
+      "name": "자료구조",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 32,
+        "analysis": 24,
+        "practice": 12,
+        "planning": 2,
+        "collaboration": 2
+      },
+      "tags": [
+        "자료구조",
+        "알고리즘 기초"
+      ],
+      "basis": "리스트·트리·그래프 구현과 복잡도 분석",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020006",
+      "code": "V020006",
+      "name": "확률및통계",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 24,
+        "analysis": 32,
+        "practice": 6,
+        "planning": 2,
+        "collaboration": 2
+      },
+      "tags": [
+        "통계",
+        "확률"
+      ],
+      "basis": "데이터 분석의 수학적 기반이라 분석 비중이 가장 큼",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020009",
+      "code": "V020009",
+      "name": "선형대수",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 30,
+        "analysis": 26,
+        "practice": 4,
+        "planning": 2,
+        "collaboration": 2
+      },
+      "tags": [
+        "수학",
+        "AI 기초"
+      ],
+      "basis": "행렬·벡터 연산. AI·그래픽스 과목의 선수 지식",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020010",
+      "code": "V020010",
+      "name": "알고리즘",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 30,
+        "analysis": 30,
+        "practice": 8,
+        "planning": 4,
+        "collaboration": 2
+      },
+      "tags": [
+        "알고리즘",
+        "문제해결"
+      ],
+      "basis": "설계 기법과 복잡도 분석",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020012",
+      "code": "V020012",
+      "name": "데이터베이스",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 20,
+        "analysis": 16,
+        "practice": 24,
+        "planning": 6,
+        "collaboration": 4
+      },
+      "tags": [
+        "DB",
+        "SQL"
+      ],
+      "basis": "모델링과 SQL 실습",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020013",
+      "code": "V020013",
+      "name": "소프트웨어공학",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 12,
+        "analysis": 14,
+        "practice": 16,
+        "planning": 20,
+        "collaboration": 18
+      },
+      "tags": [
+        "설계",
+        "협업"
+      ],
+      "basis": "요구사항·설계 문서와 팀 과제가 있어 기획·협업 비중을 줌",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V022006",
+      "code": "V022006",
+      "name": "빅데이터기초",
+      "credits": 3,
+      "tracks": [
+        "data",
+        "vr"
+      ],
+      "weights": {
+        "foundation": 14,
+        "analysis": 28,
+        "practice": 22,
+        "planning": 6,
+        "collaboration": 4
+      },
+      "tags": [
+        "빅데이터",
+        "파이썬"
+      ],
+      "basis": "데이터 수집·전처리 실습",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V022003",
+      "code": "V022003",
+      "name": "데이터마이닝",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "web"
+      ],
+      "weights": {
+        "foundation": 12,
+        "analysis": 34,
+        "practice": 22,
+        "planning": 6,
+        "collaboration": 4
+      },
+      "tags": [
+        "데이터마이닝",
+        "머신러닝"
+      ],
+      "basis": "분류·군집 등 분석 기법 중심",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V022009",
+      "code": "V022009",
+      "name": "인공지능",
+      "credits": 3,
+      "tracks": [
+        "data"
+      ],
+      "weights": {
+        "foundation": 22,
+        "analysis": 32,
+        "practice": 20,
+        "planning": 6,
+        "collaboration": 4
+      },
+      "tags": [
+        "AI",
+        "머신러닝"
+      ],
+      "basis": "모델 원리와 구현",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V022008",
+      "code": "V022008",
+      "name": "빅데이터 캡스톤디자인",
+      "credits": 3,
+      "tracks": [
+        "data"
+      ],
+      "weights": {
+        "foundation": 8,
+        "analysis": 24,
+        "practice": 30,
+        "planning": 18,
+        "collaboration": 24
+      },
+      "tags": [
+        "캡스톤",
+        "프로젝트"
+      ],
+      "basis": "팀 프로젝트라 협업·실무 비중이 큼",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V021003",
+      "code": "V021003",
+      "name": "모바일&스마트시스템",
+      "credits": 3,
+      "tracks": [
+        "mobile"
+      ],
+      "weights": {
+        "foundation": 16,
+        "analysis": 10,
+        "practice": 28,
+        "planning": 10,
+        "collaboration": 6
+      },
+      "tags": [
+        "모바일",
+        "임베디드"
+      ],
+      "basis": "스마트기기 플랫폼 이해와 실습",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V021004",
+      "code": "V021004",
+      "name": "안드로이드프로그래밍",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 12,
+        "analysis": 8,
+        "practice": 34,
+        "planning": 14,
+        "collaboration": 6
+      },
+      "tags": [
+        "안드로이드",
+        "앱 개발"
+      ],
+      "basis": "앱 구현 실습 중심",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V021008",
+      "code": "V021008",
+      "name": "모바일 캡스톤디자인",
+      "credits": 3,
+      "tracks": [
+        "mobile"
+      ],
+      "weights": {
+        "foundation": 6,
+        "analysis": 12,
+        "practice": 32,
+        "planning": 22,
+        "collaboration": 26
+      },
+      "tags": [
+        "캡스톤",
+        "앱 개발"
+      ],
+      "basis": "팀 프로젝트",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V020015",
+      "code": "V020015",
+      "name": "컴퓨터그래픽스",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 24,
+        "analysis": 18,
+        "practice": 24,
+        "planning": 10,
+        "collaboration": 2
+      },
+      "tags": [
+        "그래픽스",
+        "수학"
+      ],
+      "basis": "렌더링 원리와 구현",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V023009",
+      "code": "V023009",
+      "name": "XR 프로그래밍",
+      "credits": 3,
+      "tracks": [
+        "vr"
+      ],
+      "weights": {
+        "foundation": 12,
+        "analysis": 10,
+        "practice": 34,
+        "planning": 18,
+        "collaboration": 4
+      },
+      "tags": [
+        "XR",
+        "Unity"
+      ],
+      "basis": "XR 콘텐츠 구현 실습",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V023008",
+      "code": "V023008",
+      "name": "디지털콘텐츠·가상현실 캡스톤디자인",
+      "credits": 3,
+      "tracks": [
+        "vr"
+      ],
+      "weights": {
+        "foundation": 6,
+        "analysis": 10,
+        "practice": 30,
+        "planning": 26,
+        "collaboration": 26
+      },
+      "tags": [
+        "캡스톤",
+        "XR"
+      ],
+      "basis": "콘텐츠 기획부터 구현까지 팀 프로젝트",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V024003",
+      "code": "V024003",
+      "name": "웹프로그래밍",
+      "credits": 3,
+      "tracks": [
+        "data",
+        "vr",
+        "web"
+      ],
+      "weights": {
+        "foundation": 10,
+        "analysis": 10,
+        "practice": 32,
+        "planning": 14,
+        "collaboration": 6
+      },
+      "tags": [
+        "웹",
+        "프론트엔드"
+      ],
+      "basis": "HTML·CSS·JS 구현",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V024004",
+      "code": "V024004",
+      "name": "웹서버프로그래밍",
+      "credits": 3,
+      "tracks": [
+        "mobile",
+        "web"
+      ],
+      "weights": {
+        "foundation": 14,
+        "analysis": 14,
+        "practice": 32,
+        "planning": 6,
+        "collaboration": 6
+      },
+      "tags": [
+        "웹",
+        "백엔드"
+      ],
+      "basis": "서버 구현과 데이터 연동",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V024005",
+      "code": "V024005",
+      "name": "웹프레임워크1",
+      "credits": 3,
+      "tracks": [
+        "web"
+      ],
+      "weights": {
+        "foundation": 10,
+        "analysis": 10,
+        "practice": 34,
+        "planning": 12,
+        "collaboration": 8
+      },
+      "tags": [
+        "웹 프레임워크"
+      ],
+      "basis": "프레임워크 기반 서비스 구현",
+      "status": "draft"
+    },
+    {
+      "courseId": "hsu-V024008",
+      "code": "V024008",
+      "name": "웹공학 캡스톤디자인",
+      "credits": 3,
+      "tracks": [
+        "web"
+      ],
+      "weights": {
+        "foundation": 6,
+        "analysis": 12,
+        "practice": 32,
+        "planning": 22,
+        "collaboration": 26
+      },
+      "tags": [
+        "캡스톤",
+        "웹 서비스"
+      ],
+      "basis": "팀 프로젝트",
+      "status": "draft"
+    }
+  ]
+}
