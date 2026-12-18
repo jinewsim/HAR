@@ -7,7 +7,7 @@ import {
   recommend,
   projected,
 } from "../domain/engine.js";
-import { graduationStats, pointStats, pointPlan } from "../domain/academic.js";
+import { graduationStats, pointStats, pointPlan } from "../domain/academic/academic.js";
 import { api } from "../api/client.js";
 export const STORAGE_KEY = "har-academic-replay-v2";
 function load() {

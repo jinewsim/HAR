@@ -3,11 +3,11 @@
     "contract": "api-responses",
     "version": "0.1.0",
     "status": "draft",
-    "owner": "유진",
+    "owner": "서현",
     "consumers": [
       "상언"
     ],
-    "updated": "2026-12-18",
+    "updated": "2026-12-19",
     "description": "로그인·내 정보·학업 기록·로드맵 API의 요청·응답 예시. 아직 구현 전인 엔드포인트이며, 이 파일이 먼저 확정되고 구현이 따라간다."
   },
   "conventions": {
@@ -276,7 +276,7 @@
         "body": {
           "data": {
             "planId": "plan-data-01",
-            "savedAt": "2026-12-18T09:05:00+09:00",
+            "savedAt": "2026-12-19T09:05:00+09:00",
             "recommendation": "<recommendation.json examples.roadmap 전체>",
             "gap": "<gap-result.json examples.ok의 jobs 중 jobId가 같은 항목>"
           },
@@ -308,7 +308,7 @@
         "body": {
           "data": {
             "planId": "plan-ai-01",
-            "savedAt": "2026-12-18T09:10:00+09:00",
+            "savedAt": "2026-12-19T09:10:00+09:00",
             "recommendation": "<recommendation.json examples.roadmap 형식>",
             "redesign": "<recommendation.json examples.redesign 형식, 첫 로드맵이면 null>"
           },

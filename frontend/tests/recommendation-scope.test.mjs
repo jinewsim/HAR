@@ -11,7 +11,7 @@ import {
   roadmapExamples,
   rankPublicRoadmaps,
   applyRoadmapCombination,
-} from "../src/domain/public-roadmaps.js";
+} from "../src/domain/recommendation/public-roadmaps.js";
 import {
   recommendationTracks,
   roadmapWithinEnrollment,

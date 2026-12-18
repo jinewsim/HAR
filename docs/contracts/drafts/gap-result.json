@@ -3,20 +3,20 @@
     "contract": "gap-result",
     "version": "0.1.0",
     "status": "draft",
-    "owner": "민주",
+    "owner": "유진",
     "consumers": [
-      "서현",
+      "민주",
       "상언"
     ],
-    "updated": "2026-12-18",
-    "description": "학생 한 명의 직무별 역량 GAP과 근거. 서현은 gap·level로 추천 우선순위를, 상언은 reason·evidence로 화면 문구를 만든다."
+    "updated": "2026-12-19",
+    "description": "학생 한 명의 직무별 역량 GAP과 근거. 민주는 gap·level로 추천 우선순위를, 상언은 reason·evidence로 화면 문구를 만든다."
   },
   "examples": {
     "ok": {
       "status": "ok",
       "studentRef": "demo-student-01",
       "basisSemester": 4,
-      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "generatedAt": "2026-12-19T09:00:00+09:00",
       "summary": {
         "completedCourses": 9,
         "activities": 0,
@@ -194,7 +194,7 @@
       "status": "insufficient_data",
       "studentRef": "demo-student-02",
       "basisSemester": 1,
-      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "generatedAt": "2026-12-19T09:00:00+09:00",
       "summary": {
         "completedCourses": 1,
         "activities": 0,

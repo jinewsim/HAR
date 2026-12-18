@@ -37,7 +37,7 @@ class NativeParityTest {
     }
   }
 
-  void compare(JsonNode expected, JsonNode actual, String path) {
+  static void compare(JsonNode expected, JsonNode actual, String path) {
     if (expected.isNumber()) {
       assertTrue(actual.isNumber(), path);
       assertEquals(expected.asDouble(), actual.asDouble(), 1e-8, path);

@@ -1,10 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
-const data = JSON.parse(
-  await readFile(
-    new URL("../data/hansung-official.json", import.meta.url),
-    "utf8",
-  ),
-);
+import { writeFile } from "node:fs/promises";
+import { loadOfficial } from "./official.mjs";
+const data = await loadOfficial();
+
 await writeFile(
   new URL("../frontend/src/data/official-data.js", import.meta.url),
   `export const OFFICIAL = ${JSON.stringify(data)};\n`,

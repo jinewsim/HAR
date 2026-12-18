@@ -1,0 +1,163 @@
+import { JOBS, TRACKS, courseMap, membership, passedGrade } from "../core.js";
+import { COLLEGES } from "../../data/catalog.js";
+import { OFFICIAL } from "../../data/official-data.js";
+import { recommendationTracks } from "../student-context.js";
+import { analyze } from "../analysis/learning.js";
+export function recommend(s) {
+  const a = analyze(s),
+    job = JOBS[s.job];
+  const { primary, secondary } = recommendationTracks(s, job);
+  const preferred = [primary, secondary],
+    done = new Set(a.completed),
+    terms = [];
+  const earned = Object.fromEntries(
+    preferred.map((u) => [
+      u,
+      s.records
+        .filter(
+          (r) =>
+            passedGrade(r.grade) &&
+            (!r.category || ["전기", "전필", "전선"].includes(r.category)) &&
+            (r.unit || courseMap.get(r.course)?.unit) === u &&
+            !courseMap.get(r.course)?.legacy,
+        )
+        .reduce((n, r) => n + courseMap.get(r.course).credits, 0),
+    ]),
+  );
+  const targets = Object.fromEntries(
+      preferred.map((u) => [u, Math.max(39, earned[u])]),
+    ),
+    allocation = {};
+  const candidates = OFFICIAL.courses.filter(
+    (c) => c.units.some((u) => preferred.includes(u)) && !done.has(c.id),
+  );
+  const now = new Date(),
+    today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }),
+    currentAcademicYear = now.getFullYear() - (now.getMonth() < 2 ? 1 : 0),
+    entryYear = currentAcademicYear - Math.floor((s.semester - 1) / 2);
+  const usedPrograms = new Set(s.activities.map((a) => a.program));
+  const gradRequired = (c, u) =>
+    (OFFICIAL.units[u]?.review?.graduationCoursePatterns || []).some((p) =>
+      c.name
+        .replace(/\s/g, "")
+        .toLowerCase()
+        .includes(p.replace(/\s/g, "").toLowerCase()),
+    );
+  const gradSatisfied = new Set(
+    preferred.filter((u) =>
+      s.records.some(
+        (r) =>
+          passedGrade(r.grade) &&
+          (r.unit || courseMap.get(r.course)?.unit) === u &&
+          gradRequired(courseMap.get(r.course), u),
+      ),
+    ),
+  );
+  const needsGrad = (c, u) => !gradSatisfied.has(u) && gradRequired(c, u);
+  for (let sem = s.semester; sem <= 8; sem++) {
+    const termYear = entryYear + Math.floor((sem - 1) / 2),
+      season = sem % 2 ? 1 : 2,
+      termCode = String(termYear) + season;
+    let credits = 0;
+    const selected = [],
+      units = {};
+    const choices = [];
+    for (const c of candidates) {
+      if (done.has(c.id)) continue;
+      for (const unit of preferred) {
+        if (
+          !c.units.includes(unit) ||
+          (earned[unit] >= targets[unit] && !needsGrad(c, unit))
+        )
+          continue;
+        const m = membership(c, unit);
+        if (
+          !m ||
+          m.year > Math.ceil(sem / 2) ||
+          (m.semester && m.semester !== season)
+        )
+          continue;
+        const priority =
+          (needsGrad(c, unit) ? 5000 : 0) +
+          (m.category === "전필" ? 3000 : m.category === "전기" ? 2500 : 1000) +
+          c.skills.reduce((n, v, i) => n + v * a.gaps[i], 0) +
+          (unit === primary ? 120 : 0) +
+          (targets[unit] - earned[unit]) * 5;
+        choices.push({ c, unit, priority });
+      }
+    }
+    choices.sort(
+      (x, y) => y.priority - x.priority || x.c.code.localeCompare(y.c.code),
+    );
+    for (const { c, unit } of choices) {
+      if (
+        done.has(c.id) ||
+        (earned[unit] >= targets[unit] && !needsGrad(c, unit)) ||
+        credits + c.credits > s.creditLimit
+      )
+        continue;
+      if (gradSatisfied.has(unit) && gradRequired(c, unit)) continue;
+      selected.push(c.id);
+      if (gradRequired(c, unit)) gradSatisfied.add(unit);
+      units[c.id] = unit;
+      allocation[c.id] = unit;
+      credits += c.credits;
+      earned[unit] += c.credits;
+      done.add(c.id);
+    }
+    const programs = OFFICIAL.programs
+      .filter(
+        (p) =>
+          !usedPrograms.has(p.id) &&
+          p.start &&
+          p.deadline >= today &&
+          (preferred.some((u) => TRACKS[u].field === p.track) ||
+            p.track === "all") &&
+          Number(p.start.slice(0, 4)) -
+            (Number(p.start.slice(5, 7)) < 3 ? 1 : 0) ===
+            termYear &&
+          (Number(p.start.slice(5, 7)) >= 3 && Number(p.start.slice(5, 7)) <= 8
+            ? 1
+            : 2) === season &&
+          !COLLEGES.some(
+            (college) =>
+              p.institution.includes(college) &&
+              !preferred.some((u) => TRACKS[u].college === college),
+          ) &&
+          (!/외국인|유학생/.test(p.name) ||
+            preferred.some((u) => TRACKS[u].special?.includes("외국인"))),
+      )
+      .sort((x, y) => (y.points || 0) - (x.points || 0));
+    const program = programs[0]?.id;
+    if (program) usedPrograms.add(program);
+    terms.push({
+      semester: sem,
+      calendarTerm: termCode,
+      credits,
+      courses: selected,
+      units,
+      ...(program ? { program } : {}),
+    });
+  }
+  const shortfalls = preferred
+    .filter((u) => earned[u] < targets[u])
+    .map((unit) => ({ unit, credits: targets[unit] - earned[unit] }));
+  const remaining = candidates
+    .filter(
+      (c) =>
+        !done.has(c.id) &&
+        c.units.some((u) => shortfalls.some((s) => s.unit === u)),
+    )
+    .map((c) => c.id);
+  return {
+    primary,
+    secondary,
+    terms,
+    remaining,
+    shortfalls,
+    allocation,
+    totalCredits: terms.reduce((n, t) => n + t.credits, 0),
+    courseBasis: "official",
+    note: "공식 교과·권장 학년/학기를 참고한 계획. 미래 개설, 선수조건, 이수 인정은 학교 확인 필요.",
+  };
+}

@@ -3,7 +3,7 @@ import { JOBS, TRACKS } from "../domain/engine.js";
 import {
   careerRecommendations,
   careerTrackBasis,
-} from "../domain/career-recommendations.js";
+} from "../domain/analysis/career-recommendations.js";
 export function CareerSelect({ state, analysis, onChange }) {
   const options = careerRecommendations(state, analysis),
     current = options.some((j) => j.id === state.job);

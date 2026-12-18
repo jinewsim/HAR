@@ -1,6 +1,6 @@
 package kr.ac.hansung.har.advisor;
 
-import static kr.ac.hansung.har.advisor.NativeAdvisorEngine.*;
+import static kr.ac.hansung.har.advisor.AdvisorContext.*;
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;

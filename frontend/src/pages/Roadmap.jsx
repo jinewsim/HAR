@@ -1,5 +1,5 @@
 import { CareerSelect } from "../components/CareerRecommendations.jsx";
-import { chooseCareer } from "../domain/career-recommendations.js";
+import { chooseCareer } from "../domain/analysis/career-recommendations.js";
 import RoadmapTable from "../components/RoadmapTable.jsx";
 import { studentContext } from "../domain/student-context.js";
 import React, { useState } from "react";
@@ -15,7 +15,7 @@ import {
   planning,
   ACTIVITY_TYPES,
   activePlan,
-} from "../domain/academic-plan.js";
+} from "../domain/academic/academic-plan.js";
 import {
   Heading,
   TrackSelect,

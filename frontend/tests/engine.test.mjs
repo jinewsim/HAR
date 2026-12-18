@@ -22,7 +22,7 @@ import {
   graduationStats,
   parsePointImport,
   mergePointEntries,
-} from "../src/domain/academic.js";
+} from "../src/domain/academic/academic.js";
 
 const officialTracks = Object.keys(TRACKS).filter(
   (id) => TRACKS[id].kind === "트랙" && !TRACKS[id].legacy,

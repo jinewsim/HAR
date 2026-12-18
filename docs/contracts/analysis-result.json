@@ -1,0 +1,465 @@
+{
+  "scores": [
+    76,
+    35,
+    76,
+    35,
+    28
+  ],
+  "target": [
+    72,
+    90,
+    75,
+    62,
+    75
+  ],
+  "gaps": [
+    0,
+    55,
+    0,
+    27,
+    47
+  ],
+  "readiness": 67,
+  "strongest": 0,
+  "need": 1,
+  "hours": [
+    0,
+    0,
+    286,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "credits": 54,
+  "majorCredits": 27,
+  "gpa": 3.9444444444444446,
+  "completed": [
+    "hsu-CTE0001",
+    "hsu-CTE0002",
+    "hsu-V020004",
+    "hsu-V020001",
+    "hsu-V020002",
+    "hsu-V020003",
+    "hsu-V020005",
+    "hsu-V020006",
+    "hsu-V020008"
+  ],
+  "tracks": [
+    {
+      "id": "ai",
+      "fit": 79,
+      "priority": 0
+    },
+    {
+      "id": "data",
+      "fit": 68,
+      "priority": 55
+    },
+    {
+      "id": "mobile",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "vr",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "web",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "security",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "globalsw",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "futureai",
+      "fit": 57,
+      "priority": 0
+    },
+    {
+      "id": "historycuration",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "historycontent",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "knowledge",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "digitalhuman",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "orientalart",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "westernart",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "koreandance",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "moderndance",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "ballet",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "urban",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "businessanalytics",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "fashiondesign",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "fashioncreative",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "media",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "animation",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "visualdesign",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "interior",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "vmd",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "gamegraphic",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "design",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "electronics",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "semiconductor",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "mechanical",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "robotics",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "industrial",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "industrialdata",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "literature",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "mobility",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "globalentertain",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "globalfashion",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "futurebeauty",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "futureict",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "contractcontent",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "contractinterior",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "contractmanufacturing",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-1fa27fc58",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "existing-8650aaa2a",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "existing-4184e495c",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "existing-ef9982215",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "existing-44ed9be11",
+      "fit": 46,
+      "priority": 27
+    },
+    {
+      "id": "existing-ed4547fe1",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-8c8534cd2",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-c33eb1a3e",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-e30801154",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-4a28cf7f3",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-4aea0cd70",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-26505440e",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-287b7adb0",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-c7aac0928",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "existing-9386475c0",
+      "fit": 46,
+      "priority": 55
+    },
+    {
+      "id": "englishcontent",
+      "fit": 44,
+      "priority": 47
+    },
+    {
+      "id": "englishlanguage",
+      "fit": 44,
+      "priority": 47
+    },
+    {
+      "id": "koreaneducation",
+      "fit": 44,
+      "priority": 47
+    },
+    {
+      "id": "globalkorean",
+      "fit": 44,
+      "priority": 47
+    },
+    {
+      "id": "trade",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "globalbusiness",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "economic",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "finance",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "public",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "law",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "realestate",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "management",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "accounting",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "fashionmarketing",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "beautymanagement",
+      "fit": 32,
+      "priority": 74
+    },
+    {
+      "id": "selfdesigned",
+      "fit": 32,
+      "priority": 74
+    },
+    {
+      "id": "entrepreneur",
+      "fit": 32,
+      "priority": 74
+    },
+    {
+      "id": "globalkbusiness",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "globalventure",
+      "fit": 32,
+      "priority": 74
+    },
+    {
+      "id": "futurepublic",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "futurehotel",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "futureconsult",
+      "fit": 32,
+      "priority": 102
+    },
+    {
+      "id": "contractbeauty",
+      "fit": 32,
+      "priority": 74
+    },
+    {
+      "id": "existing-c6b45300d",
+      "fit": 32,
+      "priority": 102
+    }
+  ],
+  "totalHours": 286
+}

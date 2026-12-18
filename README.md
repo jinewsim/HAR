@@ -1,5 +1,7 @@
 # HAR HSU Academic Replay
 
+[팀별 담당 폴더](docs/tasks/README.md) · [전달 형식과 예제](docs/contracts/README.md) · [브랜치와 PR](CONTRIBUTING.md) · [AI 작업 지침](AGENTS.md)
+
 한성대학교의 학습 이력, 전공트랙 탐색, 직무 역량 GAP과 두 전공 로드맵을 제공하는 **React + Spring Boot 웹앱 프로토타입**입니다. 개인 기록은 브라우저에 저장하며, 사용자가 검토해 공개한 로드맵 구조만 로컬 서버에 별도로 저장합니다. 서버의 분석·추천·졸업요건 계산은 Java이며 백엔드 실행에 Node가 필요하지 않습니다.
 
 ## 구현 목표와 유지할 차별성

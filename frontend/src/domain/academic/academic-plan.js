@@ -1,4 +1,4 @@
-import { studentContext } from "./student-context.js";
+import { studentContext } from "../student-context.js";
 export const ACTIVITY_TYPES = ["비교과", "교외", "상담", "기타"];
 export function planning(state) {
   return {

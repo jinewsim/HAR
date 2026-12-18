@@ -1,11 +1,11 @@
-import { studentContext } from "./student-context.js";
-import { OFFICIAL } from "../data/official-data.js";
+import { studentContext } from "../student-context.js";
+import { OFFICIAL } from "../../data/official-data.js";
 import {
   courseMap,
   membership,
   registerSchoolCourses,
   validateState,
-} from "./engine.js";
+} from "../engine.js";
 import { validateSchoolCapture, schoolClean } from "./school-parser.js";
 import { mergePointEntries } from "./academic.js";
 const schoolNameKey = (s) =>

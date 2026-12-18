@@ -18,8 +18,8 @@ import {
   semesterProgress,
   portfolioHtml,
   activityWeights,
-} from "../src/domain/academic-plan.js";
-import { pointStats, graduationStats } from "../src/domain/academic.js";
+} from "../src/domain/academic/academic-plan.js";
+import { pointStats, graduationStats } from "../src/domain/academic/academic.js";
 const task = (extra = {}) => ({
   id: "task1",
   name: "합성 활동 계획",

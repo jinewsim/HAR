@@ -4,13 +4,13 @@ import {
 } from "../domain/student-context.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { COURSES, TRACKS, JOBS, semesterName } from "../domain/engine.js";
-import { activePlan } from "../domain/academic-plan.js";
+import { activePlan } from "../domain/academic/academic-plan.js";
 import {
   roadmapExamples,
   rankPublicRoadmaps,
   applyRoadmapCombination,
   publicRoadmapPayload,
-} from "../domain/public-roadmaps.js";
+} from "../domain/recommendation/public-roadmaps.js";
 import { api } from "../api/client.js";
 import { Heading, Modal } from "../components/Common.jsx";
 const OWNER_KEY = "har-public-roadmap-owners-v1";

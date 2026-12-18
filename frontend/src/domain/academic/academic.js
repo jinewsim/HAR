@@ -1,4 +1,4 @@
-import { studentContext } from "./student-context.js";
+import { studentContext } from "../student-context.js";
 import {
   COURSES,
   TRACKS,
@@ -8,8 +8,8 @@ import {
   passedGrade,
   analyze,
   recommend,
-} from "./engine.js";
-import { OFFICIAL } from "../data/official-data.js";
+} from "../engine.js";
+import { OFFICIAL } from "../../data/official-data.js";
 export function currentAcademicTerm(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Seoul",

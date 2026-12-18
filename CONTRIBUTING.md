@@ -23,55 +23,32 @@ fix: 사이드바 메뉴가 겹치는 문제 수정
 docs: 협업 규칙 추가
 ```
 
-## 2. 브랜치
+## 2. 브랜치와 PR
 
-- 이름은 `종류/이름-내용` 형식입니다. 종류는 커밋 메시지와 같습니다.
-  - 예: `feat/yujin-login`, `fix/sangeon-sidebar`
-- 새 브랜치는 항상 최신 `main`에서 만듭니다.
+[담당표](docs/tasks/README.md)에서 내 브랜치를 확인합니다. 아래는 심유진의 예입니다.
 
-  ```bash
-  git switch main
-  git pull
-  git switch -c feat/yujin-login
-  ```
+```powershell
+git fetch origin
+git switch feature/analysis
+git pull --ff-only
+git merge origin/develop
+```
 
-- **`main`에는 직접 push하지 않습니다.** 모든 변경은 PR로 올립니다. (GitHub 설정으로 막아 두지는 않았으니, 팀 약속으로 꼭 지켜 주세요.)
+- 담당 브랜치에서 작업하고 develop으로 PR을 엽니다. 변경 이유, 영향 범위, 검증 결과를 적습니다.
+- 기능 PR은 최소 한 명이 승인한 후 병합합니다. 배포 시점 관리를 위해 기존 병합 담당인 심유진이 Create a merge commit으로 병합합니다.
+- 팀원별 브랜치는 병합 후에도 유지합니다. 다음 작업 전에 origin/develop을 다시 합칩니다.
+- 최종 제출용 변경은 develop에서 main으로 PR을 보냅니다. main 직접 푸시는 하지 않습니다.
 
-## 3. Pull Request
+## 3. 폴더와 데이터 계약
 
-- **제목**은 커밋 메시지와 같은 형식입니다. 예: `feat: 로그인 API 추가`
-- **본문**에는 아래 세 가지를 한 줄씩 적습니다.
+[담당 폴더](docs/tasks/README.md)의 소유자가 관련 PR을 검토합니다. 공통 API와 [데이터 계약](docs/contracts/README.md)을 변경할 때는 예제와 테스트를 함께 갱신하고 전원이 승인합니다.
 
-  ```markdown
-  - 무엇을: 로그인 API와 토큰 발급 추가
-  - 왜: 프론트 로그인 화면 연결을 위해
-  - 확인 방법: /api/v1/login 에 테스트 계정으로 요청해 200 응답 확인
-  ```
-
-- **최소 1명이 승인(Approve)** 해야 merge할 수 있습니다.
-- **merge는 유진만 합니다.** Vercel 배포가 merge와 연결되어 있어서, 배포 시점을 한 사람이 관리합니다.
-- merge 방식은 **Create a merge commit**을 사용합니다.
-- merge한 뒤에는 브랜치를 삭제합니다.
-
-## 4. 폴더 담당
-
-| 폴더                                 | 담당                                    |
-| ------------------------------------ | --------------------------------------- |
-| `frontend/`                          | 상언                                    |
-| `backend/`                           | 유진, 서현 (`recommendation/` 패키지는 서현) |
-| `pipeline/`, `data/`                 | 민주                                    |
-| `docs/contracts/`                    | **전원 승인 필요**                      |
-
-- 담당 폴더를 바꾸는 PR은 해당 담당자가 리뷰합니다.
-- 다른 사람 담당 폴더를 고쳐야 하면, 먼저 담당자에게 알리고 그 사람에게 리뷰를 요청합니다.
-- `docs/contracts/`는 팀 전체가 함께 쓰는 데이터 형식 약속이므로, 전원이 승인해야 merge합니다.
-
-## 5. 소통
+## 4. 소통
 
 - 매일 밤 단톡에 **오늘 한 일 한 줄**을 올립니다.
 - **데이터 형식(API 요청·응답, JSON 구조 등)을 바꿀 때는 `docs/contracts/`를 먼저 고치고** 단톡에 알린 뒤 코드를 바꿉니다.
 
-## 6. 일정
+## 5. 일정
 
 | 날짜        | 내용         |
 | ----------- | ------------ |

@@ -12,7 +12,7 @@ import {
   rankPublicRoadmaps,
   applyRoadmapCombination,
   publicRoadmapPayload,
-} from "../src/domain/public-roadmaps.js";
+} from "../src/domain/recommendation/public-roadmaps.js";
 test("HAR examples cover jobs and carry honest source labels", () => {
   const items = roadmapExamples();
   assert.equal(items.length, Object.keys(JOBS).length);

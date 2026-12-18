@@ -1,5 +1,5 @@
 import CareerRecommendations from "../components/CareerRecommendations.jsx";
-import { chooseCareer } from "../domain/career-recommendations.js";
+import { chooseCareer } from "../domain/analysis/career-recommendations.js";
 import React from "react";
 import { JOBS, SKILLS } from "../domain/engine.js";
 import { Heading, Radar } from "../components/Common.jsx";

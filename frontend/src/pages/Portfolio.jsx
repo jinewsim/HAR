@@ -5,7 +5,7 @@ import {
   activePlan,
   portfolioHtml,
   reportPlanning,
-} from "../domain/academic-plan.js";
+} from "../domain/academic/academic-plan.js";
 import { Heading, download, gpaText } from "../components/Common.jsx";
 export default function Portfolio({ state, update, advice }) {
   const plan = activePlan(state),

@@ -1,0 +1,109 @@
+{
+  "primary": "web",
+  "secondary": "data",
+  "terms": [
+    {
+      "semester": 4,
+      "calendarTerm": "20262",
+      "credits": 12,
+      "courses": [
+        "hsu-V024003",
+        "hsu-V022006",
+        "hsu-M020046",
+        "hsu-V020007"
+      ],
+      "units": {
+        "hsu-V024003": "web",
+        "hsu-V022006": "data",
+        "hsu-M020046": "web",
+        "hsu-V020007": "web"
+      }
+    },
+    {
+      "semester": 5,
+      "calendarTerm": "20271",
+      "credits": 12,
+      "courses": [
+        "hsu-V024004",
+        "hsu-M020026",
+        "hsu-V022003",
+        "hsu-V023004"
+      ],
+      "units": {
+        "hsu-V024004": "web",
+        "hsu-M020026": "web",
+        "hsu-V022003": "data",
+        "hsu-V023004": "data"
+      }
+    },
+    {
+      "semester": 6,
+      "calendarTerm": "20272",
+      "credits": 12,
+      "courses": [
+        "hsu-V022004",
+        "hsu-V024005",
+        "hsu-V020038",
+        "hsu-V020009"
+      ],
+      "units": {
+        "hsu-V022004": "data",
+        "hsu-V024005": "web",
+        "hsu-V020038": "web",
+        "hsu-V020009": "web"
+      }
+    },
+    {
+      "semester": 7,
+      "calendarTerm": "20281",
+      "credits": 12,
+      "courses": [
+        "hsu-V022008",
+        "hsu-V024008",
+        "hsu-V020026",
+        "hsu-V024006"
+      ],
+      "units": {
+        "hsu-V022008": "data",
+        "hsu-V024008": "web",
+        "hsu-V020026": "web",
+        "hsu-V024006": "web"
+      }
+    },
+    {
+      "semester": 8,
+      "calendarTerm": "20282",
+      "credits": 3,
+      "courses": [
+        "hsu-V024009"
+      ],
+      "units": {
+        "hsu-V024009": "web"
+      }
+    }
+  ],
+  "remaining": [],
+  "shortfalls": [],
+  "allocation": {
+    "hsu-V024003": "web",
+    "hsu-V022006": "data",
+    "hsu-M020046": "web",
+    "hsu-V020007": "web",
+    "hsu-V024004": "web",
+    "hsu-M020026": "web",
+    "hsu-V022003": "data",
+    "hsu-V023004": "data",
+    "hsu-V022004": "data",
+    "hsu-V024005": "web",
+    "hsu-V020038": "web",
+    "hsu-V020009": "web",
+    "hsu-V022008": "data",
+    "hsu-V024008": "web",
+    "hsu-V020026": "web",
+    "hsu-V024006": "web",
+    "hsu-V024009": "web"
+  },
+  "totalCredits": 51,
+  "courseBasis": "official",
+  "note": "공식 교과·권장 학년/학기를 참고한 계획. 미래 개설, 선수조건, 이수 인정은 학교 확인 필요."
+}

@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import {
   prepareSchoolImport,
   applySchoolImport,
-} from "../domain/school-import.js";
-import { parseSchoolPaste } from "../domain/school-parser.js";
+} from "../domain/academic/school-import.js";
+import { parseSchoolPaste } from "../domain/academic/school-parser.js";
 import { TRACKS, courseMap, semesterName } from "../domain/engine.js";
 import { Heading, Modal } from "../components/Common.jsx";
 export default function Connect({ state, update, advice, notify }) {

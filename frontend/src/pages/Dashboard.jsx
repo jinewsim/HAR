@@ -6,7 +6,7 @@ import {
   semesterProgress,
   planning,
   reportPlanning,
-} from "../domain/academic-plan.js";
+} from "../domain/academic/academic-plan.js";
 import { Heading, Metric, gpaText } from "../components/Common.jsx";
 export default function Dashboard({ state, update, advice, navigate }) {
   const [semester, setSemester] = useState(state.semester),

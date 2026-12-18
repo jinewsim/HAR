@@ -3,13 +3,13 @@
     "contract": "recommendation",
     "version": "0.1.0",
     "status": "draft",
-    "owner": "서현",
+    "owner": "민주",
     "consumers": [
-      "유진",
+      "서현",
       "상언"
     ],
-    "updated": "2026-12-18",
-    "description": "학기별 추천 과목과 추천 이유, 재설계 시 변경 전후 차이. 유진은 저장하고, 상언은 로드맵·변경 카드로 보여준다."
+    "updated": "2026-12-19",
+    "description": "학기별 추천 과목과 추천 이유, 재설계 시 변경 전후 차이. 서현은 저장하고, 상언은 로드맵·변경 카드로 보여준다."
   },
   "examples": {
     "roadmap": {
@@ -17,7 +17,7 @@
       "studentRef": "demo-student-01",
       "jobId": "data",
       "basisSemester": 4,
-      "generatedAt": "2026-12-18T09:00:00+09:00",
+      "generatedAt": "2026-12-19T09:00:00+09:00",
       "tracks": {
         "primary": "data",
         "secondary": "mobile"

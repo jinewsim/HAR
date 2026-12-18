@@ -4,7 +4,7 @@ import {
   currentAcademicTerm,
   parsePointImport,
   mergePointEntries,
-} from "../domain/academic.js";
+} from "../domain/academic/academic.js";
 import { Heading, Metric, Modal } from "../components/Common.jsx";
 export default function Points({ state, update, advice, notify }) {
   const p = advice.points,

@@ -8,16 +8,16 @@ import {
   JOBS,
 } from "../src/domain/engine.js";
 import { studentContext } from "../src/domain/student-context.js";
-import { graduationStats } from "../src/domain/academic.js";
+import { graduationStats } from "../src/domain/academic/academic.js";
 import {
   applyRoadmapCombination,
   rankPublicRoadmaps,
   roadmapExamples,
-} from "../src/domain/public-roadmaps.js";
+} from "../src/domain/recommendation/public-roadmaps.js";
 import {
   prepareSchoolImport,
   applySchoolImport,
-} from "../src/domain/school-import.js";
+} from "../src/domain/academic/school-import.js";
 const enrollment = {
   primary: "web",
   secondary: "mobile",

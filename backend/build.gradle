@@ -19,3 +19,8 @@ tasks.named('processResources') {
     from('../data') { include 'advisor-catalog.json'; rename 'advisor-catalog.json', 'catalog.json' }
     from('../docs/api') { include 'openapi.json' }
 }
+
+tasks.named('processTestResources') {
+    from('../data/academic') { include 'student-profile.json' }
+    from('../docs/contracts') { include 'analysis-result.json', 'roadmap-result.json' }
+}

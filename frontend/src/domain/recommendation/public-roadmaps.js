@@ -1,5 +1,5 @@
-import { careerRecommendations } from "./career-recommendations.js";
-import { studentContext, roadmapWithinEnrollment } from "./student-context.js";
+import { careerRecommendations } from "../analysis/career-recommendations.js";
+import { studentContext, roadmapWithinEnrollment } from "../student-context.js";
 import {
   COURSES,
   TRACKS,
@@ -7,7 +7,7 @@ import {
   SKILLS,
   defaultState,
   recommend,
-} from "./engine.js";
+} from "../engine.js";
 const official = new Map(
   COURSES.filter((c) => c.id.startsWith("hsu-") && !c.schoolImported).map(
     (c) => [c.id, c],

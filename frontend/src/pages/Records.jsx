@@ -4,7 +4,7 @@ import {
   planning,
   ACTIVITY_TYPES,
   activityWeights,
-} from "../domain/academic-plan.js";
+} from "../domain/academic/academic-plan.js";
 import {
   COURSES,
   FIELDS,

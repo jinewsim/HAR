@@ -8,11 +8,11 @@ import {
   parseSchoolPaste,
   schoolCaptureFromTables,
   validateSchoolCapture,
-} from "../src/domain/school-parser.js";
+} from "../src/domain/academic/school-parser.js";
 import {
   prepareSchoolImport,
   applySchoolImport,
-} from "../src/domain/school-import.js";
+} from "../src/domain/academic/school-import.js";
 import {
   defaultState,
   registerSchoolCourses,
@@ -21,7 +21,7 @@ import {
   recommend,
   courseMap,
 } from "../src/domain/engine.js";
-import { pointStats, graduationStats } from "../src/domain/academic.js";
+import { pointStats, graduationStats } from "../src/domain/academic/academic.js";
 const packet = (courses = [], points = []) => ({
   schema: "har.school.capture",
   version: 1,

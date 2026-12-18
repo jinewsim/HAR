@@ -5,11 +5,11 @@ import {
   careerRecommendations,
   careerTrackBasis,
   chooseCareer,
-} from "../src/domain/career-recommendations.js";
+} from "../src/domain/analysis/career-recommendations.js";
 import {
   roadmapExamples,
   applyRoadmapCombination,
-} from "../src/domain/public-roadmaps.js";
+} from "../src/domain/recommendation/public-roadmaps.js";
 const enrollment = {
   primary: "vr",
   secondary: "web",

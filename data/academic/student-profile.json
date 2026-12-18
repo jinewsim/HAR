@@ -1,0 +1,116 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "학습자",
+    "semester": 4,
+    "entryYear": 2025,
+    "entryType": "freshman",
+    "expectedGraduation": "2029-02",
+    "job": "data",
+    "track": "web",
+    "secondaryTrack": "web",
+    "homeUnit": "컴퓨터공학부",
+    "creditLimit": 12,
+    "generalCredits": 27,
+    "generalBreakdown": {
+      "required": 13,
+      "elective": 11,
+      "free": 3,
+      "areas": 3
+    },
+    "pointBaseline": 0,
+    "pointEntries": [],
+    "graduationChecks": [],
+    "interests": [
+      "데이터 분석",
+      "서비스 기획"
+    ],
+    "records": [
+      {
+        "id": "seed-0",
+        "course": "hsu-CTE0001",
+        "grade": "A+",
+        "semester": 1,
+        "hours": 42,
+        "unit": "data",
+        "category": "전기"
+      },
+      {
+        "id": "seed-1",
+        "course": "hsu-CTE0002",
+        "grade": "A",
+        "semester": 1,
+        "hours": 24,
+        "unit": "web",
+        "category": "전기"
+      },
+      {
+        "id": "seed-2",
+        "course": "hsu-V020004",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 32,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-3",
+        "course": "hsu-V020001",
+        "grade": "A",
+        "semester": 3,
+        "hours": 38,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-4",
+        "course": "hsu-V020002",
+        "grade": "B+",
+        "semester": 3,
+        "hours": 30,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-5",
+        "course": "hsu-V020003",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 22,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-6",
+        "course": "hsu-V020005",
+        "grade": "B+",
+        "semester": 3,
+        "hours": 44,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-7",
+        "course": "hsu-V020006",
+        "grade": "A",
+        "semester": 3,
+        "hours": 36,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "seed-8",
+        "course": "hsu-V020008",
+        "grade": "A",
+        "semester": 4,
+        "hours": 18,
+        "unit": "data",
+        "category": "전선"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": []
+  }
+}

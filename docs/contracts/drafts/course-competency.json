@@ -3,12 +3,12 @@
     "contract": "course-competency",
     "version": "0.1.0",
     "status": "draft",
-    "owner": "민주",
+    "owner": "유진",
     "consumers": [
-      "서현"
+      "민주"
     ],
-    "updated": "2026-12-18",
-    "description": "컴퓨터공학부 4개 트랙 과목별 역량 가중치. 값은 초안이며 민주가 확정한다."
+    "updated": "2026-12-19",
+    "description": "컴퓨터공학부 4개 트랙 과목별 역량 가중치. 값은 초안이며 유진이 확정한다."
   },
   "scale": {
     "min": 0,

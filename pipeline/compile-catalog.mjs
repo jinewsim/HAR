@@ -1,14 +1,11 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { LEGACY_DATA } from "../frontend/src/data/legacy-data.js";
 import { OFFICIAL } from "../frontend/src/data/official-data.js";
 import { TRACKS, FIELDS, SKILLS, JOBS } from "../frontend/src/domain/engine.js";
 import { CATALOG, COLLEGES, FACULTIES } from "../frontend/src/data/catalog.js";
-const canonical = JSON.parse(
-  await readFile(
-    new URL("../data/hansung-official.json", import.meta.url),
-    "utf8",
-  ),
-);
+import { loadOfficial } from "./official.mjs";
+const canonical = await loadOfficial();
+
 if (JSON.stringify(canonical) !== JSON.stringify(OFFICIAL))
   throw Error(
     "Canonical data differs from compiled module. Run node pipeline/sync-official.mjs first.",

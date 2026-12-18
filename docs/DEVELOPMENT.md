@@ -153,7 +153,7 @@ Gradle은 advisor-catalog.json을 catalog.json으로, docs/api/openapi.json을 o
 4. 원본과 건수·합계·재수강·트랙·승인 상태를 대조합니다.
 5. 선택한 항목만 명시적으로 적용합니다.
 
-저장한 har.school.capture v1 형식의 HAR 학교 내역 JSON도 지원합니다. 임의의 학교 JSON을 자동 해석하지 않습니다. 파서는 frontend/src/domain/school-parser.js, 검토·적용은 school-import.js, 화면은 Connect.jsx입니다.
+저장한 har.school.capture v1 형식의 HAR 학교 내역 JSON도 지원합니다. 임의의 학교 JSON을 자동 해석하지 않습니다. 파서는 frontend/src/domain/academic/school-parser.js, 검토·적용은 school-import.js, 화면은 Connect.jsx입니다.
 
 비밀번호·쿠키·학번·전체 페이지를 입력하지 않습니다. 학업 열만 파싱하며 추가 식별자 열은 내역에 넣지 않습니다. A0/B0/D+/P/NP, 누락된 마지막 셀, 복학으로 생긴 학기 공백을 지원합니다. 공식 과목과 불일치하면 별도 schoolCourses에 보관하고 전공 인정이나 미확인 역량을 만들지 않습니다. 가져온 새 과목의 학습 시간은 0입니다. 확장 프로그램·자동 로그인·학교 API·SSO는 없습니다.
 

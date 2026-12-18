@@ -1,5 +1,5 @@
-import { JOBS, TRACKS, SKILLS } from "./engine.js";
-import { studentContext } from "./student-context.js";
+import { JOBS, TRACKS, SKILLS } from "../engine.js";
+import { studentContext } from "../student-context.js";
 export function careerTrackBasis(state) {
   const context = studentContext(state);
   if (context.enrolled)
