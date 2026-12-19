@@ -1,0 +1,188 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "가상 학생 B",
+    "semester": 4,
+    "entryYear": 2025,
+    "entryType": "freshman",
+    "expectedGraduation": "2029-02",
+    "job": "management",
+    "track": "management",
+    "secondaryTrack": "accounting",
+    "homeUnit": "사회과학부",
+    "enrollment": {
+      "primary": "management",
+      "secondary": "accounting",
+      "source": "manual",
+      "confirmedAt": "2026-12-01T00:00:00Z"
+    },
+    "trackScenario": "enrolled",
+    "creditLimit": 18,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [
+      {
+        "id": "business-approved",
+        "name": "진로 워크숍",
+        "term": "20261",
+        "points": 65,
+        "approved": true
+      },
+      {
+        "id": "business-pending",
+        "name": "학습 모임",
+        "term": "20262",
+        "points": 15,
+        "approved": false
+      }
+    ],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [
+      {
+        "id": "business-0",
+        "course": "hsu-CTS0009",
+        "grade": "A",
+        "semester": 1,
+        "hours": 20,
+        "unit": "management",
+        "category": "전기"
+      },
+      {
+        "id": "business-1",
+        "course": "hsu-R010013",
+        "grade": "P",
+        "semester": 3,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "business-2",
+        "course": "hsu-R010018",
+        "grade": "F",
+        "semester": 3,
+        "hours": 28,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "business-gen-0",
+        "course": "school-ea60",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "business-gen-1",
+        "course": "school-ea61",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "business-gen-3",
+        "course": "school-ea63",
+        "grade": "B",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "business-gen-4",
+        "course": "school-ea64",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "business-gen-7",
+        "course": "school-ea67",
+        "grade": "A",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "business-gen-9",
+        "course": "school-ea69",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "business-gen-12",
+        "course": "school-ea6c",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 0,
+        "category": "자율"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": [
+      {
+        "id": "school-ea60",
+        "code": "GEN0925",
+        "name": "사고와 표현",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea61",
+        "code": "REQ0311",
+        "name": "영어커뮤니케이션(독해·작문)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea63",
+        "code": "GEN0926",
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea64",
+        "code": "GEN0924",
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea67",
+        "code": "GEN0404",
+        "name": "돈의 흐름 이해하기",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea69",
+        "code": "GEN0861",
+        "name": "디자인과 사회",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea6c",
+        "code": "GEN0789",
+        "name": "대학생활 길라잡이",
+        "credits": 1,
+        "source": "https://info.hansung.ac.kr/"
+      }
+    ]
+  }
+}

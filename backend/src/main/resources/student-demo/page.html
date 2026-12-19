@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HAR · 가상 학생 학사 기록</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#f1f6fc; color:#122e50; font:16px/1.55 "Malgun Gothic",sans-serif; word-break:keep-all }
+  main { max-width:740px; margin:4vh auto; padding:20px }
+  header,nav,label,.stats { display:flex; align-items:center; gap:12px }
+  header,label { justify-content:space-between }
+  header b { font-size:24px; letter-spacing:-1px }
+  small,p { color:#48617c }
+  h1 { font-size:25px; margin:0 0 6px }
+  p { margin:4px 0 18px }
+  nav { margin:22px 0 14px; gap:6px }
+  nav a { flex:1; text-decoration:none; color:#174572; text-align:center; padding:12px 4px; border-radius:8px }
+  [aria-current],button { background:#075eb0; color:white; font-weight:bold }
+  section { border:1px solid #d4e0ef; border-radius:16px; background:white; padding:clamp(14px,4vw,32px) }
+  .stats { background:#edf6ff; border-radius:10px; padding:18px; flex-wrap:wrap; margin-bottom:10px }
+  .stats div { flex:auto }
+  strong { display:block; font-size:23px }
+  label { border-bottom:1px solid #e1e8f0; padding:10px 0 }
+  select,input,button { font:inherit; padding:8px; border-radius:7px; border:1px solid #abc1d7; width:94px }
+  select,input { color:inherit; background:white; flex-shrink:0 }
+  button { width:100%; margin-top:18px; padding:13px; cursor:pointer; border:0 }
+  footer { margin-top:12px; text-align:center }
+  h2 { font-size:20px; margin:24px 0 6px }
+  h3 { font-size:16px; margin:0 0 6px }
+  .columns { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+  ul { padding:0; margin:0; font-size:14px }
+  li { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid #edf2f7; padding:7px 0 }
+  li b { white-space:nowrap }
+  .gap { color:#b64018 }
+  .done,label small { color:#0064ac }
+  .policy { background:#104d99; color:white }
+  .plan { background:#edf6ff; padding:12px; border-radius:8px; margin:18px 0 5px; font-weight:bold }
+  @media(max-width:640px){ .columns {grid-template-columns:1fr} .stats {font-size:13px} strong {font-size:18px} }
+</style>
+<main>
+  <header><b>HAR.</b><small><a href="/erd">ERD</a> · <a href="/swagger-ui.html">Swagger</a> · <a href="/login" id="out">로그아웃</a></small></header>
+  <nav aria-label="가상 학생 선택">{{nav}}</nav>
+  <section>
+    <small>{{college}} · 2학년 2학기</small>
+    <h1>{{name}}</h1>
+    <p>{{tracks}}</p>
+    <div class="stats">
+      <div>총 이수<strong>{{credits}}학점</strong></div>
+      <div>승인 포인트<strong>{{points}}pt</strong></div>
+      <div>승인 대기<strong>{{pending}}pt</strong></div>
+    </div>
+    <p role="status">{{status}} · 버전 {{revision}} · <a href="/api/v1/students/{{id}}/records">기록 JSON 조회</a></p>
+    <div class="stats policy">
+      <div>직전 학기 평점<strong>{{gpa}}</strong></div>
+      <div>이번 학기 상한<strong>{{limit}}학점</strong></div>
+      <div>적용 기준<strong>{{reason}}</strong></div>
+    </div>
+    <small>직전 학기 신청 {{registered}}학점 중 {{graded}}학점으로 평점을 계산했어요. P·NP는 평점에서 제외하고 F는 포함해요.</small>
+    <h2>졸업까지 {{degreeGap}}학점 남음</h2>
+    <p>{{year}}학번 · 교양 {{earned}} / {{target}}학점 · 교양 요건 충족까지 최소 {{minimumGap}}학점</p>
+    <div class="columns">
+      <div><h3>교양필수 {{requiredDone}} / {{required}}학점</h3><ul>{{checks}}</ul></div>
+      <div><h3>선택필수 {{electiveDone}} / {{elective}}학점</h3><small>이수 영역 {{areaCount}} / {{areaTarget}}개</small><ul>{{areas}}</ul></div>
+    </div>
+    <p class="plan">이번 학기 계획 예시　교양 {{reserved}}학점 · 전공 최대 {{majorLimit}}학점</p>
+    <small>미이수 필수 한 과목과 필요한 경우 영역 과목 한 과목(3학점 가정)을 우선 배정한 예시예요. 영역 수와 학점은 각각 충족해야 해요. 2026-1 기준 시연용 계산이며 개별 인정과 학부 특례는 학교 확인이 필요해요.</small>
+    <h2>성적과 비교과 기록</h2>
+    <small>직전 학기 표시가 있는 과목의 성적을 바꾸고 저장하면 평점과 상한이 다시 계산돼요.</small>
+    <form method="post" action="/student-demo/{{id}}">
+      <input type="hidden" name="revision" value="{{revision}}">
+      {{courses}}
+      {{workshop}}
+      <button type="submit">{{name}} 기록 저장</button>
+    </form>
+    <footer><small>저장하면 이수학점과 포인트를 다시 계산합니다. F·NP와 승인 대기 포인트는 합산하지 않습니다.</small></footer>
+  </section>
+  <footer><small>가상 학생 전용 · 이 컴퓨터에서 학생별로 저장됩니다.</small></footer>
+</main>
+<script>
+document.getElementById('out').onclick=async e=>{
+ e.preventDefault();
+ const r=await fetch('/api/v1/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ if(r.ok||r.status===401)location.replace('/login');else alert('로그아웃을 다시 시도해 주세요.');
+};
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script></html>

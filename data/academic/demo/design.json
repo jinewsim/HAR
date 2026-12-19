@@ -1,0 +1,242 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "가상 학생 C",
+    "semester": 4,
+    "entryYear": 2025,
+    "entryType": "freshman",
+    "expectedGraduation": "2029-02",
+    "job": "visual",
+    "track": "visualdesign",
+    "secondaryTrack": "historycontent",
+    "homeUnit": "ICT디자인학부",
+    "enrollment": {
+      "primary": "visualdesign",
+      "secondary": "historycontent",
+      "source": "manual",
+      "confirmedAt": "2026-12-01T00:00:00Z"
+    },
+    "trackScenario": "enrolled",
+    "creditLimit": 18,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [
+      {
+        "id": "design-approved",
+        "name": "진로 워크숍",
+        "term": "20261",
+        "points": 95,
+        "approved": true
+      },
+      {
+        "id": "design-pending",
+        "name": "학습 모임",
+        "term": "20262",
+        "points": 20,
+        "approved": false
+      }
+    ],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [
+      {
+        "id": "design-0",
+        "course": "hsu-CTA0017",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 20,
+        "unit": "visualdesign",
+        "category": "전기"
+      },
+      {
+        "id": "design-1",
+        "course": "hsu-CTH0023",
+        "grade": "A+",
+        "semester": 2,
+        "hours": 24,
+        "unit": "historycontent",
+        "category": "전기"
+      },
+      {
+        "id": "design-2",
+        "course": "hsu-T02C011",
+        "grade": "A",
+        "semester": 2,
+        "hours": 28,
+        "unit": "visualdesign",
+        "category": "전필"
+      },
+      {
+        "id": "design-3",
+        "course": "hsu-P010159",
+        "grade": "B",
+        "semester": 3,
+        "hours": 32,
+        "unit": "historycontent",
+        "category": "전선"
+      },
+      {
+        "id": "design-gen-0",
+        "course": "school-ea60",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "design-gen-1",
+        "course": "school-ea61",
+        "grade": "D+",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "design-gen-2",
+        "course": "school-ea62",
+        "grade": "D",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "design-gen-3",
+        "course": "school-ea63",
+        "grade": "B",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "design-gen-4",
+        "course": "school-ea64",
+        "grade": "D+",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "design-gen-5",
+        "course": "school-ea65",
+        "grade": "B",
+        "semester": 1,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "design-gen-6",
+        "course": "school-ea66",
+        "grade": "D+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "design-gen-7",
+        "course": "school-ea67",
+        "grade": "D",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "design-gen-10",
+        "course": "school-ea6a",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "design-gen-13",
+        "course": "school-ea6d",
+        "grade": "D+",
+        "semester": 3,
+        "hours": 0,
+        "category": "자율"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": [
+      {
+        "id": "school-ea60",
+        "code": "GEN0925",
+        "name": "사고와 표현",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea61",
+        "code": "REQ0311",
+        "name": "영어커뮤니케이션(독해·작문)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea62",
+        "code": "REQ0421",
+        "name": "영어커뮤니케이션(청취·회화)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea63",
+        "code": "GEN0926",
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea64",
+        "code": "GEN0924",
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea65",
+        "code": "GEN0677",
+        "name": "성찰을 위한 자기서사",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea66",
+        "code": "GEN0680",
+        "name": "논리와 창의적 사고",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea67",
+        "code": "GEN0404",
+        "name": "돈의 흐름 이해하기",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea6a",
+        "code": "GEN0649",
+        "name": "운동과 건강",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea6d",
+        "code": "DEMO002",
+        "name": "진로탐색 실습 (가상)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      }
+    ]
+  }
+}

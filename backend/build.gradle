@@ -6,9 +6,15 @@ group = 'kr.ac.hansung'
 version = '1.1.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
+configurations { swaggerAssets }
 dependencies {
+    implementation 'org.springframework.security:spring-security-crypto'
+    swaggerAssets 'org.webjars:swagger-ui:5.36.0'
     implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'com.zaxxer:HikariCP'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    testImplementation 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -16,6 +22,13 @@ tasks.named('test') { useJUnitPlatform() }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 tasks.named('processResources') {
+    from({ configurations.swaggerAssets.collect { zipTree(it) } }) {
+        include '**/swagger-ui.css', '**/swagger-ui-bundle.js'
+        eachFile { path = "static/swagger-assets/$name" }
+        includeEmptyDirs = false
+    }
+    from('../data/academic') { include 'general-rules.json'; into 'academic' }
+    from('../data/academic/demo') { include '*.json'; into 'student-demo' }
     from('../data') { include 'advisor-catalog.json'; rename 'advisor-catalog.json', 'catalog.json' }
     from('../docs/api') { include 'openapi.json' }
 }
@@ -23,4 +36,10 @@ tasks.named('processResources') {
 tasks.named('processTestResources') {
     from('../data/academic') { include 'student-profile.json' }
     from('../docs/contracts') { include 'analysis-result.json', 'roadmap-result.json' }
+}
+
+tasks.register('migrateStudents', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'kr.ac.hansung.har.student.MigrateStudentDatabase'
 }
