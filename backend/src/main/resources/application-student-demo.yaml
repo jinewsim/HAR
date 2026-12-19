@@ -1,0 +1,9 @@
+server:
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: HARSESSION
+        http-only: true
+        same-site: strict

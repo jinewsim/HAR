@@ -1,0 +1,153 @@
+{
+  "asOf": "2026-1",
+  "sources": [ "https://www.hansung.ac.kr/hansung/6219/subview.do", "https://www.hansung.ac.kr/hansung/6218/subview.do", "https://www.hansung.ac.kr/hansung/6234/subview.do", "https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do#page=17" ],
+  "areas": [ "인문학적 상상력", "사회과학적 상상력", "과학기술 상상력", "예술과 스포츠 상상력", "융합적 상상력" ],
+  "areaCodes": {"GEN0677":0,"GEN0680":0,"GEN0404":1,"GEN0716":2,"GEN0861":4,"GEN0649":3},
+  "courses": {
+    "write": [ "사고와 표현", 3 ],
+    "read": [ "영어커뮤니케이션(독해·작문)", 2 ],
+    "speak": [ "영어커뮤니케이션(청취·회화)", 2 ],
+    "ai": [ "AI와 SW 기초", 3 ],
+    "imagine": [ "한성 이마기난스", 3 ],
+    "explore": [ "AI+X 전공탐색", 3 ],
+    "w1": [ "사고와 표현Ⅰ", 2 ],
+    "w2": [ "사고와 표현Ⅱ", 2 ],
+    "writing": [ "사고와 표현(읽기와 쓰기)", 2 ],
+    "speaking": [ "사고와 표현(발표와 토론)", 2 ],
+    "code": [ "문제해결을 위한 코딩 첫걸음", 2 ],
+    "sw": [ "소프트웨어의 이해", 2 ],
+    "design": [ "디자인 Thinking", 2 ],
+    "designOld": [ "디자인", 2 ],
+    "genAI": [ "생성형 AI와 디자인씽킹", 3 ],
+    "thinking": [ "생각을 디자인하는 디자인 씽킹", 3 ],
+    "life": [ "삶과 꿈", 2 ],
+    "innovator": [ "상상력 이노베이터", 2 ],
+    "movie": [ "영화로 보는 사회이슈", 3 ],
+    "college": [ "대학과 지성", 2 ],
+    "computer": [ "컴퓨터와 인터넷개론", 2 ],
+    "englishA": [ "영어커뮤니케이션 A", 2 ],
+    "englishB": [ "영어커뮤니케이션 B", 2 ],
+    "kw": [ "창의적 사고와 한국어 작문", 3 ],
+    "kl": [ "학술적 소통을 위한 한국어 청취", 3 ],
+    "kr": [ "비판적 사고와 한국어 독해", 3 ],
+    "ks": [ "한국어 발표와 토론", 3 ],
+    "guide": [ "유학생을 위한 대학생활 길라잡이", 1 ]
+  },
+  "cohorts": [
+    {
+      "from": 2000,
+      "to": 2005,
+      "total": 19,
+      "required": 8,
+      "elective": 11,
+      "areas": 0,
+      "groups": [
+        [ "w1", "w2", "writing", "speaking" ],
+        [ "englishA", "read" ],
+        [ "englishB", "speak" ],
+        [ "computer" ]
+      ]
+    },
+    {
+      "from": 2006,
+      "to": 2009,
+      "total": 24,
+      "required": 12,
+      "elective": 12,
+      "areas": 0,
+      "groups": [
+        [ "w1", "writing" ],
+        [ "w2", "speaking" ],
+        [ "englishA", "read" ],
+        [ "englishB", "speak" ],
+        [ "computer" ],
+        [ "college", "life", "movie" ]
+      ]
+    },
+    {
+      "from": 2010,
+      "to": 2015,
+      "total": 22,
+      "required": 10,
+      "elective": 12,
+      "areas": 0,
+      "groups": [
+        [ "w1", "writing" ],
+        [ "w2", "speaking" ],
+        [ "englishA", "read" ],
+        [ "englishB", "speak" ],
+        [ "college", "life", "movie" ]
+      ]
+    },
+    {
+      "from": 2016,
+      "to": 2016,
+      "total": 24,
+      "required": 12,
+      "elective": 12,
+      "areas": 0,
+      "groups": [
+        [ "w1", "writing" ],
+        [ "w2", "speaking" ],
+        [ "read" ],
+        [ "speak" ],
+        [ "sw", "code", "ai" ],
+        [ "designOld", "design", "thinking", "genAI" ]
+      ]
+    },
+    {
+      "from": 2017,
+      "to": 2018,
+      "total": 22,
+      "required": 16,
+      "elective": 0,
+      "areas": 0,
+      "groups": [
+        [ "w1", "writing" ],
+        [ "w2", "speaking" ],
+        [ "read" ],
+        [ "speak" ],
+        [ "sw", "code", "ai" ],
+        [ "designOld", "design", "thinking", "genAI" ],
+        [ "innovator", "imagine", "movie" ],
+        [ "life" ]
+      ]
+    },
+    {
+      "from": 2019,
+      "to": 2023,
+      "total": 28,
+      "required": 8,
+      "elective": 7,
+      "areas": 3,
+      "groups": [
+        [ "writing", "speaking", "w1", "w2", "write" ],
+        [ "read" ],
+        [ "speak" ],
+        [ "code", "ai" ]
+      ]
+    },
+    {
+      "from": 2024,
+      "to": 2026,
+      "total": 31,
+      "required": 13,
+      "elective": 15,
+      "areas": 4,
+      "groups": [
+        [ "write" ],
+        [ "read" ],
+        [ "speak" ],
+        [ "ai" ],
+        [ "imagine" ]
+      ]
+    }
+  ],
+  "globalGroups": [
+    [ "kw" ],
+    [ "kl" ],
+    [ "kr" ],
+    [ "ks" ],
+    [ "guide" ]
+  ]
+}

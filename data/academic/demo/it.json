@@ -1,0 +1,218 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "가상 학생 A",
+    "semester": 4,
+    "entryYear": 2025,
+    "entryType": "freshman",
+    "expectedGraduation": "2029-02",
+    "job": "data",
+    "track": "data",
+    "secondaryTrack": "ai",
+    "homeUnit": "컴퓨터공학부",
+    "enrollment": {
+      "primary": "data",
+      "secondary": "ai",
+      "source": "manual",
+      "confirmedAt": "2026-12-01T00:00:00Z"
+    },
+    "trackScenario": "enrolled",
+    "creditLimit": 18,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [
+      {
+        "id": "it-approved",
+        "name": "진로 워크숍",
+        "term": "20261",
+        "points": 120,
+        "approved": true
+      },
+      {
+        "id": "it-pending",
+        "name": "학습 모임",
+        "term": "20262",
+        "points": 30,
+        "approved": false
+      }
+    ],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [
+      {
+        "id": "it-0",
+        "course": "hsu-CTE0001",
+        "grade": "A+",
+        "semester": 1,
+        "hours": 20,
+        "unit": "data",
+        "category": "전기"
+      },
+      {
+        "id": "it-1",
+        "course": "hsu-Y030003",
+        "grade": "A",
+        "semester": 2,
+        "hours": 24,
+        "unit": "ai",
+        "category": "전선"
+      },
+      {
+        "id": "it-2",
+        "course": "hsu-V020002",
+        "grade": "B+",
+        "semester": 3,
+        "hours": 28,
+        "unit": "data",
+        "category": "전선"
+      },
+      {
+        "id": "it-gen-0",
+        "course": "school-ea60",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "it-gen-1",
+        "course": "school-ea61",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "it-gen-2",
+        "course": "school-ea62",
+        "grade": "A",
+        "semester": 3,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "it-gen-4",
+        "course": "school-ea64",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "it-gen-5",
+        "course": "school-ea65",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "it-gen-7",
+        "course": "school-ea67",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "it-gen-8",
+        "course": "school-ea68",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "it-gen-11",
+        "course": "school-ea6b",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "자율"
+      },
+      {
+        "id": "it-gen-13",
+        "course": "school-ea6d",
+        "grade": "A",
+        "semester": 3,
+        "hours": 0,
+        "category": "자율"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": [
+      {
+        "id": "school-ea60",
+        "code": "GEN0925",
+        "name": "사고와 표현",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea61",
+        "code": "REQ0311",
+        "name": "영어커뮤니케이션(독해·작문)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea62",
+        "code": "REQ0421",
+        "name": "영어커뮤니케이션(청취·회화)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea64",
+        "code": "GEN0924",
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea65",
+        "code": "GEN0677",
+        "name": "성찰을 위한 자기서사",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea67",
+        "code": "GEN0404",
+        "name": "돈의 흐름 이해하기",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea68",
+        "code": "GEN0716",
+        "name": "수학의 이해",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea6b",
+        "code": "GEN0627",
+        "name": "초급 일본어",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-ea6d",
+        "code": "DEMO002",
+        "name": "진로탐색 실습 (가상)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      }
+    ]
+  }
+}

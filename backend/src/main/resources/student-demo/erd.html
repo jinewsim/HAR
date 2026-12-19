@@ -1,0 +1,65 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAR · MySQL ERD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Malgun Gothic",sans-serif;color:#183653;background:#f1f6fc}
+main{max-width:1060px;padding:30px 20px;margin:auto}nav{display:flex;align-items:center;gap:20px}nav b{margin-right:auto;color:#005bbb;font-size:24px}a{color:#125a99}
+h1{font-size:28px;margin:28px 0 0}p{color:#526b85;margin:6px 0 22px}
+article{border:1px solid #cadaeb;border-radius:12px;overflow:hidden;background:white;padding-bottom:10px}
+h2{font:700 18px/1.6 Consolas,monospace;background:#155a9c;color:white;padding:10px 15px;margin:0 0 9px}h2 small{font:13px "Malgun Gothic";float:right;padding-top:5px}
+.row{display:flex;gap:8px;align-items:center;padding:5px 13px;font:14px/1.5 Consolas,monospace}
+.row small{margin-left:auto;color:#597089}em{font:700 11px Arial;color:#0554a3;min-width:38px}article footer{font-size:12px;margin:7px 14px;color:#496680}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:16px;align-items:stretch}
+.students,.legend{grid-column:1/-1}
+.legend{padding:12px}
+@media(max-width:820px){.row{font-size:12px}}
+</style><main><nav><b>HAR.</b><a href="/student-demo">학생 화면</a><a href="/swagger-ui.html">Swagger API</a></nav>
+<h1>학생 기록 ERD</h1><p>MySQL · har · 7개 테이블 · 모든 외래 키는 students.student_id를 참조합니다. 학생당 계정은 0~1개, 나머지 기록은 각각 0개 이상입니다.</p>
+<div class="map">
+<article class="students"><h2>students <small>학생</small></h2><div class="row"><em>PK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>profile<small>LONGTEXT</small></div>
+<div class="row"><em></em>revision<small>BIGINT</small></div><footer>profile은 기록 배열을 제외한 학생 상태입니다. 저장 시 revision을 1씩 올립니다.</footer></article>
+<article><h2>course_records <small>수강 기록</small></h2><div class="row"><em>PK/FK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>position_no<small>INT</small></div>
+<div class="row"><em>PK</em>record_id<small>VARCHAR(128)</small></div>
+<div class="row"><em></em>course_id<small>VARCHAR(128)</small></div>
+<div class="row"><em></em>grade<small>VARCHAR(4)</small></div>
+<div class="row"><em></em>semester<small>INT</small></div>
+<div class="row"><em></em>details<small>LONGTEXT</small></div><footer>학생별 과목 ID와 표시 순서는 각각 중복될 수 없습니다.</footer></article>
+<article><h2>point_entries <small>비교과</small></h2><div class="row"><em>PK/FK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>position_no<small>INT</small></div>
+<div class="row"><em>PK</em>entry_id<small>VARCHAR(128)</small></div>
+<div class="row"><em></em>points<small>INT</small></div>
+<div class="row"><em></em>approved<small>BOOLEAN</small></div>
+<div class="row"><em></em>details<small>LONGTEXT</small></div><footer>0~200점 · 학생별 표시 순서 고유 · 승인 여부 분리</footer></article>
+<article class="account"><h2>student_accounts <small>로그인</small></h2><div class="row"><em>PK/FK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>password_hash<small>VARCHAR(255)</small></div>
+<div class="row"><em></em>failures<small>INT</small></div>
+<div class="row"><em></em>locked_until<small>BIGINT</small></div><footer>비밀번호 해시, 로그인 실패 횟수와 잠금 종료 시각을 저장합니다.</footer></article>
+<article><h2>activities <small>교외활동</small></h2>
+<div class="row"><em>PK/FK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>position_no<small>INT</small></div>
+<div class="row"><em>PK</em>activity_id<small>VARCHAR(128)</small></div>
+<div class="row"><em></em>activity_type<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>title<small>VARCHAR(200)</small></div>
+<div class="row"><em></em>semester<small>INT</small></div>
+<div class="row"><em></em>details<small>LONGTEXT</small></div>
+<footer>학기는 선택 사항이며 1~8입니다. 학생별 표시 순서는 고유하며 details에 전체 JSON을 저장합니다.</footer></article>
+<article><h2>saved_roadmaps <small>저장 로드맵</small></h2>
+<div class="row"><em>PK/FK</em>student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>position_no<small>INT</small></div>
+<div class="row"><em>PK</em>plan_id<small>VARCHAR(128)</small></div>
+<div class="row"><em></em>title<small>VARCHAR(200)</small></div>
+<div class="row"><em></em>job_id<small>VARCHAR(100)</small></div>
+<div class="row"><em></em>is_primary<small>BOOLEAN</small></div>
+<div class="row"><em></em>details<small>LONGTEXT</small></div>
+<footer>대표 로드맵은 학생당 최대 1개입니다. 학생별 표시 순서는 고유하며 details에 전체 JSON을 저장합니다.</footer></article>
+<article><h2>public_roadmaps <small>공개 로드맵</small></h2>
+<div class="row"><em>PK</em>roadmap_id<small>VARCHAR(36)</small></div>
+<div class="row"><em>FK</em>owner_student_id<small>VARCHAR(32)</small></div>
+<div class="row"><em></em>token_hash<small>VARCHAR(64)</small></div>
+<div class="row"><em></em>withdrawn<small>BOOLEAN</small></div>
+<div class="row"><em></em>created_at<small>VARCHAR(64)</small></div>
+<div class="row"><em></em>item<small>LONGTEXT</small></div>
+<footer>소유자는 0~1명이며 시연 API는 로그인 계정으로 등록합니다. 공개 목록에는 철회하지 않은 item만 표시합니다.</footer></article>
+<div class="legend"><b>PK</b> 기본 키　<b>FK</b> 외래 키<br>PK가 둘이면 두 열을 합친 복합 키입니다. details에는 교과 학습 시간, 비교과 이름 등 나머지 기록 속성을 보관합니다.<br>로그인 세션은 서버 메모리에서 관리합니다.</div>
+</div></main></html>
