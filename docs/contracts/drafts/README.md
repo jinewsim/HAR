@@ -141,22 +141,21 @@
 
 ## api-responses.json (서현 → 상언)
 
-아직 구현 전인 엔드포인트예요. 이 파일을 확정한 뒤 서현이 구현하고 `docs/api/openapi.json`, `docs/API.md`에 옮겨요.
+12/24 시연용으로 `student-demo` 프로파일에 구현된 세션 기반 인증·기록 API와, 12/27 통합을 위한 1순위 저장 확장(대표 로드맵·교외활동·공개 로드맵 DB 연동) 제안 초안이에요. 상언님 검토·승인 후 `confirmed`로 확정하고 `docs/api/openapi.json`, `docs/API.md`에 반영해요.
 
-- 성공 응답은 기존 API와 같이 `{ "data": …, "meta": { "apiVersion": "1.0", "basis": "…" } }`, 오류는 `{ "status", "code", "message" }`예요. 화면은 `code`로 분기해요.
-- 로그인 뒤 요청은 `Authorization: Bearer <accessToken>`.
-- 학업 기록 필드는 기존 `CourseRecord`를 따르되 이름만 맞췄어요: `course` → `courseId`, `unit` → `track`. 화면 편의를 위해 `name`, `credits`를 붙여 줘요.
-- 로드맵 응답의 `recommendation`, `gap`, `redesign`에는 위 두 파일의 예시 형식이 그대로 들어가요. 예시 파일에는 중복을 피하려고 `"<… 형식>"`으로 적었어요.
+- 성공 응답은 기존 API와 같이 `{ "data": …, "meta": { "apiVersion": "1.0", … } }`, 오류는 `{ "status", "code", "message" }`예요. 화면은 `code`로 분기해요.
+- 인증은 HttpOnly 세션 쿠키 방식이에요. 별도 React 개발 서버에서는 Vite 프록시로 같은 출처 호출을 맞춰요.
+- 기존 `POST /api/v1/advice`와 학생 상태 `version: 3`을 그대로 유지하면서, 저장 시 `revision` 낙관적 잠금(`409 STALE_RECORD`)으로 수정 충돌을 막아요.
 
-| 엔드포인트                  | 설명                         | 새 오류 코드                                   |
-| --------------------------- | ---------------------------- | ---------------------------------------------- |
-| `POST /auth/login`          | 이메일·비밀번호 로그인       | `INVALID_CREDENTIALS`                          |
-| `GET /me`, `PATCH /me`      | 내 정보 조회·수정            | `UNAUTHORIZED`                                 |
-| `GET /me/records`           | 학업 기록 목록·학점·평점     |                                                |
-| `POST /me/records`          | 기록 추가                    | `COURSE_NOT_FOUND`, `DUPLICATE_RECORD`         |
-| `DELETE /me/records/{id}`   | 기록 삭제 (204)              | `RECORD_NOT_FOUND`                             |
-| `GET /me/roadmap`           | 저장된 최신 로드맵           | `ROADMAP_NOT_FOUND`                            |
-| `POST /me/roadmap`          | 로드맵 새로 만들기·재설계    | `INSUFFICIENT_DATA`                            |
+| 엔드포인트                          | 상태          | 설명                                                 | 주요 오류 코드                                                        |
+| ----------------------------------- | ------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| `POST /auth/login`                  | 구현(12/24)   | 시연 학생(`it`/`business`/`design`) 세션 로그인      | `INVALID_LOGIN`, `LOGIN_FAILED`, `LOGIN_THROTTLED`, `AUTH_UNAVAILABLE` |
+| `GET /auth/me`                      | 구현(12/24)   | 현재 로그인한 `studentId` 조회                       | `LOGIN_REQUIRED`                                                      |
+| `POST /auth/logout`                 | 구현(12/24)   | 현재 세션 종료 (요청 본문 `{}`)                      | `LOGIN_REQUIRED`                                                      |
+| `GET /students/{student}/records`   | 구현(12/24)   | 내 상태(`state`), `revision`, 졸업·포인트·수강상한 조회 | `LOGIN_REQUIRED`, `NOT_OWNER`, `STUDENT_DB_ERROR`                     |
+| `POST /students/{student}/records`  | 구현+확장제안 | `revision` + `state` 저장 (12/27에 `activities`·`savedPlans`·직무/트랙 확장 제안) | `MALFORMED_JSON`, `LOGIN_REQUIRED`, `NOT_OWNER`, `STALE_RECORD`, `INVALID_STATE` |
+
+- 12/27 통합용 확장 제안(`plannedExtensionsFor1227`): 대표 로드맵(`savedPlans`)·교외활동(`activities`)·직무/트랙(`job`/`track`/`secondaryTrack`/`checked`) DB 저장, 공개 로드맵 MySQL + 로그인 계정 연동, 학점 상한 제약값 추천 전달(민주님 협의).
 
 ## 확정 절차
 
