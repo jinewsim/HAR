@@ -3,9 +3,11 @@ import { COLLEGES } from "../../data/catalog.js";
 import { OFFICIAL } from "../../data/official-data.js";
 import { recommendationTracks } from "../student-context.js";
 import { analyze } from "../analysis/learning.js";
+import { jobFocus, jobKeywords } from "./job-focus.js";
 export function recommend(s) {
   const a = analyze(s),
-    job = JOBS[s.job];
+    job = JOBS[s.job],
+    keywords = jobKeywords(job);
   const { primary, secondary } = recommendationTracks(s, job);
   const preferred = [primary, secondary],
     done = new Set(a.completed),
@@ -54,6 +56,14 @@ export function recommend(s) {
     ),
   );
   const needsGrad = (c, u) => !gradSatisfied.has(u) && gradRequired(c, u);
+  // 과목 ID가 달라도 이름이 같은 과목은 한 번만 추천한다(이미 이수한 과목 포함).
+  const sameName = (c) => c.name.replace(/\s/g, "").toLowerCase();
+  const takenNames = new Set(
+    [...done]
+      .map((id) => courseMap.get(id))
+      .filter(Boolean)
+      .map(sameName),
+  );
   for (let sem = s.semester; sem <= 8; sem++) {
     const termYear = entryYear + Math.floor((sem - 1) / 2),
       season = sem % 2 ? 1 : 2,
@@ -82,7 +92,8 @@ export function recommend(s) {
           (m.category === "전필" ? 3000 : m.category === "전기" ? 2500 : 1000) +
           c.skills.reduce((n, v, i) => n + v * a.gaps[i], 0) +
           (unit === primary ? 120 : 0) +
-          (targets[unit] - earned[unit]) * 5;
+          (targets[unit] - earned[unit]) * 5 +
+          jobFocus(c, keywords);
         choices.push({ c, unit, priority });
       }
     }
@@ -93,11 +104,13 @@ export function recommend(s) {
       if (
         done.has(c.id) ||
         (earned[unit] >= targets[unit] && !needsGrad(c, unit)) ||
-        credits + c.credits > s.creditLimit
+        credits + c.credits > s.creditLimit ||
+        takenNames.has(sameName(c))
       )
         continue;
       if (gradSatisfied.has(unit) && gradRequired(c, unit)) continue;
       selected.push(c.id);
+      takenNames.add(sameName(c));
       if (gradRequired(c, unit)) gradSatisfied.add(unit);
       units[c.id] = unit;
       allocation[c.id] = unit;

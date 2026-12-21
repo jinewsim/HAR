@@ -7,14 +7,14 @@
       "calendarTerm": "20262",
       "credits": 12,
       "courses": [
-        "hsu-V024003",
         "hsu-V022006",
+        "hsu-V024003",
         "hsu-M020046",
         "hsu-V020007"
       ],
       "units": {
-        "hsu-V024003": "web",
         "hsu-V022006": "data",
+        "hsu-V024003": "web",
         "hsu-M020046": "web",
         "hsu-V020007": "web"
       }
@@ -24,15 +24,15 @@
       "calendarTerm": "20271",
       "credits": 12,
       "courses": [
+        "hsu-V022003",
         "hsu-V024004",
         "hsu-M020026",
-        "hsu-V022003",
         "hsu-V023004"
       ],
       "units": {
+        "hsu-V022003": "data",
         "hsu-V024004": "web",
         "hsu-M020026": "web",
-        "hsu-V022003": "data",
         "hsu-V023004": "data"
       }
     },
@@ -85,13 +85,13 @@
   "remaining": [],
   "shortfalls": [],
   "allocation": {
-    "hsu-V024003": "web",
     "hsu-V022006": "data",
+    "hsu-V024003": "web",
     "hsu-M020046": "web",
     "hsu-V020007": "web",
+    "hsu-V022003": "data",
     "hsu-V024004": "web",
     "hsu-M020026": "web",
-    "hsu-V022003": "data",
     "hsu-V023004": "data",
     "hsu-V022004": "data",
     "hsu-V024005": "web",
