@@ -141,21 +141,24 @@
 
 ## api-responses.json (서현 → 상언)
 
-12/24 시연용으로 `student-demo` 프로파일에 구현된 세션 기반 인증·기록 API와, 12/27 통합을 위한 1순위 저장 확장(대표 로드맵·교외활동·공개 로드맵 DB 연동) 제안 초안이에요. 상언님 검토·승인 후 `confirmed`로 확정하고 `docs/api/openapi.json`, `docs/API.md`에 반영해요.
+PR #7(`student-demo` 프로파일)에 구현된 세션 기반 인증·MySQL 7테이블 기록 저장(대표 로드맵 `planning.activePlanId`·교외활동 `activities`·공개 로드맵 계정 연동 포함) API 초안이에요. 상언님 검토·승인 후 `confirmed`로 확정하고 `docs/api/openapi.json`, `docs/API.md`에 반영해요.
 
 - 성공 응답은 기존 API와 같이 `{ "data": …, "meta": { "apiVersion": "1.0", … } }`, 오류는 `{ "status", "code", "message" }`예요. 화면은 `code`로 분기해요.
 - 인증은 HttpOnly 세션 쿠키 방식이에요. 별도 React 개발 서버에서는 Vite 프록시로 같은 출처 호출을 맞춰요.
+- **안 A** · 로그인 후 학업 프로필(semester, enrollment 등)은 보기 전용입니다. 변경 시 422 INVALID_STATE를 반환합니다. 1학년은 enrollment가 없습니다.
 - 기존 `POST /api/v1/advice`와 학생 상태 `version: 3`을 그대로 유지하면서, 저장 시 `revision` 낙관적 잠금(`409 STALE_RECORD`)으로 수정 충돌을 막아요.
+- `savedPlans[].primary`는 v3 계약대로 **1트랙 ID 문자열**을 유지하고, **대표 로드맵 지정은 `state.planning.activePlanId`**로 관리해요.
 
-| 엔드포인트                          | 상태          | 설명                                                 | 주요 오류 코드                                                        |
-| ----------------------------------- | ------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
-| `POST /auth/login`                  | 구현(12/24)   | 시연 학생(`it`/`business`/`design`) 세션 로그인      | `INVALID_LOGIN`, `LOGIN_FAILED`, `LOGIN_THROTTLED`, `AUTH_UNAVAILABLE` |
-| `GET /auth/me`                      | 구현(12/24)   | 현재 로그인한 `studentId` 조회                       | `LOGIN_REQUIRED`                                                      |
-| `POST /auth/logout`                 | 구현(12/24)   | 현재 세션 종료 (요청 본문 `{}`)                      | `LOGIN_REQUIRED`                                                      |
-| `GET /students/{student}/records`   | 구현(12/24)   | 내 상태(`state`), `revision`, 졸업·포인트·수강상한 조회 | `LOGIN_REQUIRED`, `NOT_OWNER`, `STUDENT_DB_ERROR`                     |
-| `POST /students/{student}/records`  | 구현+확장제안 | `revision` + `state` 저장 (12/27에 `activities`·`savedPlans`·직무/트랙 확장 제안) | `MALFORMED_JSON`, `LOGIN_REQUIRED`, `NOT_OWNER`, `STALE_RECORD`, `INVALID_STATE` |
+| 엔드포인트                          | 상태        | 설명                                                                                          | 주요 오류 코드                                                        |
+| ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `POST /auth/login`                  | 구현 완료   | 시연 학생(`it`/`business`/`design`/`freshman`/`junior`/`senior`) 세션 로그인                                               | `INVALID_LOGIN`, `LOGIN_FAILED`, `LOGIN_THROTTLED`, `AUTH_UNAVAILABLE` |
+| `GET /auth/me`                      | 구현 완료   | 현재 로그인한 `studentId` 조회                                                                | `LOGIN_REQUIRED`                                                      |
+| `POST /auth/logout`                 | 구현 완료   | 현재 세션 종료 (요청 본문 `{}`)                                                               | `LOGIN_REQUIRED`                                                      |
+| `GET /students/{student}/records`   | 구현 완료   | 내 상태(`state`), `revision`, 졸업·포인트·수강상한(`policy`)·교양점검(`academicAudit`) 조회   | `LOGIN_REQUIRED`, `NOT_OWNER`, `STUDENT_DB_ERROR`                     |
+| `POST /students/{student}/records`  | 구현 완료   | `revision` + `state` 영구 저장 (`records`, `pointEntries`, `activities`, `savedPlans`, `planning`, `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`) | `MALFORMED_JSON`, `LOGIN_REQUIRED`, `NOT_OWNER`, `STALE_RECORD`, `INVALID_STATE` |
 
-- 12/27 통합용 확장 제안(`plannedExtensionsFor1227`): 대표 로드맵(`savedPlans`)·교외활동(`activities`)·직무/트랙(`job`/`track`/`secondaryTrack`/`checked`) DB 저장, 공개 로드맵 MySQL + 로그인 계정 연동, 학점 상한 제약값 추천 전달(민주님 협의).
+- 공개 로드맵(`GET/POST /public-roadmaps`, `POST /public-roadmaps/{id}/withdraw`)은 `student-demo`에서 MySQL + 로그인 세션 권한 연동 완료(기본 프로파일 하위 호환 유지).
+- 12/24 회의 협의 예정(`pendingTeamProposalFor1224`): 학점 상한·교양 확보 학점 제약값을 민주님 `RoadmapPlanner`에 전달하는 필드 형식.
 
 ## 확정 절차
 

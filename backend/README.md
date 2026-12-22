@@ -26,7 +26,7 @@
 
 ### ② 학생 인증 및 기록 저장·복원 (`auth/`, `student/`)
 
-- **가상 학생 3명**: 단과대가 다른 `it`(학생 A), `business`(학생 B), `design`(학생 C) 시연 데이터 구성 (`data/academic/demo/*.json`).
+- **가상 학생 6명(1~4학년)**을 `data/academic/demo/*.json`에 구성했습니다. 1학년은 `freshman`(D, 트랙 탐색), 2학년은 `it`(A)·`business`(B)·`design`(C), 3학년은 `junior`(E), 4학년은 `senior`(F)입니다.
 - **세션 인증**: HttpOnly 세션 쿠키(30분 미사용 시 만료), 5회 연속 로그인 실패 시 60초 `429 LOGIN_THROTTLED`, 타 학생 경로 접근 시 `403 NOT_OWNER`.
 - **v3 완전 호환 저장**:
   - **수정 허용 필드**: `records`, `pointEntries`, `activities`, `savedPlans`, `planning`(`activePlanId`로 대표 로드맵 지정), `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`

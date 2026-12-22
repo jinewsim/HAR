@@ -28,30 +28,21 @@ final class StudentAccounts {
     try (var c = ds.getConnection()) {
       c.setAutoCommit(false);
       try {
-        var pending = new ArrayList<String>();
-        try (var q = c.prepareStatement("SELECT student_id FROM students WHERE student_id NOT IN (SELECT student_id FROM student_accounts)");
+        // Lock in a stable order before checking accounts. A waiting startup must see the last commit.
+        var pending = new LinkedHashSet<String>();
+        try (var q = c.prepareStatement("SELECT student_id FROM students ORDER BY student_id FOR UPDATE");
              var rows = q.executeQuery()) {
           while (rows.next()) pending.add(rows.getString(1));
         }
+        try (var q = c.prepareStatement("SELECT student_id FROM student_accounts");
+             var rows = q.executeQuery()) {
+          while (rows.next()) pending.remove(rows.getString(1));
+        }
         if (!pending.isEmpty()) {
-          var passwords = new Properties();
-          if (Files.exists(file)) {
-            try (var in = Files.newInputStream(file)) { passwords.load(in); }
-          } else {
-            var random = new SecureRandom();
-            for (String id : pending) {
-              byte[] bytes = new byte[18];
-              random.nextBytes(bytes);
-              passwords.setProperty(id, Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
-            }
-            try (var out = Files.newOutputStream(file, StandardOpenOption.CREATE_NEW)) {
-              passwords.store(out, "HAR local demo only. Keep private.");
-            }
-          }
+          var passwords = credentials(file, pending);
           try (var q = c.prepareStatement("INSERT INTO student_accounts(student_id,password_hash) VALUES (?,?)")) {
             for (String id : pending) {
               String pw = passwords.getProperty(id);
-              if (pw == null || pw.length() < 16) throw new IOException("Missing demo credential for " + id);
               q.setString(1, id);
               q.setString(2, encoder.encode(pw));
               q.addBatch();
@@ -65,6 +56,48 @@ final class StudentAccounts {
         throw e;
       }
     }
+  }
+
+  private static Properties credentials(Path file, Set<String> pending) throws IOException {
+    byte[] original;
+    try {
+      original = Files.readAllBytes(file);
+    } catch (NoSuchFileException missing) {
+      original = new byte[0];
+    }
+    var passwords = new Properties();
+    passwords.load(new ByteArrayInputStream(original));
+    for (String id : passwords.stringPropertyNames()) {
+      if (passwords.getProperty(id).length() < 16) throw new IOException("Invalid demo credential for " + id);
+    }
+    var added = new Properties();
+    var random = new SecureRandom();
+    for (String id : pending) {
+      if (passwords.containsKey(id)) continue;
+      byte[] bytes = new byte[18];
+      random.nextBytes(bytes);
+      added.setProperty(id, Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
+    }
+    if (added.isEmpty()) return passwords;
+
+    // Publish before committing hashes so a retry can reuse the same credentials after rollback.
+    Path temp = Files.createTempFile(file.toAbsolutePath().getParent(), "student-logins-", ".tmp");
+    try {
+      try (var out = Files.newOutputStream(temp)) {
+        out.write(original);
+        if (original.length > 0) out.write('\n');
+        added.store(out, "HAR local demo only. Keep private.");
+      }
+      try {
+        Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException | FileAlreadyExistsException unsupported) {
+        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+      }
+    } finally {
+      Files.deleteIfExists(temp);
+    }
+    passwords.putAll(added);
+    return passwords;
   }
 
   void authenticate(String id, String password) {

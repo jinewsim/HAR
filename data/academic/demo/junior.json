@@ -1,0 +1,395 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "가상 학생 E",
+    "semester": 6,
+    "entryYear": 2024,
+    "entryType": "freshman",
+    "expectedGraduation": "2028-02",
+    "job": "frontend",
+    "track": "web",
+    "secondaryTrack": "mobile",
+    "homeUnit": "컴퓨터공학부",
+    "enrollment": {
+      "primary": "web",
+      "secondary": "mobile",
+      "source": "manual",
+      "confirmedAt": "2026-12-01T00:00:00Z"
+    },
+    "trackScenario": "enrolled",
+    "creditLimit": 18,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [
+      {
+        "id": "junior-pt-0",
+        "name": "학습 모임",
+        "term": "20241",
+        "points": 90,
+        "approved": true
+      },
+      {
+        "id": "junior-pt-1",
+        "name": "진로 상담",
+        "term": "20242",
+        "points": 110,
+        "approved": true
+      },
+      {
+        "id": "junior-pt-2",
+        "name": "멘토링",
+        "term": "20251",
+        "points": 100,
+        "approved": true
+      },
+      {
+        "id": "junior-pt-3",
+        "name": "독서 모임",
+        "term": "20252",
+        "points": 120,
+        "approved": true
+      },
+      {
+        "id": "junior-pt-4",
+        "name": "진로 워크숍",
+        "term": "20261",
+        "points": 130,
+        "approved": true
+      }
+    ],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [
+      {
+        "id": "junior-0",
+        "course": "hsu-CTE0002",
+        "grade": "A",
+        "semester": 1,
+        "hours": 24,
+        "unit": "web",
+        "category": "전기"
+      },
+      {
+        "id": "junior-1",
+        "course": "hsu-CTE0001",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전기"
+      },
+      {
+        "id": "junior-2",
+        "course": "school-316a0",
+        "grade": "A+",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "junior-3",
+        "course": "school-316a1",
+        "grade": "B",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "junior-4",
+        "course": "school-316a2",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "junior-5",
+        "course": "school-316a3",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "junior-6",
+        "course": "hsu-M020046",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-7",
+        "course": "hsu-V020004",
+        "grade": "A+",
+        "semester": 2,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-8",
+        "course": "school-316a4",
+        "grade": "B",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "junior-9",
+        "course": "school-316a5",
+        "grade": "A",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "junior-10",
+        "course": "school-316a6",
+        "grade": "A",
+        "semester": 2,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "junior-11",
+        "course": "school-316a7",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "junior-12",
+        "course": "hsu-V020001",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-13",
+        "course": "hsu-V020002",
+        "grade": "B",
+        "semester": 3,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-14",
+        "course": "hsu-V020003",
+        "grade": "A",
+        "semester": 3,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-15",
+        "course": "hsu-V020005",
+        "grade": "A",
+        "semester": 3,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-16",
+        "course": "school-316a8",
+        "grade": "B+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "junior-17",
+        "course": "school-316a9",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "junior-18",
+        "course": "hsu-V020007",
+        "grade": "B",
+        "semester": 4,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-19",
+        "course": "hsu-V020008",
+        "grade": "A",
+        "semester": 4,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-20",
+        "course": "hsu-V024003",
+        "grade": "A",
+        "semester": 4,
+        "hours": 24,
+        "unit": "web",
+        "category": "전필"
+      },
+      {
+        "id": "junior-21",
+        "course": "hsu-V021003",
+        "grade": "B+",
+        "semester": 4,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전필"
+      },
+      {
+        "id": "junior-22",
+        "course": "school-316aa",
+        "grade": "A+",
+        "semester": 4,
+        "hours": 0,
+        "category": "자율"
+      },
+      {
+        "id": "junior-23",
+        "course": "hsu-V020012",
+        "grade": "A",
+        "semester": 5,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-24",
+        "course": "hsu-V020013",
+        "grade": "A",
+        "semester": 5,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-25",
+        "course": "hsu-V020014",
+        "grade": "B+",
+        "semester": 5,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      },
+      {
+        "id": "junior-26",
+        "course": "hsu-V020015",
+        "grade": "A+",
+        "semester": 5,
+        "hours": 24,
+        "unit": "mobile",
+        "category": "전선"
+      },
+      {
+        "id": "junior-27",
+        "course": "hsu-V021004",
+        "grade": "B",
+        "semester": 5,
+        "hours": 24,
+        "unit": "web",
+        "category": "전선"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": [
+      {
+        "id": "school-316a0",
+        "code": "GEN0925",
+        "name": "사고와 표현",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a1",
+        "code": "REQ0311",
+        "name": "영어커뮤니케이션(독해·작문)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a2",
+        "code": "GEN0924",
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a3",
+        "code": "GEN0677",
+        "name": "성찰을 위한 자기서사",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a4",
+        "code": "REQ0421",
+        "name": "영어커뮤니케이션(청취·회화)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a5",
+        "code": "GEN0926",
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a6",
+        "code": "GEN0404",
+        "name": "돈의 흐름 이해하기",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a7",
+        "code": "GEN0716",
+        "name": "수학의 이해",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a8",
+        "code": "GEN0649",
+        "name": "운동과 건강",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316a9",
+        "code": "GEN0861",
+        "name": "디자인과 사회",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-316aa",
+        "code": "GEN0627",
+        "name": "초급 일본어",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      }
+    ]
+  }
+}

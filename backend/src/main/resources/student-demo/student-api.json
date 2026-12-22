@@ -288,7 +288,10 @@
               "enum": [
                 "it",
                 "business",
-                "design"
+                "design",
+                "freshman",
+                "junior",
+                "senior"
               ]
             }
           }
@@ -399,7 +402,10 @@
               "enum": [
                 "it",
                 "business",
-                "design"
+                "design",
+                "freshman",
+                "junior",
+                "senior"
               ]
             }
           }
@@ -414,7 +420,7 @@
             }
           }
         },
-        "description": "GET의 revision과 전체 state를 보냅니다. records, pointEntries, job, track, secondaryTrack, trackScenario, checked, planning, activities, savedPlans만 변경할 수 있습니다. 배열에서 빠진 행은 삭제됩니다. 활동과 계획은 배열별 고유한 문자열 id(1~128자)가 필요합니다. 활동은 name, hours, skills(5개), date(YYYY-MM-DD), track이 필요합니다. 계획의 primary와 secondary는 트랙 ID 문자열이며 label은 표시 이름입니다. planning.activePlanId는 대표 계획의 id입니다. 지정하지 않거나 빈 문자열이면 대표 지정이 해제됩니다. 저장된 state는 그대로 advice 요청에 사용할 수 있습니다."
+        "description": "로그인 후 학업 프로필(semester, enrollment 등)은 보기 전용입니다. 변경 시 422 INVALID_STATE를 반환합니다. 1학년은 enrollment가 없습니다. GET의 revision과 전체 state를 보냅니다. records, pointEntries, job, track, secondaryTrack, trackScenario, checked, planning, activities, savedPlans만 변경할 수 있습니다. 배열에서 빠진 행은 삭제됩니다. 활동과 계획은 배열별 고유한 문자열 id(1~128자)가 필요합니다. 활동은 name, hours, skills(5개), date(YYYY-MM-DD), track이 필요합니다. 계획의 primary와 secondary는 트랙 ID 문자열이며 label은 표시 이름입니다. planning.activePlanId는 대표 계획의 id입니다. 지정하지 않거나 빈 문자열이면 대표 지정이 해제됩니다. 저장된 state는 그대로 advice 요청에 사용할 수 있습니다."
       }
     },
     "/api/v1/public-roadmaps": {
@@ -754,7 +760,10 @@
           "enum": [
             "it",
             "business",
-            "design"
+            "design",
+            "freshman",
+            "junior",
+            "senior"
           ]
         },
         "password": {
@@ -775,7 +784,10 @@
           "enum": [
             "it",
             "business",
-            "design"
+            "design",
+            "freshman",
+            "junior",
+            "senior"
           ]
         }
       }
@@ -813,7 +825,10 @@
           "enum": [
             "it",
             "business",
-            "design"
+            "design",
+            "freshman",
+            "junior",
+            "senior"
           ]
         },
         "revision": {

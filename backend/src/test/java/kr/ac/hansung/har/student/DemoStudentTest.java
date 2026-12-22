@@ -237,6 +237,133 @@ class DemoStudentTest {
     return (ObjectNode) mapper.readTree(response.getContentAsByteArray()).required("data");
   }
 
+  @Test void allDemoYearsCalculateAndRender(@TempDir Path dir) throws Exception {
+    var store = open(dir);
+    var years = Map.of("it", 2, "business", 2, "design", 2, "freshman", 1, "junior", 3, "senior", 4);
+    assertEquals(years.keySet(), Set.copyOf(DemoStudentStore.IDS));
+    for (var id : DemoStudentStore.IDS) {
+      var view = store.load(id);
+      assertEquals(years.get(id) * 2, view.state().required("semester").asInt());
+      var academic = calculate(view);
+      assertTrue(academic.policy().previous().registeredCredits() <= 21);
+      if (!DemoStudentStore.LEGACY_IDS.contains(id)) {
+        assertEquals(id.equals("freshman") ? 19 : 21, academic.policy().limit().maximum(), id);
+        if (years.get(id) >= 3) assertEquals(0, academic.audit().required("minimumGap").asInt(), id);
+      }
+      var html = mvc.perform(get("/student-demo").session(login(id))).andExpect(status().isOk())
+          .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+      assertTrue(html.contains(years.get(id) + "학년 2학기"), id);
+      if (id.equals("freshman")) {
+        assertFalse(view.state().has("enrollment"));
+        assertEquals(17, view.advice().at("/analysis/credits").asInt());
+        assertEquals(80, view.advice().at("/points/total").asInt());
+        assertTrue(html.contains("컴퓨터공학부 · 1학년 2학기"));
+        assertTrue(html.contains("트랙 탐색 단계"));
+      }
+    }
+    totals(store.load("junior"), 82, 550, 0);
+    totals(store.load("senior"), 121, 760, 0);
+  }
+
+  @Test void academicProfileIsReadOnly() throws Exception {
+    var data = fetch("junior");
+    var session = login("junior");
+    for (var field : List.of("semester", "enrollment")) {
+      var request = mapper.createObjectNode();
+      request.set("revision", data.required("revision"));
+      var state = (ObjectNode) data.required("state").deepCopy();
+      request.set("state", state);
+      if (field.equals("semester")) state.put("semester", 7);
+      else ((ObjectNode) state.required("enrollment")).put("primary", "data");
+      mvc.perform(post("/api/v1/students/junior/records").session(session)
+          .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+          .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+  }
+
+  @Test void freshmanSavesWithoutEnrollment(@Autowired DemoStudentStore store) throws Exception {
+    var session = login("freshman");
+    String form = form(store, "freshman", Map.of("hsu-CTE0002", "B", "points", "95"))
+        .entrySet().stream().map(e -> e.getKey() + "=" + e.getValue().replace("+", "%2B"))
+        .collect(java.util.stream.Collectors.joining("&"));
+    mvc.perform(post("/student-demo/freshman").session(session).header("Origin", "http://localhost:8080")
+        .header("Host", "localhost:8080").contentType(MediaType.APPLICATION_FORM_URLENCODED).content(form))
+        .andExpect(status().isSeeOther()).andExpect(redirectedUrl("/student-demo?student=freshman"));
+    var data = fetch("freshman");
+    assertEquals("B", data.at("/state/records/0/grade").asText());
+    assertEquals(95, data.at("/points/total").asInt());
+    assertFalse(data.required("state").has("enrollment"));
+
+    String url = "/api/v1/students/freshman/records";
+    var request = mapper.createObjectNode();
+    request.set("revision", data.required("revision"));
+    request.set("state", data.required("state"));
+    ((ObjectNode) request.at("/state/pointEntries/0")).put("points", 105);
+    for (var enrollment : List.of(store.load("junior").state().required("enrollment"), mapper.nullNode())) {
+      var bad = request.deepCopy();
+      ((ObjectNode) bad.required("state")).set("enrollment", enrollment);
+      mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(bad.toString()))
+          .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk());
+    var saved = fetch("freshman");
+    assertEquals(request.required("state"), saved.required("state"));
+    assertEquals(105, saved.at("/points/total").asInt());
+    assertFalse(saved.required("state").has("enrollment"));
+  }
+
+  private Map<String, String> accountHashes(javax.sql.DataSource source) throws Exception {
+    var hashes = new HashMap<String, String>();
+    try (var c = source.getConnection(); var q = c.createStatement();
+         var rows = q.executeQuery("SELECT student_id, password_hash FROM student_accounts")) {
+      while (rows.next()) hashes.put(rows.getString(1), rows.getString(2));
+    }
+    return hashes;
+  }
+
+  @Test void existingCredentialsAreExtended(@TempDir Path dir, @Autowired DemoStudentStore store) throws Exception {
+    var source = TestStudentDatabase.open(dir);
+    var db = new StudentDatabase(mapper, source);
+    db.transaction(c -> {
+      for (String id : DemoStudentStore.LEGACY_IDS) db.insert(c, id, store.load(id).state(), 0);
+      MySqlStudentTest.verifyStudents(db, c);
+      return null;
+    });
+    var file = dir.resolve("student-logins.properties");
+    var constructor = Class.forName("kr.ac.hansung.har.auth.StudentAccounts")
+        .getDeclaredConstructor(javax.sql.DataSource.class, String.class);
+    constructor.setAccessible(true);
+    constructor.newInstance(source, file.toString());
+    var hashes = accountHashes(source);
+    assertEquals(DemoStudentStore.LEGACY_IDS, hashes.keySet());
+    var original = new Properties();
+    try (var in = Files.newInputStream(file)) { original.load(in); }
+    var prefix = Files.readAllBytes(file);
+
+    open(dir);
+    db.transaction(c -> MySqlStudentTest.verifyStudents(db, c));
+    Files.writeString(file, "junior=x\n", StandardOpenOption.APPEND);
+    var failure = assertThrows(java.lang.reflect.InvocationTargetException.class,
+        () -> constructor.newInstance(source, file.toString()));
+    assertInstanceOf(java.io.IOException.class, failure.getCause());
+    assertEquals(hashes.keySet(), accountHashes(source).keySet());
+    Files.write(file, prefix);
+    constructor.newInstance(source, file.toString());
+    var current = accountHashes(source);
+    assertEquals(Set.copyOf(DemoStudentStore.IDS), current.keySet());
+    assertTrue(current.entrySet().containsAll(hashes.entrySet()));
+    assertArrayEquals(prefix, Arrays.copyOf(Files.readAllBytes(file), prefix.length));
+    try (var lines = Files.lines(file)) {
+      assertEquals(6, lines.filter(line -> !line.isBlank() && !line.startsWith("#")).count());
+    }
+    var updated = new Properties();
+    try (var in = Files.newInputStream(file)) { updated.load(in); }
+    assertEquals(Set.copyOf(DemoStudentStore.IDS), updated.stringPropertyNames());
+    assertTrue(updated.entrySet().containsAll(original.entrySet()));
+    for (String id : DemoStudentStore.IDS) assertTrue(updated.getProperty(id).length() >= 16);
+  }
+
   @Test void apiRoundTripAndConflicts() throws Exception {
     var session = login("business");
     var data = fetch("business");

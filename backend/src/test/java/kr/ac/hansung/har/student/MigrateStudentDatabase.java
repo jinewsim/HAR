@@ -15,6 +15,7 @@ public final class MigrateStudentDatabase {
       db.transaction(target -> {
         for (String id : DemoStudentStore.IDS) {
           var original = db.find(source, id);
+          if (original == null && !DemoStudentStore.LEGACY_IDS.contains(id)) continue;
           if (original == null) throw new IllegalStateException("Missing H2 student " + id);
           if (db.find(target, id) == null)
             db.insert(target, id, original.state(), original.revision());
@@ -23,7 +24,7 @@ public final class MigrateStudentDatabase {
         }
         return null;
       });
-      System.out.println("All three student states and revisions verified.");
+      System.out.println("All H2 student states and revisions verified.");
     }
   }
 }

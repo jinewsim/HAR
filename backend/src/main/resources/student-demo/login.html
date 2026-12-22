@@ -14,7 +14,10 @@ button:disabled{opacity:.6}nav{display:flex;justify-content:space-evenly}a{color
 <main><header>HAR. <span>HSU Academic Replay</span></header>
 <section><h1>학생 로그인</h1><p>로컬 시연용 계정을 선택하세요.<br>한성대 포털 비밀번호는 입력하지 마세요.</p>
 <form id="login"><label>가상 학생<select name="studentId" autocomplete="username">
-<option value="it">학생 A · 빅데이터 (it)</option><option value="business">학생 B · 기업경영 (business)</option><option value="design">학생 C · 시각디자인 (design)</option>
+<option value="it">학생 A · 2학년 · 빅데이터 (it)</option><option value="business">학생 B · 2학년 · 기업경영 (business)</option><option value="design">학생 C · 2학년 · 시각디자인 (design)</option>
+<option value="freshman">학생 D · 1학년 · 트랙 탐색 (freshman)</option>
+<option value="junior">학생 E · 3학년 · 웹공학 (junior)</option>
+<option value="senior">학생 F · 4학년 · 기업경영 (senior)</option>
 </select></label>
 <label>시연용 비밀번호<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
 <button>로그인</button><p role="alert" id="error"></p></form>
@@ -23,7 +26,7 @@ button:disabled{opacity:.6}nav{display:flex;justify-content:space-evenly}a{color
 <script>
 const f=document.querySelector('form'), msg=document.querySelector('#error');
 const id=new URLSearchParams(location.search).get('student');
-if(['it','business','design'].includes(id))f.elements.studentId.value=id;
+if(['it','business','design','freshman','junior','senior'].includes(id))f.elements.studentId.value=id;
 f.onsubmit=async event=>{
  event.preventDefault();msg.textContent='';const btn=f.querySelector('button');btn.disabled=true;
  try{
