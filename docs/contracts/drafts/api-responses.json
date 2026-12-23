@@ -1,14 +1,14 @@
 {
   "_contract": {
     "contract": "api-responses",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "status": "draft",
     "owner": "서현",
     "consumers": [
       "상언"
     ],
-    "updated": "2026-12-20",
-    "description": "PR #7(MySQL 7테이블 DB·세션 로그인·v3 완전 호환 기록/대표 로드맵/교외활동 저장·공개 로드맵 계정 연동) 실제 구현 기준으로 맞춘 API 초안. 상언님 검토·승인 후 confirmed로 확정한다."
+    "updated": "2026-12-24",
+    "description": "PR #7의 세션 로그인·학생 기록·로드맵 저장에 PR #9의 전 학년 관심 분야(interests) 저장을 반영한 API 초안. 상언님 검토·승인 후 confirmed로 확정한다."
   },
   "conventions": {
     "baseUrl": "http://127.0.0.1:8094/api/v1",
@@ -402,7 +402,7 @@
       "method": "POST",
       "path": "/students/{student}/records",
       "auth": true,
-      "note": "PR #7 기준 구현 완료. records, pointEntries, activities, savedPlans, planning(activePlanId로 대표 로드맵 지정), job, track, secondaryTrack, trackScenario, checked를 MySQL 7테이블에 영구 저장·복원한다. 반환된 data.state는 POST /api/v1/advice 및 프론트 validateState()와 100% 호환된다.",
+      "note": "PR #9부터 1학년을 포함한 전 학년이 interests를 저장할 수 있다. 최대 50개, 항목당 1~100 유니코드 코드 포인트를 허용한다. 공백 전용 항목과 공백 정규화 후 중복은 거부하고 원문을 저장한다. 기존 records, pointEntries, activities, savedPlans, planning(activePlanId로 대표 로드맵 지정), job, track, secondaryTrack, trackScenario, checked도 저장·복원한다. 반환된 data.state는 POST /api/v1/advice 및 프론트 validateState()와 호환된다.",
       "request": {
         "revision": 1,
         "state": "<GET 응답의 state v3 객체에 허용된 변경 사항을 반영한 전체 객체>"
@@ -461,8 +461,9 @@
   ],
   "statePersistenceSpec": {
     "status": "implemented-in-pr7",
-    "summary": "PR #7에서 구현 완료된 MySQL 7테이블 기반 state v3 저장 규격. 기존 v3 및 React validateState() 계약과 100% 호환된다.",
+    "summary": "PR #7의 MySQL 7테이블 기반 state v3 저장 규격에 PR #9에서 interests 수정을 허용했다. 전 학년의 관심 분야를 기존 students.profile JSON에 저장하며 React validateState() 계약을 유지한다.",
     "mutableFields": [
+      "interests",
       "records",
       "pointEntries",
       "activities",
@@ -489,7 +490,6 @@
       "generalBreakdown",
       "pointBaseline",
       "graduationChecks",
-      "interests",
       "schoolCourses"
     ],
     "activityTypes": [

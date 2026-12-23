@@ -155,7 +155,7 @@ PR #7(`student-demo` 프로파일)에 구현된 세션 기반 인증·MySQL 7테
 | `GET /auth/me`                      | 구현 완료   | 현재 로그인한 `studentId` 조회                                                                | `LOGIN_REQUIRED`                                                      |
 | `POST /auth/logout`                 | 구현 완료   | 현재 세션 종료 (요청 본문 `{}`)                                                               | `LOGIN_REQUIRED`                                                      |
 | `GET /students/{student}/records`   | 구현 완료   | 내 상태(`state`), `revision`, 졸업·포인트·수강상한(`policy`)·교양점검(`academicAudit`) 조회   | `LOGIN_REQUIRED`, `NOT_OWNER`, `STUDENT_DB_ERROR`                     |
-| `POST /students/{student}/records`  | 구현 완료   | `revision` + `state` 영구 저장 (`records`, `pointEntries`, `activities`, `savedPlans`, `planning`, `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`) | `MALFORMED_JSON`, `LOGIN_REQUIRED`, `NOT_OWNER`, `STALE_RECORD`, `INVALID_STATE` |
+| `POST /students/{student}/records`  | 구현 완료   | `revision` + `state` 영구 저장 (`records`, `pointEntries`, `activities`, `savedPlans`, `planning`, `interests`, `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`) | `MALFORMED_JSON`, `LOGIN_REQUIRED`, `NOT_OWNER`, `STALE_RECORD`, `INVALID_STATE` |
 
 - 공개 로드맵(`GET/POST /public-roadmaps`, `POST /public-roadmaps/{id}/withdraw`)은 `student-demo`에서 MySQL + 로그인 세션 권한 연동 완료(기본 프로파일 하위 호환 유지).
 - 12/24 회의 협의 예정(`pendingTeamProposalFor1224`): 학점 상한·교양 확보 학점 제약값을 민주님 `RoadmapPlanner`에 전달하는 필드 형식.

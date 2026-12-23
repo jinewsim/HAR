@@ -281,14 +281,19 @@ class DemoStudentTest {
     }
   }
 
-  @Test void freshmanSavesWithoutEnrollment(@Autowired DemoStudentStore store) throws Exception {
-    var session = login("freshman");
-    String form = form(store, "freshman", Map.of("hsu-CTE0002", "B", "points", "95"))
+  private void submitFreshmanForm(DemoStudentStore store, org.springframework.mock.web.MockHttpSession session,
+      String grade, String points) throws Exception {
+    String form = form(store, "freshman", Map.of("hsu-CTE0002", grade, "points", points))
         .entrySet().stream().map(e -> e.getKey() + "=" + e.getValue().replace("+", "%2B"))
         .collect(java.util.stream.Collectors.joining("&"));
     mvc.perform(post("/student-demo/freshman").session(session).header("Origin", "http://localhost:8080")
         .header("Host", "localhost:8080").contentType(MediaType.APPLICATION_FORM_URLENCODED).content(form))
         .andExpect(status().isSeeOther()).andExpect(redirectedUrl("/student-demo?student=freshman"));
+  }
+
+  @Test void freshmanSavesWithoutEnrollment(@Autowired DemoStudentStore store) throws Exception {
+    var session = login("freshman");
+    submitFreshmanForm(store, session, "B", "95");
     var data = fetch("freshman");
     assertEquals("B", data.at("/state/records/0/grade").asText());
     assertEquals(95, data.at("/points/total").asInt());
@@ -305,12 +310,36 @@ class DemoStudentTest {
       mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(bad.toString()))
           .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
     }
-    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
-        .andExpect(status().isOk());
-    var saved = fetch("freshman");
-    assertEquals(request.required("state"), saved.required("state"));
-    assertEquals(105, saved.at("/points/total").asInt());
-    assertFalse(saved.required("state").has("enrollment"));
+    var state = (ObjectNode) request.required("state");
+    var atLimit = mapper.createArrayNode().add("🚀".repeat(100)).add("  데이터  분석 ");
+    for (int i = 2; i < 50; i++) atLimit.add("분야" + i);
+    for (var invalid : List.of(mapper.getNodeFactory().textNode("변조"), mapper.nullNode(),
+        mapper.createArrayNode().add(123), mapper.createArrayNode().add(""), mapper.createArrayNode().add("   "),
+        mapper.createArrayNode().add("\u00A0"), mapper.createArrayNode().add("가".repeat(101)),
+        mapper.createArrayNode().add("AI").add("AI"), mapper.createArrayNode().add("AI").add(" AI "),
+        mapper.createArrayNode().add("데이터 분석").add("데이터\u00A0  분석"), atLimit.deepCopy().add("초과"))) {
+      state.set("interests", invalid);
+      mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+          .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+    state.remove("interests");
+    for (var interests : List.of(state.path("interests"), mapper.createArrayNode().add("AI"),
+        mapper.createArrayNode().add("서비스 기획"), mapper.createArrayNode(), atLimit)) {
+      if (!interests.isMissingNode()) state.set("interests", interests);
+      mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+          .andExpect(status().isOk());
+      var saved = fetch("freshman");
+      assertEquals(state, saved.required("state"));
+      assertEquals(105, saved.at("/points/total").asInt());
+      assertFalse(saved.required("state").has("enrollment"));
+      request.set("revision", saved.required("revision"));
+    }
+
+    submitFreshmanForm(store, session, "A", "105");
+    var afterForm = fetch("freshman").required("state");
+    assertEquals("A", afterForm.at("/records/0/grade").asText());
+    assertEquals(atLimit, afterForm.required("interests"));
+    assertFalse(afterForm.has("enrollment"));
   }
 
   private Map<String, String> accountHashes(javax.sql.DataSource source) throws Exception {
@@ -449,6 +478,7 @@ class DemoStudentTest {
   }
 
   private void extend(ObjectNode state) {
+    state.putArray("interests").add("데이터 분석").add("서비스 기획");
     state.put("job","frontend").put("track","web").put("secondaryTrack","mobile").put("trackScenario","compare");
     state.putArray("checked").add("hsu-CTE0001");
     var activities = state.putArray("activities");
@@ -479,7 +509,7 @@ class DemoStudentTest {
     var plans = state.withArray("savedPlans");
     for (String key : List.of("version","demo","name","semester","entryYear","entryType","expectedGraduation",
         "homeUnit","enrollment","creditLimit","generalCredits","generalBreakdown","pointBaseline",
-        "graduationChecks","interests")) {
+        "graduationChecks")) {
       var bad = request.deepCopy();
       ((ObjectNode)bad.get("state")).put(key,"변조");
       mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(bad.toString()))

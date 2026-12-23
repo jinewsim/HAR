@@ -85,7 +85,7 @@ final class DemoStudentStore {
 
   private static ObjectNode immutableProfile(JsonNode state) {
     var profile = StudentDatabase.profile(state);
-    profile.remove(List.of("job", "track", "secondaryTrack", "trackScenario", "checked", "planning"));
+    profile.remove(List.of("job", "track", "secondaryTrack", "trackScenario", "checked", "planning", "interests"));
     return profile;
   }
 
@@ -147,6 +147,18 @@ final class DemoStudentStore {
   }
 
   private View validate(JsonNode state, long revision) {
+    if (state.has("interests")) {
+      var interests = state.get("interests");
+      if (!interests.isArray() || interests.size() > 50) throw invalid();
+      var seen = new HashSet<String>();
+      for (var item : interests) {
+        if (!item.isTextual()) throw invalid();
+        String value = item.textValue();
+        if (value.codePointCount(0, value.length()) > 100) throw invalid();
+        String normalized = value.replaceAll("[\\s\\p{Z}]+", " ").trim();
+        if (normalized.isEmpty() || !seen.add(normalized)) throw invalid();
+      }
+    }
     var planning = state.path("planning");
     if (state.has("planning") && !planning.isObject()) throw invalid();
     optionalText(planning, "activePlanId", 100);
