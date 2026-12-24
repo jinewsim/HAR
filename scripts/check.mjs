@@ -13,6 +13,7 @@ for (const args of [
     "frontend/tests/student-context.test.mjs",
     "frontend/tests/recommendation-scope.test.mjs",
     "frontend/tests/career-recommendations.test.mjs",
+    "frontend/tests/recommendation-plan.test.mjs",
   ],
   ["pipeline/compile-catalog.mjs"],
   ["scripts/gradle.mjs", "test", "--console=plain"],

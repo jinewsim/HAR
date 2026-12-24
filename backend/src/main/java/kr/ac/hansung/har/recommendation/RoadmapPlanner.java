@@ -31,6 +31,43 @@ public final class RoadmapPlanner {
 
   record Choice(JsonNode course, String unit, double priority) {}
 
+  record Keyword(String word, int rank) {}
+
+  // 팀 자체 기준: frontend/src/domain/recommendation/job-focus.js와 같은 규칙이다.
+  static final int[] JOB_FOCUS_WEIGHT = {300, 150};
+  static final Set<String> ROLE_WORDS =
+      Set.of("엔지니어", "기획자", "전문가", "분석가", "개발자", "담당자", "디자이너", "사업개발자", "md");
+
+  static String normalize(String text) {
+    return text.replaceAll("\\s", "").toLowerCase(Locale.ROOT);
+  }
+
+  List<Keyword> jobKeywords(JsonNode job) {
+    Map<String, Integer> words = new LinkedHashMap<>();
+    java.util.function.BiConsumer<String, Integer> add =
+        (text, rank) -> {
+          String word = normalize(text);
+          if (word.length() >= 2 && !ROLE_WORDS.contains(word)) words.putIfAbsent(word, rank);
+        };
+    for (String part : t(job, "name").split("[·,/\\s]+")) add.accept(part, 0);
+    int index = 0;
+    for (JsonNode id : job.path("tracks")) {
+      for (String part : t(data.path("tracks").path(id.asText()), "keywords").split("[·,/]+"))
+        add.accept(part, index == 0 ? 0 : 1);
+      index++;
+    }
+    List<Keyword> out = new ArrayList<>();
+    words.forEach((word, rank) -> out.add(new Keyword(word, rank)));
+    return out;
+  }
+
+  static int jobFocus(JsonNode course, List<Keyword> keywords) {
+    String name = normalize(t(course, "name"));
+    int rank = JOB_FOCUS_WEIGHT.length;
+    for (Keyword k : keywords) if (name.contains(k.word())) rank = Math.min(rank, k.rank());
+    return rank < JOB_FOCUS_WEIGHT.length ? JOB_FOCUS_WEIGHT[rank] : 0;
+  }
+
 
   String automaticSecondary(String primary,JsonNode job) {
     JsonNode base=data.path("tracks").path(primary);
@@ -65,6 +102,10 @@ public final class RoadmapPlanner {
     List<String> preferred = List.of(primary, secondary);
     Set<String> done = new HashSet<>(), satisfied = new HashSet<>(), usedPrograms = new HashSet<>();
     a.path("completed").forEach(x -> done.add(x.asText()));
+    List<Keyword> keywords = jobKeywords(job);
+    // 과목 ID가 달라도 이름이 같은 과목은 한 번만 추천한다(이미 이수한 과목 포함).
+    Set<String> takenNames = new HashSet<>();
+    for (String id : done) if (courses.get(id) != null) takenNames.add(normalize(t(courses.get(id), "name")));
     state.path("activities").forEach(x -> usedPrograms.add(t(x, "program")));
     Map<String, Double> earned = new LinkedHashMap<>(), targets = new HashMap<>();
     for (String u : preferred) {
@@ -112,7 +153,8 @@ public final class RoadmapPlanner {
                         ? 3000
                         : t(m, "category").equals("전기") ? 2500 : 1000)
                     + (u.equals(preferred.get(0)) ? 120 : 0)
-                    + (targets.get(u) - earned.get(u)) * 5;
+                    + (targets.get(u) - earned.get(u)) * 5
+                    + jobFocus(c, keywords);
             for (int i = 0; i < 5; i++)
               priority += c.path("skills").path(i).asDouble() * a.path("gaps").path(i).asDouble();
             choices.add(new Choice(c, u, priority));
@@ -131,8 +173,10 @@ public final class RoadmapPlanner {
         if (done.contains(id)
             || (earned.get(u) >= targets.get(u) && !need)
             || credits + n(c, "credits") > n(state, "creditLimit")
+            || takenNames.contains(normalize(t(c, "name")))
             || (satisfied.contains(u) && grad(c, u))) continue;
         selected.add(id);
+        takenNames.add(normalize(t(c, "name")));
         if (grad(c, u)) satisfied.add(u);
         units.put(id, u);
         allocation.put(id, u);
