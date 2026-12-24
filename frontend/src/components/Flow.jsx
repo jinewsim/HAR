@@ -44,6 +44,23 @@ const smooth = (a, b, x) => {
   const v = clamp((x - a) / (b - a));
   return v * v * (3 - 2 * v);
 };
+/* 큰 숫자는 작은 단위와 함께 놓여 글상자가 아래로 길어진다. 상자가 아니라 숫자의 가운데를 잰다. */
+const ink = document.createElement("canvas").getContext("2d");
+function middle(target) {
+  const number = target.querySelector("b"),
+    box = (number || target).getBoundingClientRect();
+  if (!number || !ink) return box.top + box.height / 2;
+  const font = getComputedStyle(number);
+  ink.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+  const m = ink.measureText("0"),
+    line = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+  return (
+    box.top +
+    (box.height - line) / 2 +
+    m.fontBoundingBoxAscent -
+    (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+  );
+}
 const LAP = 16, // 점 하나가 지나가는 시간(초)
   RUN = 0.95; // 이수로 바뀔 때 물결이 닿는 시간(초)
 
@@ -96,9 +113,10 @@ export default function Flow({
     function measure() {
       const box = host.getBoundingClientRect(),
         from = host.querySelector("[data-flow-from]")?.getBoundingClientRect(),
-        to = [...host.querySelectorAll("[data-flow-to]")].map((x) =>
-          x.getBoundingClientRect(),
-        );
+        to = [...host.querySelectorAll("[data-flow-to]")].map((x) => ({
+          left: x.getBoundingClientRect().left,
+          middle: middle(x),
+        }));
       const d = Math.min(2, devicePixelRatio || 1);
       W = cv.clientWidth;
       H = cv.clientHeight;
@@ -111,7 +129,7 @@ export default function Flow({
         y0 = from.top - box.top + from.height / 2 + 16;
         ends = to.map((r) => ({
           x: r.left - box.left - 14,
-          y: r.top - box.top + r.height / 2 + 16,
+          y: r.middle - box.top + 16,
         }));
         // 설명 글이 버튼보다 길면 글을 다 지난 뒤에 올라간다.
         const text = host

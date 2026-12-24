@@ -725,16 +725,14 @@ textarea:focus-visible,
 }
 .h-group > .h-track-label {
   position: absolute;
-  top: 14px;
-  bottom: 14px;
+  top: 12px;
+  bottom: 12px;
   left: 0;
+  align-items: flex-start;
 }
 .h-group > .h-track-label::before {
   height: 100%;
   min-height: 18px;
-}
-.h-group-one > .h-track-label::before {
-  height: 18px;
 }
 @media (hover: hover) {
   button.h-row:hover .h-row-text b,
@@ -1447,6 +1445,587 @@ textarea.h-input {
   margin-top: 24px;
 }
 
+/* ---------- 기록 ---------- */
+.h-number.h-number-fit {
+  width: fit-content;
+  margin-top: 2px;
+}
+.h-aside-small {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-total {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.h-total b:first-child {
+  flex: 1;
+}
+.h-total svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 44px;
+  padding-bottom: 24px;
+}
+.h-tabs {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+}
+.h-tabs button {
+  position: relative;
+  height: 48px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.h-tabs [aria-selected="true"] {
+  color: var(--text);
+}
+.h-tabs [aria-selected="true"]::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--brand);
+  content: "";
+}
+.h-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  background: #fff;
+}
+.h-search svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+.h-search input:focus {
+  outline: 0;
+}
+.h-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.h-search input::placeholder {
+  color: var(--text-3);
+}
+.h-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.h-tools > .h-select {
+  flex: none;
+  width: 140px;
+}
+.h-term {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+.h-term > header {
+  padding: 21px 16px 13px 0;
+}
+.h-term h2 {
+  font-size: 17px;
+  line-height: 26px;
+}
+.h-term header p {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-term > div {
+  padding: 10px 0 13px;
+}
+.h-term-empty {
+  padding: 13px 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-term-group {
+  position: relative;
+  padding-left: 112px;
+}
+.h-term-group > .h-track-label {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  align-items: flex-start;
+}
+.h-term-group > .h-track-label::before {
+  height: 100%;
+  min-height: 18px;
+}
+.h-record {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 8px 14px 0;
+  text-align: left;
+}
+.h-record-text {
+  flex: 1;
+  min-width: 0;
+}
+.h-record-text b {
+  display: block;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.h-record-text > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.h-record > small {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-record-end {
+  flex: none;
+  min-width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.h-record-end.h-quiet {
+  color: var(--text-2);
+}
+.h-record > svg {
+  width: 18px;
+  margin-left: 16px;
+  stroke-width: 2;
+}
+.h-fold {
+  min-height: 48px;
+}
+.h-term-group + .h-fold {
+  min-height: 40px;
+}
+.h-fold svg {
+  color: var(--text);
+}
+.h-nothing {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  button.h-record:hover .h-record-text b,
+  .h-total:hover b:first-child,
+  .h-tabs button:hover {
+    color: var(--text-brand);
+  }
+}
+
+/* 과목 찾기와 직접 적기 */
+.h-find {
+  position: relative;
+}
+.h-find .h-big {
+  position: relative;
+}
+.h-find .h-big > svg {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.h-find .h-big > input {
+  padding-left: 34px;
+}
+.h-big > input::placeholder {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.h-big > strong {
+  display: block;
+  padding: 9px 0 8px;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+.h-find + .h-form-row,
+.h-under-field + .h-form-row {
+  margin-top: 28px;
+}
+.h-found {
+  position: absolute;
+  z-index: 10;
+  top: 74px;
+  right: 0;
+  left: 0;
+  padding: 8px;
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(160%);
+}
+.h-found [role="listbox"] {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.h-found [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.h-found [role="option"] > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-found b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+.h-found .h-had b {
+  color: var(--text-2);
+}
+.h-found [role="option"] > small {
+  flex: none;
+  font-size: 13px;
+}
+.h-found [aria-selected="true"] {
+  background: var(--selected);
+}
+.h-found-none {
+  padding: 14px 8px;
+}
+.h-found-foot {
+  margin-top: 8px;
+  padding: 10px 8px 6px;
+  border-top: 1px solid #05163d1a;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-under-field {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-text-link {
+  margin-left: 4px;
+  border-radius: 4px;
+  color: var(--text-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.h-end {
+  margin-left: auto;
+}
+/* 날짜를 고르라는 안내는 달력 그림 앞에 둔다. */
+.h-form-row:has(input[type="date"]) {
+  position: relative;
+}
+.h-form-row:has(input[type="date"]) > small {
+  position: absolute;
+  right: 32px;
+}
+.h-memo {
+  display: block;
+  margin-top: 26px;
+}
+.h-memo > span {
+  color: var(--text-2);
+  font-weight: 700;
+  line-height: 20px;
+}
+.h-memo textarea {
+  display: block;
+  width: 100%;
+  min-height: 100px;
+  margin-top: 8px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 28px;
+  field-sizing: content;
+  resize: none;
+}
+.h-memo textarea:focus {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+  outline: 0;
+}
+.h-memo small {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-row-end strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* 학교 기록 가져오기와 내역 확인 */
+.h-import {
+  margin-top: 44px;
+}
+.h-import > section + section {
+  margin-top: 40px;
+}
+.h-import-step {
+  margin-top: 40px;
+}
+.h-paste {
+  min-height: 160px;
+}
+.h-paste::placeholder {
+  color: var(--text-3);
+}
+.h-import-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.h-import-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+.h-import-notes {
+  margin-top: 24px;
+}
+.h-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  align-items: center;
+  column-gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.h-ask > b {
+  line-height: 20px;
+}
+/* 이름과 첫 안내 옆에 고르는 칸을 가운데로 둔다. */
+.h-ask > div {
+  display: contents;
+}
+.h-ask > div > span {
+  grid-column: 1;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+  word-break: keep-all;
+}
+.h-ask > b + div > .h-select {
+  grid-row: 1 / span 2;
+}
+.h-ask > div > .h-select {
+  grid-column: 2;
+}
+.h-select-line {
+  height: 40px;
+  border-bottom: 1px solid var(--field);
+  font-weight: 700;
+}
+.h-select-line:focus-visible {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+  outline: 0;
+}
+
+/* 비교과 포인트와 프로그램 */
+.h-meta.h-meta-near {
+  margin-top: 4px;
+}
+.h-aside-small.h-gap-sm {
+  margin-top: 12px;
+}
+.h-approved {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: 112px;
+  color: var(--text-brand);
+  font-weight: 700;
+  line-height: 20px;
+}
+.h-approved.h-waiting {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.h-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin-top: 24px;
+  cursor: pointer;
+}
+.h-check input {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.h-check i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--field);
+  border-radius: 4px;
+  background: #fff;
+  color: transparent;
+}
+.h-check input:checked + i {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+.h-check input:focus-visible + i {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.h-form-note.h-check-note {
+  margin-top: 6px;
+  padding-left: 36px;
+}
+.h-programs {
+  margin-top: 44px;
+}
+.h-programs .h-search {
+  width: 100%;
+  margin-bottom: 24px;
+}
+.h-programs .h-lined .h-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.h-due {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.h-due > span {
+  text-align: right;
+}
+.h-due b {
+  display: block;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+.h-due em,
+.h-program-due em {
+  color: var(--text-brand);
+  font-style: normal;
+}
+.h-due strong {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.h-due-over strong {
+  color: var(--text-2);
+}
+.h-row:has(.h-due-over) .h-row-text b {
+  color: var(--text-2);
+}
+.h-row-chosen:has(.h-due-over) .h-row-text b {
+  color: var(--text-brand);
+}
+.h-program {
+  position: sticky;
+  top: 104px;
+  margin-top: 94px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+/* 왼쪽 목록의 첫 줄과 높이를 맞춘다. */
+.h-progress ~ .h-program {
+  margin-top: 61px;
+}
+.h-program .h-heading {
+  margin-bottom: 4px;
+}
+.h-program .h-btn + .h-btn {
+  margin-top: 8px;
+}
+.h-program-due {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 16px 0 20px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.h-program-due em {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 /* ---------- 연결 실패 ---------- */
 .h-broken {
   height: 48px;
@@ -1713,7 +2292,9 @@ textarea.h-input {
   .h-form-row {
     flex-wrap: wrap;
   }
-  .h-form-row > small {
+  .h-form-row > small,
+  .h-form-row:has(input[type="date"]) > small {
+    position: static;
     width: 100%;
     padding-bottom: 12px;
   }
@@ -1731,6 +2312,55 @@ textarea.h-input {
   }
   .h-group > .h-track-label::before {
     height: 18px;
+  }
+  .h-tools {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .h-tabs {
+    flex: none;
+    width: 100%;
+  }
+  .h-tools .h-search {
+    flex: 1;
+    width: auto;
+    min-width: 160px;
+  }
+  .h-term {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-term > header {
+    padding: 20px 0 0;
+  }
+  .h-term-group {
+    padding: 40px 0 0;
+  }
+  .h-term-group > .h-track-label {
+    bottom: auto;
+  }
+  .h-term-group > .h-track-label::before {
+    height: 18px;
+  }
+  .h-record-end {
+    min-width: 56px;
+  }
+  .h-record > svg {
+    margin-left: 8px;
+  }
+  .h-approved {
+    width: 92px;
+  }
+  .h-ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-ask > b + div > .h-select,
+  .h-ask > div > .h-select {
+    grid-area: auto;
+  }
+  .h-program {
+    position: static;
+    margin-top: 0;
+    padding-bottom: 20px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {

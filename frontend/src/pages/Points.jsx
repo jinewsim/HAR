@@ -1,292 +1,142 @@
 import React, { useState } from "react";
-import { OFFICIAL } from "../data/official-data.js";
-import {
-  currentAcademicTerm,
-  parsePointImport,
-  mergePointEntries,
-} from "../domain/academic/academic.js";
-import { Heading, Metric, Modal } from "../components/Common.jsx";
-export default function Points({ state, update, advice, notify }) {
-  const p = advice.points,
-    [editing, setEditing] = useState(null),
-    [text, setText] = useState(""),
-    [preview, setPreview] = useState(null),
-    [q, setQ] = useState(""),
-    [err, setErr] = useState("");
-  function save(e) {
-    e.preventDefault();
-    try {
-      const f = new FormData(e.currentTarget),
-        row = {
-          ...(editing === "new" ? { id: crypto.randomUUID() } : editing),
-          name: f.get("name"),
-          term: f.get("term"),
-          points: Number(f.get("points")),
-          approved: f.get("approved") === "on",
-        };
-      update((s) => ({
-        ...s,
-        pointEntries: [
-          ...(s.pointEntries || []).filter((x) => x.id !== row.id),
-          row,
-        ],
-      }));
-      setEditing(null);
-    } catch (error) {
-      setErr(error.message);
-    }
+import Icon from "../components/Icon.jsx";
+import PointDialog from "../components/PointDialog.jsx";
+import { RecordRow, Term, capText } from "../components/Terms.jsx";
+import { Button, Hero, Progress, useCount } from "../components/ui.jsx";
+import { pointTerms, restore } from "../view/records.js";
+
+export default function Points({ state, update, advice, navigate, notify }) {
+  const [editing, setEditing] = useState(null),
+    [pulse, setPulse] = useState(0),
+    [delay, setDelay] = useState(0),
+    p = advice.points,
+    total = useCount(p.total, delay),
+    terms = pointTerms(state),
+    approved = (e) => (e?.approved ? e.points : 0);
+  /* 승인된 포인트가 늘면 물결이 지나간 뒤에 숫자가 오른다. 되돌리면 반대로 흐른다. */
+  function change(entries, text, gain) {
+    const before = state;
+    setDelay(gain > 0 ? 1050 : 0);
+    update((s) => ({ ...s, demo: false, pointEntries: entries }));
+    setEditing(null);
+    if (gain > 0) setTimeout(() => setPulse((n) => n + 1), 200);
+    notify({
+      text,
+      action: {
+        label: "되돌리기",
+        run: () => {
+          setDelay(0);
+          update((s) => restore(s, before, ["demo", "pointEntries"]));
+          if (gain > 0) setPulse((n) => n - 1);
+        },
+      },
+    });
   }
+  const list = state.pointEntries || [],
+    entry = editing === "new" ? null : editing;
   return (
     <>
-      <Heading
-        title="한성대 비교과, 성장의 경험을 더하다"
-        description="승인 포인트와 앞으로의 목표를 함께 관리해요."
-      >
-        <button
-          className="btn primary"
-          onClick={() => {
-            setEditing("new");
-            setErr("");
-          }}
-        >
-          내역 기록
-        </button>
-      </Heading>
-      <div className="metrics">
-        <Metric
-          label="확인한 승인 포인트"
-          value={p.total}
-          unit={`/ ${p.required}pt`}
-          note={`목표까지 ${p.remaining}pt · 승인 대기 ${p.pending}pt`}
-        />
-        <Metric
-          label="이번 학기 취득"
-          value={p.current}
-          unit={`/ ${p.currentCap}pt`}
-          note={`${p.currentTerm.slice(0, 4)}년 ${p.currentTerm.slice(-1)}학기`}
-        />
-        <Metric
-          label="학교 확인 이월"
-          value={p.carry}
-          unit="pt"
-          note="누적 포인트에 중복 합산하지 않음"
-        />
-        <Metric
-          label="이번 학기 추가 계획"
-          value={p.currentAvailable}
-          unit="pt"
-        />
-      </div>
-      <section className="card">
-        <div className="space">
-          <h2>나의 포인트 내역</h2>
-          <button
-            className="btn small-btn"
-            onClick={() => {
-              const value = prompt(
-                "학교에서 확인한 기존 누적 포인트 (활동별 내역과 중복 제외)",
-                String(state.pointBaseline || 0),
-              );
-              if (value !== null) {
-                const n = Number(value);
-                if (Number.isFinite(n) && n >= 0 && n <= 10000)
-                  update((s) => ({ ...s, pointBaseline: n }));
-                else notify("0~10000의 숫자를 입력해 주세요.");
-              }
-            }}
-          >
-            기존 누적 입력
-          </button>
-        </div>
-        <div className="har-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>활동</th>
-                <th>학기</th>
-                <th>포인트</th>
-                <th>상태</th>
-                <th>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(state.pointEntries || []).map((row) => (
-                <tr key={row.id}>
-                  <td>{row.name}</td>
-                  <td>{row.term}</td>
-                  <td>{row.points}pt</td>
-                  <td>{row.approved ? "승인 내역 확인" : "승인 대기"}</td>
-                  <td>
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setEditing(row);
-                        setErr("");
-                      }}
-                    >
-                      수정
-                    </button>
-                    <button
-                      className="text-button"
-                      onClick={() =>
-                        update((s) => ({
-                          ...s,
-                          pointEntries: s.pointEntries.filter(
-                            (x) => x.id !== row.id,
-                          ),
-                        }))
-                      }
-                    >
-                      삭제
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="card">
-        <h2>HAR 포인트 표 가져오기</h2>
-        <p className="card-sub">
-          활동명·학기·포인트·상태 열을 포함한 CSV/TSV. 학교 원장은 학교 내역
-          가져오기를 이용하세요.
-        </p>
-        <label className="field">
-          포인트 표
-          <textarea
-            rows="4"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setPreview(null);
-            }}
-          />
-        </label>
-        <button
-          className="btn"
-          onClick={() => {
-            try {
-              setPreview(parsePointImport(text));
-              setErr("");
-            } catch (e) {
-              setErr(e.message);
-            }
-          }}
-        >
-          검토
-        </button>
-        {preview && (
+      <Hero
+        title="비교과 포인트"
+        description={
+          !p.required
+            ? "모은 포인트를 학기별로 정리해 드릴게요."
+            : p.remaining > 0
+              ? `졸업까지 ${p.remaining}pt 남았습니다. 이번 학기에 채울 활동을 찾아 드릴게요.`
+              : `졸업에 필요한 ${p.required}pt를 모두 채웠습니다.`
+        }
+        pulse={pulse}
+        actions={
           <>
-            <p>{preview.length}건 인식</p>
-            <button
-              className="btn primary"
-              onClick={() => {
-                const merged = mergePointEntries(
-                  state.pointEntries || [],
-                  preview,
-                );
-                update((s) => ({ ...s, pointEntries: merged.entries }));
-                notify(
-                  `${merged.added}개 추가 · ${merged.duplicates}개 중복 제외`,
-                );
-                setPreview(null);
-                setText("");
-              }}
-            >
-              내역 적용
-            </button>
+            <Button onClick={() => navigate("programs")}>프로그램 찾기</Button>
+            <Button kind="secondary" onClick={() => setEditing("new")}>
+              내역 추가하기
+            </Button>
           </>
-        )}
-        {err && <p role="alert">{err}</p>}
-      </section>
-      <section className="card">
-        <h2>공식 비교과 프로그램</h2>
-        <input
-          className="select"
-          aria-label="프로그램 검색"
-          placeholder="프로그램 검색"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <div className="catalog-grid">
-          {OFFICIAL.programs
-            .filter((x) => x.name.includes(q))
-            .map((x) => (
-              <article className="card" key={x.id}>
-                <span className="pill">{x.points ?? "확인 필요"}pt</span>
-                <h3>{x.name}</h3>
-                <p className="small muted">{x.institution}</p>
-                <p className="small">모집 마감 {x.deadline || "원문 확인"}</p>
-                <a
-                  className="btn small-btn"
-                  href={x.url || x.source || "https://hsportal.hansung.ac.kr/"}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  공식 공고
-                </a>
-              </article>
+        }
+        aside={
+          <>
+            <p className="h-aside-label">승인된 포인트</p>
+            <p className="h-number h-number-fit" data-flow-to="">
+              <b>{total}</b>pt
+            </p>
+            {p.required > 0 && (
+              <>
+                <div className="h-meta h-meta-near">
+                  <span>{p.pending > 0 && `승인 대기 ${p.pending}pt`}</span>
+                  <span>
+                    {p.total}/{p.required}
+                  </span>
+                </div>
+                <Progress value={p.total} total={p.required} delay={delay} />
+              </>
+            )}
+            <p className="h-aside-small h-gap-sm">
+              {capText(p)}
+              {p.carry > 0 && ` 지난 학기에서 ${p.carry}pt가 넘어왔습니다.`}
+            </p>
+          </>
+        }
+      />
+      <section className="h-section">
+        <h2 className="h-heading">포인트 내역</h2>
+        {terms.map((t) => (
+          <Term key={t.term} title={t.title} text={t.text}>
+            {t.rows.map((r) => (
+              <RecordRow
+                key={r.id}
+                mark={
+                  <span
+                    className={`h-approved ${r.approved ? "" : "h-waiting"}`}
+                  >
+                    {r.approved && <Icon name="check" size={16} />}
+                    {r.approved ? "승인" : "승인 대기"}
+                  </span>
+                }
+                title={r.name}
+                end={`${r.points}pt`}
+                quiet={!r.approved}
+                onClick={() => setEditing(r)}
+              />
             ))}
-        </div>
+          </Term>
+        ))}
+        {!terms.length && (
+          <p className="h-nothing">
+            아직 포인트 내역이 없습니다. 학교에서 받은 포인트를 추가해 주세요.
+          </p>
+        )}
+        {p.baseline > 0 && (
+          <p className="h-foot h-foot-small">
+            내역 없이 합계로 적어 둔 {p.baseline}pt를 더했습니다.
+          </p>
+        )}
       </section>
-      <p className="notice">
-        프로그램은 2026-12-01 수집 자료입니다. 최신 모집·포인트 승인은{" "}
-        <a
-          href="https://hsportal.hansung.ac.kr/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          스마트자기관리시스템
-        </a>
-        에서 확인하세요.
-      </p>
       {editing && (
-        <Modal title="비교과 포인트 기록" onClose={() => setEditing(null)}>
-          <form onSubmit={save}>
-            <label className="field">
-              활동명
-              <input
-                name="name"
-                maxLength="200"
-                defaultValue={editing.name || ""}
-                required
-              />
-            </label>
-            <div className="form-row">
-              <label className="field">
-                인정 학기
-                <input
-                  name="term"
-                  pattern="20[0-9]{2}[12]"
-                  defaultValue={editing.term || currentAcademicTerm()}
-                  required
-                />
-              </label>
-              <label className="field">
-                포인트
-                <input
-                  type="number"
-                  name="points"
-                  min="0"
-                  max="200"
-                  defaultValue={editing.points || 0}
-                  required
-                />
-              </label>
-            </div>
-            <label className="check-field">
-              <input
-                type="checkbox"
-                name="approved"
-                defaultChecked={editing.approved || false}
-              />
-              포털 승인 완료 확인
-            </label>
-            {err && <p role="alert">{err}</p>}
-            <button className="btn primary">저장</button>
-          </form>
-        </Modal>
+        <PointDialog
+          key={entry?.id || "new"}
+          entry={entry}
+          state={state}
+          onClose={() => setEditing(null)}
+          onSave={(next) =>
+            change(
+              entry
+                ? list.map((e) => (e.id === entry.id ? next : e))
+                : [...list, next],
+              entry
+                ? `${next.name}, 내역을 수정했어요.`
+                : `${next.name}, ${next.approved ? `${next.points}pt를 더했어요.` : "승인 대기로 적어 두었어요."}`,
+              approved(next) - approved(entry),
+            )
+          }
+          onRemove={() =>
+            change(
+              list.filter((e) => e.id !== entry.id),
+              `${entry.name}, 내역을 지웠어요.`,
+              0,
+            )
+          }
+        />
       )}
     </>
   );

@@ -77,10 +77,7 @@ function Grouped({ rows }) {
   return (
     <RowList>
       {groups.map((g, i) => (
-        <div
-          key={i}
-          className={`h-group ${g.rows.length === 1 ? "h-group-one" : ""}`}
-        >
+        <div key={i} className="h-group">
           {g.label && <TrackLabel tone={g.tone}>{g.label}</TrackLabel>}
           {g.rows.map((row) => (
             <Row
@@ -258,7 +255,7 @@ function FirstHome({ navigate, state }) {
             <Row
               title="직접 입력하기"
               text="과목을 하나씩 골라 성적과 학기를 입력할 때."
-              onClick={() => navigate("records")}
+              onClick={() => navigate("course")}
             />
             <Row
               title="저장한 파일 불러오기"
@@ -351,7 +348,7 @@ function Main({ state, advice, navigate }) {
                   tone: "program",
                   title: "비교과 활동 찾아보기",
                   text: "활동 기록과 비교과 포인트에 함께 반영됩니다.",
-                  onClick: () => navigate("points"),
+                  onClick: () => navigate("programs"),
                 },
               ]
             : []),

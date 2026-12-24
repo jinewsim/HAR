@@ -95,6 +95,7 @@ export default function Layout({
   onLogout,
   storageError,
   ready = true,
+  back,
   children,
 }) {
   const menu = menuFor(state),
@@ -192,8 +193,8 @@ export default function Layout({
                   <button
                     type="button"
                     className="h-back"
-                    aria-label={`${withRo(VIEWS[parent].title)} 돌아가기`}
-                    onClick={() => go(parent)}
+                    aria-label={`${withRo(VIEWS[back || parent].title)} 돌아가기`}
+                    onClick={() => go(back || parent)}
                   >
                     <Icon name="left" />
                   </button>

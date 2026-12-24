@@ -1,547 +1,305 @@
-import React, { useState } from "react";
-import PointLedger from "./Points.jsx";
+import React, { useEffect, useState } from "react";
+import Icon from "../components/Icon.jsx";
+import Select from "../components/Select.jsx";
+import { Group, RecordRow, SearchField, Term } from "../components/Terms.jsx";
+import { Button, Hero, Row, useCount } from "../components/ui.jsx";
+import { semesterName } from "../domain/engine.js";
+import { studentContext } from "../domain/student-context.js";
 import {
-  planning,
-  ACTIVITY_TYPES,
-  activityWeights,
-} from "../domain/academic/academic-plan.js";
-import {
-  COURSES,
-  FIELDS,
-  TRACKS,
-  semesterName,
-  validateState,
-} from "../domain/engine.js";
-import { Heading, Modal, DownloadButton } from "../components/Common.jsx";
-export default function Records({ state, update, advice, notify }) {
-  const [section, setSection] = useState(() =>
-      location.hash === "#points" ? "points" : "records",
-    ),
-    [query, setQuery] = useState(""),
-    [semester, setSemester] = useState("all"),
-    [editing, setEditing] = useState(null),
-    [activity, setActivity] = useState(false),
-    [error, setError] = useState("");
-  const rows = state.records.filter(
-    (r) =>
-      (semester === "all" || r.semester === Number(semester)) &&
-      (COURSES.find((c) => c.id === r.course)?.name || "").includes(query),
+  activityRows,
+  activityTerms,
+  courseTerms,
+  gradeText,
+} from "../view/records.js";
+import { creditsOf } from "../view/student-view.js";
+
+/* 오래된 학기는 접어 둔다. 두 과목 이하면 접어도 줄어들지 않는다. */
+const OPEN_TERMS = 3,
+  FOLD_FROM = 3;
+/* 안쪽 화면에 다녀와도 보던 탭과 펼친 학기가 그대로다. */
+let last = { tab: "courses", open: [] };
+
+function Empty({ navigate }) {
+  return (
+    <Hero
+      grey
+      title="지나온 학기의 기록"
+      description="들은 과목부터 옮기면 앞으로 갈 길을 알려 드릴게요."
+      aside={
+        <>
+          <p className="h-aside-label">이수한 학점</p>
+          <h2 className="h-aside-title" data-flow-to="">
+            아직 비어 있어요
+          </h2>
+        </>
+      }
+    >
+      <section className="h-section">
+        <h2 className="h-heading">기록을 시작하는 방법</h2>
+        <div className="h-lined">
+          <Row
+            title="학교 기록 가져오기"
+            text="지난 학기 성적을 한 번에 옮길 때."
+            onClick={() => navigate("connect")}
+          />
+          <Row
+            title="교과 추가하기"
+            text="과목을 하나씩 적을 때."
+            onClick={() => navigate("course")}
+          />
+          <Row
+            title="활동 추가하기"
+            text="공모전이나 상담을 남길 때."
+            onClick={() => navigate("activity")}
+          />
+        </div>
+      </section>
+    </Hero>
   );
-  function importState(event) {
-    const f = event.target.files?.[0];
-    if (!f) return;
-    if (f.size > 2e6) {
-      notify("2MB 이하의 파일을 선택해 주세요.");
-      return;
-    }
-    f.text()
-      .then((text) => {
-        const parsed = JSON.parse(text);
-        if (!validateState(parsed))
-          throw Error("HAR 학업 기록 JSON 형식을 확인해 주세요.");
-        update(parsed);
-        notify("학업 기록을 가져왔어요.");
-      })
-      .catch((e) => notify(e.message));
-    event.target.value = "";
-  }
-  function saveCourse(e) {
-    e.preventDefault();
-    try {
-      const f = new FormData(e.currentTarget),
-        c = COURSES.find((c) => c.id === f.get("course"));
-      const unit = f.get("unit") || undefined;
-      const r = {
-        id: editing === "new" ? crypto.randomUUID() : editing.id,
-        course: c.id,
-        grade: f.get("grade"),
-        semester: Number(f.get("semester")),
-        hours: Number(f.get("hours")),
-        category: f.get("category"),
-        ...(unit ? { unit } : {}),
-      };
-      if (state.records.some((x) => x.course === r.course && x.id !== r.id))
-        throw Error("같은 교과가 이미 있습니다. 기존 기록을 수정해 주세요.");
-      update((s) => ({
-        ...s,
-        demo: false,
-        records: [...s.records.filter((x) => x.id !== r.id), r],
-      }));
-      setEditing(null);
-      notify("교과 기록을 저장했어요.");
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-  function saveActivity(e) {
-    e.preventDefault();
-    try {
-      const f = new FormData(e.currentTarget),
-        a = {
-          id: activity.id || crypto.randomUUID(),
-          name: f.get("name"),
-          type: f.get("type"),
-          semester: Number(f.get("semester")),
-          organization: f.get("organization"),
-          description: f.get("description"),
-          evidenceUrl: f.get("evidenceUrl"),
-          planTaskId: f.get("planTaskId"),
-          date: f.get("date"),
-          hours: Number(f.get("hours")),
-          track: f.get("track"),
-          skills:
-            !activity.id || activity.weightBasis === "har-activity-v1"
-              ? activityWeights(f.get("track"), Number(f.get("hours")), FIELDS)
-              : activity.skills,
-          weightBasis:
-            !activity.id || activity.weightBasis === "har-activity-v1"
-              ? "har-activity-v1"
-              : "legacy-user-input",
-        };
-      update((s) => ({
-        ...s,
-        demo: false,
-        activities: [...s.activities.filter((x) => x.id !== a.id), a],
-      }));
-      setActivity(false);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-  const tabs = (
-    <div className="har-actions no-print" style={{ marginBottom: 24 }}>
-      <button
-        className={`btn ${section === "records" ? "primary" : ""}`}
-        onClick={() => setSection("records")}
-      >
-        교과·활동 기록
-      </button>
-      <button
-        className={`btn ${section === "points" ? "primary" : ""}`}
-        onClick={() => setSection("points")}
-      >
-        비교과 포인트·프로그램
-      </button>
-    </div>
-  );
-  if (section === "points")
+}
+function Courses({ terms, all, open, onOpen, navigate }) {
+  return terms.map((t, i) => {
+    const foldable = !all && i >= OPEN_TERMS && t.rows.length >= FOLD_FROM,
+      folded = foldable && !open.includes(t.semester);
     return (
-      <>
-        {tabs}
-        <PointLedger
-          state={state}
-          update={update}
-          advice={advice}
-          notify={notify}
-        />
-      </>
+      <Term
+        key={t.semester}
+        title={t.title}
+        text={[
+          t.now && "이번 학기",
+          t.rows.length > 0 && `${t.credits}학점 이수`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      >
+        {!t.rows.length ? (
+          <p className="h-term-empty">
+            {t.now
+              ? "아직 기록이 없습니다. 학기가 끝나면 성적을 추가해 주세요."
+              : "기록이 없습니다."}
+          </p>
+        ) : folded ? (
+          <button
+            type="button"
+            className="h-link h-fold"
+            aria-expanded="false"
+            onClick={() => onOpen([...open, t.semester])}
+          >
+            {t.rows.length}과목 펼치기
+            <Icon name="down" />
+          </button>
+        ) : (
+          <>
+            {t.groups.map((g) => (
+              <Group key={g.label.text} label={g.label}>
+                {g.rows.map((r) => (
+                  <RecordRow
+                    key={r.key}
+                    title={r.name}
+                    text={r.text}
+                    middle={`${r.credits}학점`}
+                    end={gradeText(r.record.grade)}
+                    onClick={() => navigate("course", { record: r.record.id })}
+                  />
+                ))}
+              </Group>
+            ))}
+            {foldable && (
+              <button
+                type="button"
+                className="h-link h-fold"
+                aria-expanded="true"
+                onClick={() => onOpen(open.filter((s) => s !== t.semester))}
+              >
+                접기
+                <Icon name="up" />
+              </button>
+            )}
+          </>
+        )}
+      </Term>
     );
+  });
+}
+function Activities({ terms, navigate }) {
+  return terms.map((t) => (
+    <Term key={t.semester} title={t.title} text={`활동 ${t.rows.length}개`}>
+      {t.groups.map((g) => (
+        <Group key={g.label.text} label={g.label}>
+          {g.rows.map((r) => (
+            <RecordRow
+              key={r.key}
+              title={r.name}
+              text={r.text}
+              end={r.entry ? `${r.entry.points}pt` : ""}
+              quiet={r.entry && !r.entry.approved}
+              // 포인트만 있는 활동은 이름을 채운 채 활동 추가를 연다. 저장하면 한 줄로 이어진다.
+              onClick={() =>
+                navigate(
+                  "activity",
+                  r.activity
+                    ? { activity: r.activity.id }
+                    : { draft: { name: r.name, type: "비교과" } },
+                )
+              }
+            />
+          ))}
+        </Group>
+      ))}
+    </Term>
+  ));
+}
+export default function Records({ state, advice, navigate, intent }) {
+  const [tab, setTab] = useState(intent?.tab || last.tab),
+    [open, setOpen] = useState(last.open),
+    [query, setQuery] = useState(""),
+    [semester, setSemester] = useState(0),
+    [pulse, setPulse] = useState(0),
+    earned = useCount(creditsOf(advice).earned),
+    activities = activityRows(state).length,
+    courses = state.records.length,
+    first = studentContext(state).firstYear,
+    points = advice.points,
+    onCourses = tab === "courses",
+    filter = { query, semester },
+    terms = onCourses
+      ? courseTerms(state, advice.roadmap, filter)
+      : activityTerms(state, filter);
+  last = { tab, open };
+  /* 저장하고 돌아오면 물결이 한 번 지나간다. */
+  useEffect(() => {
+    if (!intent?.saved) return;
+    const timer = setTimeout(() => setPulse(1), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!courses && !activities) return <Empty navigate={navigate} />;
+  function pick(next) {
+    setTab(next);
+    setQuery("");
+    setSemester(0);
+  }
+  const Tab = ({ id, label, count }) => (
+    <button
+      type="button"
+      role="tab"
+      id={`h-tab-${id}`}
+      aria-selected={tab === id}
+      aria-controls="h-records"
+      tabIndex={tab === id ? 0 : -1}
+      onClick={() => pick(id)}
+    >
+      {label} {count}
+    </button>
+  );
   return (
     <>
-      {tabs}
-      <Heading
-        title="교과·비교과·교외 활동 이수 기록"
-        description="실제 이수와 활동 성과를 기록하면 HAR 분석과 로드맵도 갱신됩니다."
-      >
-        <div className="har-actions">
-          <button
-            className="btn primary"
-            onClick={() => {
-              setError("");
-              setEditing("new");
-            }}
-          >
-            교과 기록
-          </button>
-          <button
-            className="btn"
-            onClick={() => {
-              setError("");
-              setActivity("new");
-            }}
-          >
-            활동 기록
-          </button>
+      <Hero
+        title={first ? "첫 학기의 기록" : "지나온 학기의 기록"}
+        description={
+          first
+            ? "들은 과목을 돌아보며 어떤 분야가 맞을지 알려 드릴게요."
+            : "들은 과목과 활동을 모아 앞으로 갈 길을 알려 드릴게요."
+        }
+        pulse={pulse}
+        actions={
+          <>
+            <Button onClick={() => navigate("connect")}>
+              학교 기록 가져오기
+            </Button>
+            <Button
+              kind="secondary"
+              onClick={() => navigate(onCourses ? "course" : "activity")}
+            >
+              {onCourses ? "교과 추가하기" : "활동 추가하기"}
+            </Button>
+          </>
+        }
+        aside={
+          <>
+            <p className="h-aside-label">이수한 학점</p>
+            <p className="h-number h-number-fit" data-flow-to="">
+              <b>{earned}</b>학점
+            </p>
+            <p className="h-aside-small">
+              교과 {courses}개, 활동 {activities}개를 기록했습니다.
+              {state.generalCredits > 0 && (
+                <>
+                  <br />
+                  학업 프로필에 따로 적은 {state.generalCredits}학점을
+                  더했습니다.
+                </>
+              )}
+            </p>
+            <button
+              type="button"
+              className="h-total"
+              onClick={() => navigate("points")}
+            >
+              <b>비교과 포인트</b>
+              <b>
+                {points.total}
+                {!first && points.required > 0 && `/${points.required}`}pt
+              </b>
+              <Icon name="right" />
+            </button>
+          </>
+        }
+      />
+      <div className="h-tools">
+        <div
+          className="h-tabs"
+          role="tablist"
+          aria-label="기록 종류"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const next = onCourses ? "activities" : "courses";
+            pick(next);
+            document.getElementById(`h-tab-${next}`)?.focus();
+          }}
+        >
+          {Tab({ id: "courses", label: "교과", count: courses })}
+          {Tab({ id: "activities", label: "활동", count: activities })}
         </div>
-      </Heading>
-      <section className="card">
-        <div className="har-actions">
-          <DownloadButton value={state} name="HAR-학업기록.json">
-            JSON 내보내기
-          </DownloadButton>
-          <label className="btn">
-            JSON 가져오기
-            <input
-              className="har-file-input"
-              type="file"
-              accept=".json"
-              onChange={importState}
-            />
-          </label>
-        </div>
-        <div className="record-top">
-          <input
-            className="select"
-            aria-label="교과 검색"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="교과 검색"
+        <SearchField
+          label={onCourses ? "과목 이름으로 찾기" : "활동 이름으로 찾기"}
+          value={query}
+          onChange={setQuery}
+        />
+        <Select
+          label="학기"
+          value={semester}
+          onChange={setSemester}
+          options={[
+            { value: 0, label: "모든 학기" },
+            ...Array.from({ length: state.semester }, (_, i) => ({
+              value: state.semester - i,
+              label: semesterName(state.semester - i),
+            })),
+          ]}
+        />
+      </div>
+      <div id="h-records" role="tabpanel" aria-labelledby={`h-tab-${tab}`}>
+        {onCourses ? (
+          <Courses
+            terms={terms}
+            all={!!query || !!semester}
+            open={open}
+            onOpen={setOpen}
+            navigate={navigate}
           />
-          <select
-            className="select"
-            aria-label="학기 필터"
-            value={semester}
-            onChange={(e) => setSemester(e.target.value)}
-          >
-            <option value="all">모든 학기</option>
-            {Array.from({ length: state.semester }, (_, i) => (
-              <option key={i} value={i + 1}>
-                {semesterName(i + 1)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="har-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>교과</th>
-                <th>학점</th>
-                <th>성적</th>
-                <th>학기</th>
-                <th>시간</th>
-                <th>인정 트랙·구분</th>
-                <th>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const c = COURSES.find((c) => c.id === r.course);
-                return (
-                  <tr key={r.id}>
-                    <td>
-                      {c?.name}
-                      <small>{c?.code}</small>
-                    </td>
-                    <td>{c?.credits}</td>
-                    <td>{r.grade}</td>
-                    <td>{semesterName(r.semester)}</td>
-                    <td>{r.hours}h</td>
-                    <td>
-                      {TRACKS[r.unit]?.name || "기타"} · {r.category}
-                    </td>
-                    <td>
-                      <button
-                        className="text-button"
-                        onClick={() => {
-                          setEditing(r);
-                          setError("");
-                        }}
-                      >
-                        수정
-                      </button>
-                      <button
-                        className="text-button"
-                        onClick={() =>
-                          update((s) => ({
-                            ...s,
-                            records: s.records.filter((x) => x.id !== r.id),
-                          }))
-                        }
-                      >
-                        삭제
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {!rows.length && (
-          <p className="empty-state">아직 교과 기록이 없어요.</p>
+        ) : (
+          <Activities terms={terms} navigate={navigate} />
         )}
-      </section>
-      <section className="card">
-        <h2>비교과·교외·상담 활동</h2>
-        {state.activities.map((a) => (
-          <article className="activity" key={a.id}>
-            <div>
-              <span className="pill">{a.type || "기타"}</span>
-              <h3>{a.name}</h3>
-              <p>
-                {a.date} · {a.hours}시간 · {a.organization || "기관 미입력"}
-              </p>
-              <p>{a.description}</p>
-              {a.evidenceUrl && (
-                <a href={a.evidenceUrl} target="_blank" rel="noreferrer">
-                  증빙·결과물
-                </a>
-              )}
-              {a.planTaskId && (
-                <p className="small muted">
-                  연결 계획:{" "}
-                  {planning(state).tasks.find((t) => t.id === a.planTaskId)
-                    ?.name || "삭제된 계획"}
-                </p>
-              )}
-            </div>
-            <div className="har-actions">
-              <button
-                className="text-button"
-                onClick={() => {
-                  setActivity(a);
-                  setError("");
-                }}
-              >
-                수정
-              </button>
-              <button
-                className="text-button"
-                onClick={() =>
-                  update((s) => ({
-                    ...s,
-                    activities: s.activities.filter((x) => x.id !== a.id),
-                  }))
-                }
-              >
-                삭제
-              </button>
-            </div>
-          </article>
-        ))}
-      </section>
-      {editing && (
-        <Modal wide title="교과 기록" onClose={() => setEditing(null)}>
-          <form onSubmit={saveCourse}>
-            <label className="field">
-              교과목
-              <select
-                name="course"
-                defaultValue={
-                  editing.course || COURSES.find((c) => c.official)?.id
-                }
-                required
-              >
-                {COURSES.filter(
-                  (c) => !c.legacy || c.id === editing.course,
-                ).map((c) => (
-                  <option value={c.id} key={c.id}>
-                    {c.code} · {c.name} ({c.credits}학점)
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="form-row">
-              <label className="field">
-                성적
-                <select name="grade" defaultValue={editing.grade || "A"}>
-                  {[
-                    "A+",
-                    "A",
-                    "B+",
-                    "B",
-                    "C+",
-                    "C",
-                    "D+",
-                    "D",
-                    "F",
-                    "P",
-                    "NP",
-                  ].map((g) => (
-                    <option key={g}>{g}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                재학 학기
-                <select
-                  name="semester"
-                  defaultValue={editing.semester || state.semester}
-                >
-                  {Array.from({ length: state.semester }, (_, i) => (
-                    <option key={i} value={i + 1}>
-                      {semesterName(i + 1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                학습 시간
-                <input
-                  type="number"
-                  name="hours"
-                  min="0"
-                  max="1000"
-                  defaultValue={editing.hours || 0}
-                  required
-                />
-              </label>
-            </div>
-            <div className="form-row">
-              <label className="field">
-                인정 트랙
-                <select name="unit" defaultValue={editing.unit || ""}>
-                  <option value="">기타·교양</option>
-                  {Object.entries(TRACKS).map(([id, t]) => (
-                    <option key={id} value={id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                이수구분
-                <select
-                  name="category"
-                  defaultValue={editing.category || "전선"}
-                >
-                  {[
-                    "전기",
-                    "전필",
-                    "전선",
-                    "일선",
-                    "교필",
-                    "선필교",
-                    "자율",
-                  ].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <p className="notice">
-              공식 교과의 인정 트랙은 해당 과목에 포함된 트랙을 선택하세요.
-              교양·기타는 ‘기타·교양’을 선택합니다.
-            </p>
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
-            )}
-            <button className="btn primary">저장</button>
-          </form>
-        </Modal>
-      )}
-      {activity && (
-        <Modal title="활동 이수 기록" onClose={() => setActivity(false)}>
-          <form onSubmit={saveActivity}>
-            <label className="field">
-              활동명
-              <input
-                name="name"
-                maxLength="200"
-                defaultValue={activity.name || ""}
-                required
-              />
-            </label>
-            <div className="form-row">
-              <label className="field">
-                날짜
-                <input
-                  type="date"
-                  name="date"
-                  defaultValue={
-                    activity.date || new Date().toISOString().slice(0, 10)
-                  }
-                  required
-                />
-              </label>
-              <label className="field">
-                시간
-                <input
-                  type="number"
-                  name="hours"
-                  defaultValue={activity.hours || 0}
-                  min="0"
-                  max="1000"
-                  required
-                />
-              </label>
-            </div>
-            <div className="form-row">
-              <label className="field">
-                활동 구분
-                <select name="type" defaultValue={activity.type || "기타"}>
-                  {ACTIVITY_TYPES.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                이수 학기
-                <select
-                  name="semester"
-                  defaultValue={activity.semester || state.semester}
-                >
-                  {Array.from({ length: state.semester }, (_, i) => (
-                    <option key={i} value={i + 1}>
-                      {semesterName(i + 1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="field">
-              학습·활동 분야
-              <select name="track" defaultValue={activity.track || "all"}>
-                <option value="all">미분류</option>
-                {Object.entries(FIELDS).map(([id, f]) => (
-                  <option key={id} value={id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="small muted">
-              분야·시간에 따른 역량 반영은 HAR의 탐색용 추정이며 학교 공식
-              평가가 아닙니다.
-            </p>
-            <label className="field">
-              운영·참여 기관
-              <input
-                name="organization"
-                maxLength="120"
-                defaultValue={activity.organization || ""}
-              />
-            </label>
-            <label className="field">
-              활동 성과·배운 점
-              <textarea
-                name="description"
-                maxLength="4000"
-                rows="4"
-                defaultValue={activity.description || ""}
-              />
-            </label>
-            <label className="field">
-              증빙·결과물 링크 (HTTPS)
-              <input
-                name="evidenceUrl"
-                type="url"
-                maxLength="1000"
-                defaultValue={activity.evidenceUrl || ""}
-              />
-            </label>
-            <label className="field">
-              로드맵 활동 연결
-              <select
-                name="planTaskId"
-                defaultValue={activity.planTaskId || ""}
-              >
-                <option value="">연결하지 않음</option>
-                {planning(state).tasks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {semesterName(t.semester)} · {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button className="btn primary">저장</button>
-          </form>
-        </Modal>
-      )}
+        {!terms.length && (
+          <p className="h-nothing">
+            {query
+              ? `‘${query}’에 맞는 ${onCourses ? "과목" : "활동"}을 찾지 못했습니다.`
+              : !semester
+                ? "아직 활동 기록이 없습니다. 공모전이나 상담을 마치면 남겨 주세요."
+                : "이 학기에는 활동 기록이 없습니다."}
+          </p>
+        )}
+      </div>
     </>
   );
 }

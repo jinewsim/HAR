@@ -64,7 +64,8 @@ test("every year keeps home first and every menu item opens a real view", () => 
       .includes("competency"),
   );
   assert.equal(resolveView("dashboard"), "home");
-  assert.equal(resolveView("points"), "records");
+  assert.equal(resolveView("points"), "points");
+  assert.equal(VIEWS.points.parent, "records");
   assert.equal(resolveView("constructor"), "home");
   assert.equal(resolveView(""), "home");
 });

@@ -44,6 +44,9 @@ const FIXED = [
   "generalBreakdown",
   "pointBaseline",
   "graduationChecks",
+  "schoolCourses",
+  "schoolImports",
+  "schoolPointCarry",
 ];
 export function keepProfile(next, saved) {
   const result = { ...next };

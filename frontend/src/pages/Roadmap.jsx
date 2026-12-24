@@ -331,7 +331,7 @@ export default function Roadmap({
             <Button
               kind="secondary"
               className="h-wide"
-              onClick={() => navigate("records")}
+              onClick={() => navigate("course", { record: item.record.id })}
             >
               기록에서 보기
             </Button>
@@ -358,7 +358,9 @@ export default function Roadmap({
             <Button
               kind="primary"
               className="h-wide"
-              onClick={() => navigate("records")}
+              onClick={() =>
+                navigate("activity", { task: item.task.id, back: "roadmap" })
+              }
             >
               활동 기록하기
             </Button>
@@ -401,7 +403,7 @@ export default function Roadmap({
           <Button
             kind="secondary"
             className="h-wide"
-            onClick={() => navigate("records")}
+            onClick={() => navigate("activity", { activity: item.activity.id })}
           >
             기록에서 보기
           </Button>
@@ -450,19 +452,29 @@ export default function Roadmap({
     );
   const openGoal = (column, target) =>
     setOpen({ key: `goal-${column.id}`, column, target, below: true });
-  /* 홈에서 과목을 누르고 왔으면 그 과목의 창을 연다. */
+  /* 활동을 기록하고 돌아오면 물결이 한 번 지나간다. */
   useEffect(() => {
-    if (!intent?.course) return;
+    if (!intent?.saved) return;
+    const timer = setTimeout(() => setPulse(1), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  /* 다른 화면에서 과목이나 활동 계획을 누르고 왔으면 그 창을 연다. */
+  useEffect(() => {
+    if (!intent?.course && !intent?.task) return;
     const timer = setTimeout(() => {
       const item = table.columns
-          .flatMap((x) => x.courses)
-          .find(
-            (x) => x.course === intent.course && x.semester === state.semester,
+          .flatMap((x) => [...x.courses, ...x.activities])
+          .find((x) =>
+            intent.task
+              ? x.task?.id === intent.task
+              : x.course === intent.course && x.semester === state.semester,
           ),
         target =
           item &&
           page.current?.querySelector(`[data-key="${CSS.escape(item.key)}"]`);
-      if (target) openItem(item, target);
+      if (!target) return;
+      if (intent.task) target.scrollIntoView({ block: "center" });
+      setTimeout(() => openItem(item, target), intent.task ? 80 : 0);
     }, 420);
     return () => clearTimeout(timer);
   }, []);
@@ -576,6 +588,7 @@ export default function Roadmap({
         onGoal={openGoal}
         onAdd={setTask}
         onPair={pickPair}
+        showActivities={!!intent?.task}
         onMove={() => setOpen((x) => (x ? null : x))}
       />
       {first && (pair || branches.length > 0) && (
@@ -645,7 +658,7 @@ export default function Roadmap({
           state={state}
           onSave={saveTask}
           onClose={() => setTask(null)}
-          onFind={() => navigate("points")}
+          onFind={() => navigate("programs")}
         />
       )}
     </div>
