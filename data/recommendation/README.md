@@ -26,11 +26,28 @@
 
 과목 ID가 달라도 공백을 뺀 이름이 같은 과목(예 `확률및통계`와 `확률 및 통계`, 학과마다 따로 개설된 `데이터베이스`)은 한 번만 추천한다. 이미 이수한 과목과 이름이 같은 과목도 추천하지 않는다. 과목 연결은 여전히 ID로 하며, 이름 비교는 중복 추천을 막는 데만 쓴다.
 
+### 신청·선발 과목 (2026-12-24 추가)
+
+과목명에 `IPP`, `인턴십`(프리인턴십 포함), `현장실습`, `상상더학기`가 있으면 별도 신청·선발이 필요한 과목으로 본다. 학교 원본에는 이 표시가 없어서 과목명으로 판단한다.
+
+- 해당 트랙의 전공필수이거나 졸업필수 과목이면 지금처럼 배치하고 `restricted[]`에 `placed: true`로 알린다. 예: 빅데이터트랙 4학년 1학기 전공필수 `SW설계 및 테스트(IPP)`.
+- 선택 과목이면 자동 배치에서 빼고 `placed: false`로 알린다. 학생이 원하면 직접 추가한다.
+- 구현: `frontend/src/domain/recommendation/restrictions.js`, `RoadmapPlanner.RESTRICTED`.
+- 한계: 이름에 표시가 없는 선발 과목은 찾지 못한다. 선발 기준과 신청 기간은 학과 공지를 확인해야 한다.
+
+### 이수 구분 표기 맞추기
+
+AI응용학과 홈페이지 원본은 이수 구분을 `전공필수`, `전공기초`, `전공선택`, `전선(상호)`로 적는다. 다른 교육과정의 `전필`, `전기`, `전선`과 같은 뜻으로 읽어 추천 순위를 정한다. 이전에는 AI응용학과 전공필수 7과목이 선택 과목과 같은 순위가 되어, 2학년 2학기 전공필수 `머신러닝`이 3학년 2학기에 추천됐다. 원본 데이터와 공통 `membership()`은 바꾸지 않고 추천 계산(`majorCategory`)에서만 맞춘다. 원본 표기 통일은 데이터 담당과 협의할 일이다.
+
+### 마감된 비교과
+
+신청 마감일(`deadline`)이나 운영 종료일(`end`)이 오늘(한국 시간) 이전인 비교과는 추천하지 않는다. 이미 참여한 비교과와 같은 학기에 시작하지 않는 비교과도 제외하는 기존 규칙은 그대로다.
+
 ## 계획 점검과 재설계 비교 (`redesign.js`)
 
 현재 API 응답(roadmap v1)은 바꾸지 않는다. 같은 roadmap 객체를 읽어 확인한다.
 
-- `checkRoadmap(state, roadmap)` → `{ ok, issues: [{ code, semester, courseId, text }] }`. `code`는 `DUPLICATE_COMPLETED`(이수 과목 재추천), `DUPLICATE_PLANNED`(학기 간 중복), `DUPLICATE_NAME`(동명 과목), `CREDIT_LIMIT`(학기 상한 초과), `CREDIT_SUM`(학기 학점 합계 불일치), `UNIT_MISMATCH`(인정 트랙 오류), `NOT_OFFERED`(권장 개설 학기 불일치), `RECOMMENDED_YEAR`(권장 학년 이전 배치), `UNKNOWN_COURSE`.
+- `checkRoadmap(state, roadmap)` → `{ ok, issues: [{ code, semester, courseId, text }] }`. `code`는 `DUPLICATE_COMPLETED`(이수 과목 재추천), `DUPLICATE_PLANNED`(학기 간 중복), `DUPLICATE_NAME`(동명 과목), `CREDIT_LIMIT`(학기 상한 초과), `CREDIT_SUM`(학기 학점 합계 불일치), `UNIT_MISMATCH`(인정 트랙 오류), `NOT_OFFERED`(권장 개설 학기 불일치), `RECOMMENDED_YEAR`(권장 학년 이전 배치), `RESTRICTED_ELECTIVE`(신청·선발 선택 과목 배치), `UNKNOWN_COURSE`.
 - `compareRoadmaps(base, next)` → `changes[]`(`added`/`removed`/`moved`, `fromSemester`, `toSemester`, `reason`)와 `summary`(개수, `kept`). 형식은 [재설계 초안](../../docs/contracts/drafts/recommendation.json)의 `redesign`을 따른다.
 - `redesignForJob(state, job)` → `trigger`(`JOB_CHANGED`), 두 계획, 각 점검 결과, 변경 목록, 예상 준비도 전후.
 
@@ -50,5 +67,5 @@
 
 ## 남은 일 (12/31)
 
-- IPP 등 신청 제한 과목 처리(현재 it 학생의 AI 엔지니어 계획에 `SW설계 및 테스트(IPP)`가 들어간다), 마감된 비교과, 재설계 사유 문장 고도화.
+- 재설계 사유 문장 고도화.
 - 대표 5개 교육과정의 전공필수·개설 학기·상한·미배치 사유 대조와 보고서 기록.

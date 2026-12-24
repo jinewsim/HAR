@@ -33,6 +33,29 @@ public final class RoadmapPlanner {
 
   record Keyword(String word, int rank) {}
 
+  // 팀 자체 기준: frontend/src/domain/recommendation/restrictions.js와 같은 규칙이다.
+  static final java.util.regex.Pattern RESTRICTED =
+      java.util.regex.Pattern.compile(
+          "IPP|인턴십|현장실습|상상더학기",
+          java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+  static final String RESTRICTED_PLACED =
+      "전공필수라 계획에 넣었지만 별도 신청·선발이 필요해요. 학과 공지를 확인해 주세요.";
+  static final String RESTRICTED_EXCLUDED =
+      "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요.";
+
+  // 학과 홈페이지 원본의 "전공필수" 등은 줄임말로 맞춰 읽는다(restrictions.js majorCategory와 같음).
+  static final Map<String, String> CATEGORY_ALIASES =
+      Map.of("전공필수", "전필", "전공기초", "전기", "전공선택", "전선", "전선(상호)", "전선");
+
+  static String majorCategory(JsonNode membership) {
+    String category = t(membership, "category");
+    return CATEGORY_ALIASES.getOrDefault(category, category);
+  }
+
+  static boolean restricted(JsonNode course) {
+    return RESTRICTED.matcher(t(course, "name")).find();
+  }
+
   // 팀 자체 기준: frontend/src/domain/recommendation/job-focus.js와 같은 규칙이다.
   static final int[] JOB_FOCUS_WEIGHT = {300, 150};
   static final Set<String> ROLE_WORDS =
@@ -147,11 +170,13 @@ public final class RoadmapPlanner {
             if (m.isMissingNode()
                 || n(m, "year") > Math.ceil(sem / 2.0)
                 || (n(m, "semester") != 0 && n(m, "semester") != season)) continue;
+            // 신청·선발 과목은 전공필수이거나 졸업필수일 때만 자동 배치한다.
+            if (restricted(c) && !majorCategory(m).equals("전필") && !need) continue;
             double priority =
                 (need ? 5000 : 0)
-                    + (t(m, "category").equals("전필")
+                    + (majorCategory(m).equals("전필")
                         ? 3000
-                        : t(m, "category").equals("전기") ? 2500 : 1000)
+                        : majorCategory(m).equals("전기") ? 2500 : 1000)
                     + (u.equals(preferred.get(0)) ? 120 : 0)
                     + (targets.get(u) - earned.get(u)) * 5
                     + jobFocus(c, keywords);
@@ -196,7 +221,9 @@ public final class RoadmapPlanner {
         String start = t(p, "start");
         if (usedPrograms.contains(t(p, "id"))
             || start.length() < 7
-            || t(p, "deadline").compareTo(context.today.toString()) < 0) continue;
+            || t(p, "deadline").compareTo(context.today.toString()) < 0
+            || (!t(p, "end").isEmpty() && t(p, "end").compareTo(context.today.toString()) < 0))
+          continue;
         int py = Integer.parseInt(start.substring(0, 4)),
             pm = Integer.parseInt(start.substring(5, 7));
         if (py - (pm < 3 ? 1 : 0) != year || (pm >= 3 && pm <= 8 ? 1 : 2) != season) continue;
@@ -236,6 +263,19 @@ public final class RoadmapPlanner {
     for (JsonNode c : candidates)
       if (!done.contains(t(c, "id")) && shortUnits.stream().anyMatch(u -> has(c.path("units"), u)))
         remaining.add(t(c, "id"));
+    Map<String, Integer> placedIn = new HashMap<>();
+    for (JsonNode term : terms)
+      for (JsonNode id : term.path("courses")) placedIn.putIfAbsent(id.asText(), term.path("semester").asInt());
+    ArrayNode restrictedCourses = M.createArrayNode();
+    for (JsonNode c : candidates) {
+      String id = t(c, "id");
+      if (!restricted(c) || (done.contains(id) && !placedIn.containsKey(id))) continue;
+      ObjectNode item = restrictedCourses.addObject().put("course", id);
+      if (placedIn.containsKey(id)) item.put("semester", placedIn.get(id));
+      else item.putNull("semester");
+      item.put("placed", placedIn.containsKey(id));
+      item.put("text", placedIn.containsKey(id) ? RESTRICTED_PLACED : RESTRICTED_EXCLUDED);
+    }
     double total = 0;
     for (JsonNode term : terms) total += n(term, "credits");
     ObjectNode out =
@@ -247,6 +287,7 @@ public final class RoadmapPlanner {
             .put("note", "공식 교과·권장 학년/학기를 참고한 계획. 미래 개설, 선수조건, 이수 인정은 학교 확인 필요.");
     out.set("terms", terms);
     out.set("remaining", remaining);
+    out.set("restricted", restrictedCourses);
     out.set("shortfalls", shortfalls);
     out.set("allocation", allocation);
     return out;

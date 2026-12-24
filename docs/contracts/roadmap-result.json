@@ -83,6 +83,50 @@
     }
   ],
   "remaining": [],
+  "restricted": [
+    {
+      "course": "hsu-V020024",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    },
+    {
+      "course": "hsu-V020026",
+      "semester": 7,
+      "placed": true,
+      "text": "전공필수라 계획에 넣었지만 별도 신청·선발이 필요해요. 학과 공지를 확인해 주세요."
+    },
+    {
+      "course": "hsu-V020039",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    },
+    {
+      "course": "hsu-V020027",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    },
+    {
+      "course": "hsu-V020035",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    },
+    {
+      "course": "hsu-V020036",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    },
+    {
+      "course": "hsu-V020037",
+      "semester": null,
+      "placed": false,
+      "text": "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요."
+    }
+  ],
   "shortfalls": [],
   "allocation": {
     "hsu-V022006": "data",

@@ -13,6 +13,8 @@ import {
   jobFocus,
   jobKeywords,
 } from "../src/domain/recommendation/job-focus.js";
+import { OFFICIAL } from "../src/data/official-data.js";
+import { restrictedCourse } from "../src/domain/recommendation/restrictions.js";
 import {
   checkRoadmap,
   compareRoadmaps,
@@ -194,4 +196,68 @@ test("broken plans and unknown jobs are reported", () => {
   const moved = compareRoadmaps(example, broken);
   assert.equal(moved.summary.removed, 0);
   assert.throws(() => redesignForJob(state, "nojob"), /알 수 없는 직무/);
+});
+
+test("application-only courses are placed only when required and always listed", (t) => {
+  fixedDate(t);
+  for (const name of ["it", "business", "design"])
+    for (const job of Object.keys(JOBS)) {
+      const state = { ...demo(name), job };
+      const plan = recommend(state);
+      const placed = courses(plan);
+      for (const id of placed) {
+        const c = COURSES.find((x) => x.id === id);
+        if (!restrictedCourse(c)) continue;
+        const item = plan.restricted.find((x) => x.course === id);
+        assert.ok(item?.placed, `${name}/${job}: ${c.name}`);
+      }
+      for (const item of plan.restricted) {
+        assert.ok(restrictedCourse(COURSES.find((x) => x.id === item.course)));
+        assert.equal(item.placed, placed.has(item.course));
+        assert.equal(item.semester === null, !item.placed);
+        assert.ok(item.text.length > 0);
+      }
+    }
+  const ai = recommend({ ...demo("it"), job: "ai" });
+  const ipp = ai.restricted.find((x) => x.course === "hsu-V020026");
+  assert.deepEqual([ipp.placed, ipp.semester], [true, 7]);
+  assert.ok(ai.restricted.some((x) => x.course === "hsu-V020035" && !x.placed));
+});
+
+test("closed or finished programs are not recommended", (t) => {
+  const state = demo("business");
+  const extra = {
+    ...OFFICIAL.programs.find((p) => p.id === "portal-14238"),
+    id: "synthetic-ended",
+    points: 999,
+    deadline: "2026-12-31",
+    end: "2026-12-20",
+  };
+  OFFICIAL.programs.push(extra);
+  try {
+    t.mock.timers.enable({
+      apis: ["Date"],
+      now: Date.parse("2026-12-24T03:00:00Z"),
+    });
+    assert.equal(recommend(state).terms[0].program, "portal-14238");
+    t.mock.timers.setTime(Date.parse("2026-12-28T03:00:00Z"));
+    const later = recommend(state);
+    assert.ok(later.terms.every((term) => !term.program));
+  } finally {
+    OFFICIAL.programs.splice(OFFICIAL.programs.indexOf(extra), 1);
+  }
+});
+
+test("spelled-out 전공필수 categories rank as required courses", (t) => {
+  fixedDate(t);
+  const ml = COURSES.find(
+    (c) => c.name === "머신러닝" && c.units.includes("ai"),
+  );
+  assert.ok(
+    ml.memberships.some((m) => m.unit === "ai" && m.category === "전공필수"),
+  );
+  const plan = recommend(demo("it"));
+  const term = plan.terms.find((x) => x.courses.includes(ml.id));
+  assert.equal(term?.semester, 4, "2학년 2학기 전공필수 머신러닝");
+  assert.equal(term.units[ml.id], "ai");
 });

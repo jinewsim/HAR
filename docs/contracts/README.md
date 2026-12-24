@@ -1,4 +1,4 @@
-# HAR 데이터 전달 기준 v1
+# HAR 데이터 전달 기준 v1.1
 
 12월 24일 회의에서 네 명이 함께 확인할 기준이다. 현재 실행되는 `POST /api/v1/advice`와 학생 상태 `version: 3`을 유지한다. 실행 중에는 JSON 파일을 서로 전달할 필요 없이 한 요청에서 계산한다. 파일은 독립 개발과 테스트용이다.
 
@@ -14,6 +14,7 @@
 - `state.job`은 직무 ID, `track`과 `secondaryTrack`은 트랙 ID다. 실제 재학 정보와 비교용 선택을 구분한다. `records[].course`, `roadmap.terms[].courses[]`는 공통 과목 ID(예 `hsu-V024003`)다. 동명 과목을 이름으로 연결하지 않는다.
 - `scores`, `target`, `gaps`는 숫자 5개 배열이다. 순서는 전공 기초 → 분석·문제해결 → 실무·도구 → 기획·창의 → 협업·소통이다. 부족분은 `max(0, target - scores)`다. `completed`는 JSON에서 배열이고 UI 계산 시 Set으로 변환한다.
 - `semester`는 1~8, `calendarTerm`은 문자열(예 `"20262"`)이다. `terms`는 현재 학기부터 8학기까지다. `units`는 과목 ID별 인정 트랙이다. 추천할 비교과가 없으면 `program`을 생략한다.
+- (v1.1 추가) `roadmap.restricted[]`는 IPP·인턴십·현장실습·상상더학기처럼 별도 신청·선발이 필요한 과목이다. `{ course, semester, placed, text }`이며, 전공필수·졸업필수라 계획에 넣었으면 `placed: true`와 배치 학기, 선택 과목이라 자동 배치에서 뺐으면 `placed: false`, `semester: null`이다. 이 필드를 쓰지 않는 소비자는 무시해도 된다. 신청·운영이 끝난 비교과(`deadline` 또는 `end`가 오늘 이전)는 `program`으로 추천하지 않는다.
 - 예제는 2026-12-01 고정 시점, 4학기 가상 학생이다. `analysis.tracks`는 id·fit·priority만 발췌했다. 실제 날짜에 따라 비교과와 학기 코드가 바뀔 수 있다. 오류 시 HTTP 상태와 `code`, `message`를 확인한다.
 
 ### 데이터 편집
