@@ -14,7 +14,14 @@ export async function request(path, body, { signal } = {}) {
     signal: signal || AbortSignal.timeout(8000),
     cache: "no-store",
   });
-  const payload = await response.json();
+  // 서버가 꺼져 있으면 프록시가 JSON이 아닌 답을 돌려준다.
+  const payload = await response.json().catch(() => null);
+  if (!payload)
+    throw new ApiError(
+      response.status,
+      "UNAVAILABLE",
+      "서버에 연결하지 못했습니다.",
+    );
   if (!response.ok)
     throw new ApiError(
       response.status,
@@ -31,6 +38,12 @@ export const api = {
     request(`/public-roadmaps/${encodeURIComponent(id)}/withdraw`, {
       manageToken,
     }),
+  login: (studentId, password) =>
+    request("/auth/login", { studentId, password }),
+  logout: () => request("/auth/logout", {}),
+  records: (id) => request(`/students/${encodeURIComponent(id)}/records`),
+  saveRecords: (id, revision, state) =>
+    request(`/students/${encodeURIComponent(id)}/records`, { revision, state }),
   catalog: () => request("/catalog"),
   advice: (state, signal) =>
     request("/advice", { state: { ...state, name: "학습자" } }, { signal }),

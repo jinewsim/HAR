@@ -132,7 +132,7 @@ h3 {
 }
 .points-total > b {
   font-size: 2.9rem;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font);
   font-weight: 600;
   display: block;
   margin: 15px 0;
@@ -228,7 +228,7 @@ h3 {
   color: #8ba7c0;
 }
 .program-points {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font);
   color: #1c75b7;
   font-size: 1rem;
 }
@@ -283,10 +283,10 @@ h3 {
 .requirement-row strong {
   font-size: 1rem;
   color: #3177ae;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font);
 }
 .requirement-row strong small {
-  font-family: "Noto Sans KR", sans-serif;
+  font-family: var(--font);
   font-size: 0.75rem;
   font-weight: 400;
   color: #9aabbd;
@@ -295,7 +295,7 @@ h3 {
   height: 6px;
 }
 .degree-value {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font);
   font-size: 2.1rem;
   font-weight: 600;
   letter-spacing: -1px;

@@ -1,0 +1,1777 @@
+/* 한글은 SUIT, 영문·숫자·문장부호는 Pretendard. 두 글꼴 모두 한글과 영문이 들어 있어 unicode-range로 나눈다. */
+@font-face {
+  font-family: "HAR";
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("SUIT Regular"),
+    local("SUIT-Regular"),
+    url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT-Regular.woff2")
+      format("woff2");
+  unicode-range: U+00B7, U+1100-11FF, U+3000-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Pretendard Regular"),
+    local("Pretendard-Regular"),
+    url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-std/dist/web/static/woff2/PretendardStd-Regular.woff2")
+      format("woff2");
+  unicode-range: U+0020-007E;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 500;
+  font-display: swap;
+  src:
+    local("SUIT Medium"),
+    local("SUIT-Medium"),
+    url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT-Medium.woff2")
+      format("woff2");
+  unicode-range: U+00B7, U+1100-11FF, U+3000-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 500;
+  font-display: swap;
+  src:
+    local("Pretendard Medium"),
+    local("Pretendard-Medium"),
+    url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-std/dist/web/static/woff2/PretendardStd-Medium.woff2")
+      format("woff2");
+  unicode-range: U+0020-007E;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("SUIT Bold"),
+    local("SUIT-Bold"),
+    url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT-Bold.woff2")
+      format("woff2");
+  unicode-range: U+00B7, U+1100-11FF, U+3000-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Pretendard SemiBold"),
+    local("Pretendard-SemiBold"),
+    url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-std/dist/web/static/woff2/PretendardStd-SemiBold.woff2")
+      format("woff2");
+  unicode-range: U+0020-007E;
+}
+
+:root {
+  --font: "HAR", SUIT, Pretendard, system-ui, sans-serif;
+  --canvas: #f7f9fc;
+  --subtle: #f0f3f8;
+  --selected: #eef3ff;
+  --brand: #2b66f6;
+  --ink: #05163d;
+  --ink-hover: #1e3363;
+  --text: #05163d;
+  --text-2: #4b5a78;
+  --text-3: #5e6b87;
+  --text-brand: #1f4fd1;
+  --line: #e6eaf2;
+  --border: #d5dce8;
+  --field: #7a8aa6;
+  --danger: #b3262b;
+  --danger-fill: #d13438;
+  --good: #1a7f4e;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --glass-shadow: 0 8px 32px -4px #05163d1a, 0 1px 2px #05163d0d;
+  /* 아직 옮기지 않은 화면이 쓰는 예전 이름 */
+  --bg: #fff;
+  --white: #fff;
+  --muted: #5e6b87;
+  --green: #1f4fd1;
+  --green-dark: #1f4fd1;
+  --mint: #eef3ff;
+  --shadow: none;
+  color: var(--text);
+  font-family: var(--font);
+}
+html {
+  scrollbar-gutter: stable;
+}
+body {
+  background: #fff;
+  color: var(--text);
+  font: 400 15px/24px var(--font);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  letter-spacing: inherit;
+}
+:where(.h-new, .h-side, .h-top, .h-account, .h-toast, .rd-window) button {
+  padding: 0;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.h-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.h-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.h-danger {
+  color: var(--danger);
+}
+.h-good {
+  color: var(--good);
+}
+.h-bad {
+  color: var(--danger);
+}
+/* 글래스: 화면 위에 떠 있는 것은 모두 같다. */
+.h-glass {
+  border: 1px solid #ffffffe5;
+  border-radius: 12px;
+  background: #ffffff70;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* ---------- 틀 ---------- */
+.h-side {
+  position: fixed;
+  z-index: 30;
+  inset: 0 auto 0 0;
+  width: 232px;
+  padding: 24px 16px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--canvas);
+}
+.h-side > a {
+  display: block;
+  width: max-content;
+  margin: 8px 0 40px 11px;
+  border-radius: 4px;
+}
+.h-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+.h-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-side li {
+  margin-bottom: 4px;
+}
+.h-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-weight: 700;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.h-nav[aria-current] {
+  background: var(--selected);
+  color: var(--text-brand);
+}
+.h-main {
+  min-width: 0;
+  margin-left: 232px;
+  padding: 16px 32px 72px;
+}
+.h-main:focus-visible {
+  outline: 0;
+}
+.h-wrap {
+  max-width: 1144px;
+  margin: 0 auto;
+}
+/* 바가 아래로 길어져도 본문을 밀지 않도록 차지하는 높이는 늘 그대로 둔다. */
+.h-topwrap {
+  position: sticky;
+  z-index: 20;
+  top: 16px;
+  height: 64px;
+}
+/* 위로 지나간 글이 바 위쪽 틈과 둥근 모서리 바깥에 보이지 않게 가린다. */
+.h-topwrap::before,
+.h-topwrap::after {
+  position: absolute;
+  inset: -16px -12px auto;
+  height: 16px;
+  background: #fff;
+  pointer-events: none;
+  content: "";
+}
+.h-topwrap::after {
+  inset: 0 0 auto;
+  height: 12px;
+  background:
+    radial-gradient(circle at 12px 12px, #0000 12px, #fff 12.5px) 0 0 / 12px
+      12px no-repeat,
+    radial-gradient(circle at 0 12px, #0000 12px, #fff 12.5px) 100% 0 / 12px
+      12px no-repeat;
+}
+.h-top {
+  position: relative;
+}
+.h-bar {
+  display: flex;
+  align-items: center;
+  height: 62px;
+  padding: 0 23px;
+}
+.h-bar strong {
+  font-size: 17px;
+  line-height: 26px;
+}
+.h-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -14px;
+  border-radius: 6px;
+}
+.h-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0 -10px 0 auto;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.h-me small {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.h-me svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-menu-button {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border-radius: 6px;
+}
+.h-account {
+  position: absolute;
+  top: 72px;
+  right: 0;
+  width: min(320px, 100%);
+  padding: 24px 12px 12px;
+  animation: h-open 0.16s var(--ease);
+  transform-origin: 90% 0;
+}
+@keyframes h-open {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.h-account > div {
+  padding: 0 12px 16px;
+}
+.h-account h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.h-mark {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--selected);
+  color: var(--text-brand);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-account p {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-account p + p {
+  margin-top: 8px;
+}
+.h-account b {
+  color: var(--text);
+}
+.h-account ul {
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid #05163d1a;
+  list-style: none;
+}
+.h-account li button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-align: left;
+}
+.h-account li span {
+  flex: 1;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.h-account li b {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+}
+.h-notice {
+  margin: 24px 0 0;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-notice button {
+  margin-left: 8px;
+}
+
+/* ---------- 버튼과 글 링크 ---------- */
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.h-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.06s, 0.15s, 0.15s, 0.15s;
+}
+.h-btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+.h-btn-secondary {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.h-btn-outline {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.h-btn-danger {
+  background: var(--danger-fill);
+  color: #fff;
+}
+.h-btn:disabled {
+  background: var(--subtle);
+  box-shadow: none;
+  color: var(--text-3);
+  cursor: default;
+}
+.h-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  border-radius: 4px;
+  color: var(--text-brand);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.h-link svg {
+  width: 16px;
+  stroke-width: 2.2;
+}
+.h-link.h-danger {
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .h-nav:not([aria-current]):hover {
+    background: var(--subtle);
+  }
+  .h-account li button:hover,
+  .h-back:hover,
+  .h-me:hover,
+  .h-close:hover {
+    background: #05163d0a;
+  }
+  .h-btn-primary:hover:not(:disabled) {
+    background: var(--ink-hover);
+  }
+  .h-btn-secondary:hover:not(:disabled) {
+    background: var(--subtle);
+  }
+  .h-btn-outline:hover:not(:disabled) {
+    background: var(--ink);
+    color: #fff;
+  }
+  .h-btn-danger:hover {
+    background: #b3262b;
+  }
+  .h-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ---------- 화면 머리와 흐름 ---------- */
+:where(.h-new) p {
+  line-height: inherit;
+}
+.h-new h1,
+.h-new h2,
+.h-new h3,
+.h-new p {
+  word-break: keep-all;
+}
+.h-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px 72px;
+  margin-top: 32px;
+}
+.h-hero > div {
+  position: relative;
+  min-width: 0;
+}
+.h-hero h1 {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+}
+.h-hero-main > p {
+  width: fit-content;
+  margin-top: 8px;
+  color: var(--text-2);
+}
+.h-hero-home {
+  min-height: 242px;
+}
+.h-hero-home + .h-section {
+  margin-top: 72px;
+}
+.h-hero-home h1 {
+  margin-top: 4px;
+}
+.h-hero-home .h-hero-main > p {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 28px;
+}
+.h-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin-top: 24px;
+}
+.h-flow {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 32px);
+  pointer-events: none;
+}
+.h-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--text-3);
+}
+/* 흐름 멈추기는 흐름 가까이에 마우스를 올리거나 키보드로 갔을 때만 보인다. */
+.h-pause-quiet {
+  position: absolute;
+  z-index: 1;
+  right: 376px;
+  bottom: -20px;
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.h-hero:hover > .h-pause-quiet,
+.h-pause-quiet:focus-visible {
+  opacity: 1;
+}
+.h-aside-label {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-aside-title {
+  width: fit-content;
+  margin: 4px 0;
+  font-size: 24px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+.h-aside-title.h-xl {
+  font-size: 32px;
+  line-height: 44px;
+  letter-spacing: -0.025em;
+}
+.h-aside-title.h-md {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.h-aside-text {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-number {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 48px;
+}
+.h-number + .h-progress {
+  margin-top: 6px;
+}
+.h-number b {
+  font-size: 40px;
+  letter-spacing: -0.03em;
+}
+.h-number span {
+  margin-left: auto;
+}
+.h-number span,
+.h-meta {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.h-meta {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  line-height: 18px;
+}
+.h-progress {
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.h-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #2b66f65c,
+    #2b66f65e 44%,
+    #2b66f66b 63%,
+    #2b66f673 75%,
+    #2b66f684 81%,
+    #2b66f692 88%,
+    #2b66f6b2 94%,
+    #2b66f6
+  );
+  transition: width 0.7s var(--ease);
+}
+
+/* ---------- 두 칸 본문, 줄 목록, 순서 ---------- */
+.h-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 48px 72px;
+  margin-top: 72px;
+}
+.h-heading {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.h-rows {
+  position: relative;
+}
+.h-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 69px;
+  padding: 12px 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.h-row:last-child {
+  border: 0;
+}
+.h-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.h-row-text b {
+  display: block;
+  line-height: 20px;
+}
+.h-row-text > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+  word-break: keep-all;
+}
+.h-row-end {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-row > svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-track-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--t);
+  font-weight: 700;
+  line-height: 20px;
+}
+.h-track-label::before {
+  width: 4px;
+  height: 18px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--c);
+  content: "";
+}
+/* 같은 트랙이 이어지면 이름과 막대를 하나로 묶는다. */
+.h-group {
+  position: relative;
+  padding-left: 96px;
+}
+.h-group + .h-group {
+  border-top: 1px solid var(--line);
+}
+.h-group > .h-track-label {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+}
+.h-group > .h-track-label::before {
+  height: 100%;
+  min-height: 18px;
+}
+.h-group-one > .h-track-label::before {
+  height: 18px;
+}
+@media (hover: hover) {
+  button.h-row:hover .h-row-text b,
+  a.h-row:hover .h-row-text b {
+    color: var(--text-brand);
+  }
+  button.h-row:hover .h-row-text b.h-danger {
+    color: var(--danger-fill);
+  }
+}
+.h-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-steps button,
+.h-steps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 6px;
+  color: var(--text-2);
+  text-align: left;
+}
+.h-step-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+.h-step-done .h-step-mark {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--text-brand);
+}
+.h-step-now button,
+.h-step-now a {
+  color: var(--text);
+  font-weight: 700;
+}
+.h-step-now .h-step-mark {
+  border-color: transparent;
+  background: var(--brand);
+  color: #fff;
+}
+@media (hover: hover) {
+  .h-steps :is(button, a):hover > span:last-of-type {
+    color: var(--text-brand);
+  }
+}
+.h-foot {
+  margin-top: 24px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---------- 홈 ---------- */
+.h-interest {
+  margin-left: 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-interest span {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.h-interest b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+.h-three {
+  display: grid;
+  align-content: start;
+  gap: 54px;
+  padding-top: 17px;
+}
+.h-two {
+  display: grid;
+  align-content: start;
+}
+.h-two .h-aside-title.h-md {
+  margin: 13px 0 31px;
+}
+.h-two .h-aside-title.h-md + .h-aside-title.h-md {
+  margin: 0 0 16px;
+}
+.h-no-track {
+  margin-bottom: 24px;
+}
+.h-fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+.h-fields button {
+  min-height: 80px;
+  padding: 17px 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.h-fields b {
+  display: block;
+  line-height: 24px;
+}
+.h-fields small {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+@media (hover: hover) {
+  .h-fields button:hover {
+    border-color: var(--brand);
+  }
+  .h-fields button:hover b {
+    color: var(--text-brand);
+  }
+}
+.h-skeleton i {
+  display: block;
+  height: 14px;
+  margin: 0 0 16px;
+  border-radius: 4px;
+  background: var(--subtle);
+}
+
+/* ---------- 떠 있는 것: 목록, 알림, 창 ---------- */
+.h-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+.h-select > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-select > svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-select-box {
+  height: 44px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  background: #fff;
+}
+.h-select-row {
+  min-height: 56px;
+  font-weight: 700;
+}
+.h-select-row small {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-select.h-empty > span {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.h-select[aria-invalid] {
+  border-color: var(--danger-fill);
+}
+.h-list {
+  position: fixed;
+  z-index: 80;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid #ffffffe5;
+  border-radius: 12px;
+  background: #ffffff70;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(160%);
+}
+.h-list p {
+  padding: 10px 12px 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.h-list [role="option"] {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 6px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.h-list small {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.h-list .h-active {
+  background: #05163d0d;
+}
+.h-list [aria-selected="true"] {
+  background: var(--selected);
+  color: var(--text-brand);
+  font-weight: 700;
+}
+.h-toast {
+  position: fixed;
+  z-index: 90;
+  bottom: 28px;
+  left: calc(50% + 116px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 1px solid #ffffffe5;
+  border-radius: 6px;
+  background: #ffffff70;
+  box-shadow: var(--glass-shadow);
+  font-weight: 700;
+  visibility: hidden;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.h-toast > span {
+  word-break: keep-all;
+}
+.h-toast button {
+  flex: none;
+  height: 36px;
+  margin: 0 -12px 0 4px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.h-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 24px 64px -8px #05163d3d;
+}
+.h-dialog::backdrop {
+  background: #05163d33;
+}
+.h-dialog > div {
+  padding: 24px;
+}
+.h-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.h-dialog h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.h-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -7px -12px -7px 0;
+  border-radius: 6px;
+}
+.h-dialog-text {
+  margin-top: 12px;
+  color: var(--text-2);
+  line-height: 24px;
+  white-space: pre-line;
+}
+.h-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+.h-field {
+  display: block;
+  margin-top: 20px;
+}
+.h-field > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+}
+textarea.h-input {
+  height: auto;
+  padding: 10px 16px;
+  resize: vertical;
+}
+.h-input[aria-invalid] {
+  border-color: var(--danger-fill);
+}
+.h-help {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-help.h-bad {
+  color: var(--danger);
+}
+
+/* ---------- 한 단에 이어지는 본문과 줄 목록 ---------- */
+.h-section {
+  margin-top: 48px;
+}
+.h-heading.h-target {
+  width: fit-content;
+  margin-bottom: 0;
+}
+.h-heading.h-tight {
+  margin-bottom: 4px;
+}
+.h-target + .h-lined,
+.h-target + .h-facts,
+.h-under {
+  margin-top: 12px;
+}
+.h-under + dl,
+.h-under + .h-facts {
+  margin-top: 12px;
+}
+.h-lined {
+  border-top: 1px solid var(--line);
+}
+.h-wide {
+  width: 100%;
+}
+.h-gap {
+  height: 12px;
+}
+.h-gap-lg {
+  margin-top: 28px;
+}
+.h-job {
+  margin-top: 16px;
+}
+.h-job b {
+  color: var(--text);
+}
+.h-columns-near {
+  margin-top: 48px;
+}
+.h-foot-small {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.h-foot + .h-foot {
+  margin-top: 8px;
+}
+.h-foot .h-link {
+  margin-left: 4px;
+}
+.h-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .h-plain:hover {
+    background: #05163d0a;
+  }
+}
+.h-facts {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.h-facts div {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.h-facts dt {
+  flex: none;
+  width: 104px;
+  color: var(--text-2);
+}
+.h-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.h-section .h-aside-text + .h-btn {
+  margin-top: 20px;
+}
+
+/* ---------- 입력: 밑줄 하나로 이어지는 줄 ---------- */
+.h-form {
+  margin-top: 44px;
+}
+.h-dialog .h-form {
+  position: relative;
+  margin-top: 12px;
+}
+.h-big {
+  display: block;
+}
+.h-big > span {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-big > input,
+.h-big > .h-select-row {
+  width: 100%;
+  min-height: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--field);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.h-dialog .h-big > input,
+.rd-window .h-big > input,
+.h-saved-detail .h-big > input {
+  font-size: 20px;
+}
+.h-big > input:focus,
+.h-big > .h-select-row:focus-visible {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+  outline: 0;
+}
+.h-big > input[aria-invalid] {
+  border-color: var(--danger-fill);
+}
+.h-big > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-big > small.h-bad {
+  color: var(--danger);
+}
+.h-big + .h-form-row {
+  margin-top: 28px;
+}
+.h-dialog .h-big + .h-form-row {
+  margin-top: 16px;
+}
+.h-form-row {
+  display: flex;
+  align-items: center;
+  min-height: 57px;
+  border-bottom: 1px solid var(--border);
+}
+.h-form-label {
+  flex: none;
+  width: 120px;
+  color: var(--text-2);
+  font-weight: 700;
+  line-height: 20px;
+}
+.h-form-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  font-weight: 700;
+}
+.h-form-value input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 700;
+}
+.h-form-value input:focus {
+  outline: 0;
+}
+.h-form-row:focus-within:has(input:focus) {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+}
+.h-form-row:has([aria-invalid]) {
+  border-color: var(--danger-fill);
+}
+.h-form-value input::placeholder {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.h-form-value input.h-short {
+  flex: none;
+}
+.h-form-row > small,
+.h-form-end small,
+.h-form-note {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-form-note {
+  display: block;
+  margin-top: 16px;
+}
+.h-form-end small.h-bad {
+  color: var(--danger);
+}
+.h-form-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 24px;
+}
+.h-form-find {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  right: 0;
+  font-size: 13px;
+}
+.h-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: -10px;
+}
+.h-choice button {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-weight: 700;
+}
+.h-choice [aria-checked="true"] {
+  background: var(--selected);
+  color: var(--text-brand);
+}
+@media (hover: hover) {
+  .h-choice [aria-checked="false"]:hover {
+    background: var(--subtle);
+  }
+}
+.h-dialog-wide {
+  width: min(480px, calc(100vw - 32px));
+}
+
+/* ---------- 저장한 로드맵 ---------- */
+.h-row-chosen .h-row-text b,
+.h-row-end b {
+  color: var(--text-brand);
+}
+.h-row-end b {
+  font-size: 14px;
+}
+.h-saved-list .h-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.h-saved-detail {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.h-saved-detail header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.h-saved-detail h2 {
+  min-width: 0;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.h-pair-actions {
+  display: flex;
+  flex: none;
+  margin-right: -10px;
+}
+.h-pair-actions button {
+  position: relative;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.h-pair-actions button.h-danger {
+  color: var(--danger);
+}
+.h-pair-actions button + button::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+@media (hover: hover) {
+  .h-pair-actions button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.h-saved-date {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-saved-terms {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+.h-saved-terms div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.h-saved-terms dt {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 24px;
+}
+.h-saved-terms dd {
+  margin: 0;
+}
+.h-saved-terms dd span {
+  display: block;
+  font-size: 14px;
+  line-height: 24px;
+}
+.h-saved-empty {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.h-saved-empty .h-heading {
+  margin-bottom: 4px;
+}
+.h-saved-empty p {
+  color: var(--text-2);
+}
+.h-saved-empty .h-btn {
+  margin-top: 24px;
+}
+
+/* ---------- 연결 실패 ---------- */
+.h-broken {
+  height: 48px;
+}
+
+/* ---------- 로그인 ---------- */
+.h-login {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--canvas);
+}
+.h-login-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.h-login-logo {
+  position: absolute;
+  z-index: 2;
+  top: 47px;
+  left: 63px;
+  border-radius: 4px;
+}
+.h-login main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 416px;
+  gap: 48px;
+  align-items: start;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 160px 80px 64px 64px;
+}
+.h-login-intro {
+  width: fit-content;
+  margin-top: 8px;
+}
+.h-login-intro h1 {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 80px;
+  letter-spacing: -0.035em;
+}
+.h-login-intro p {
+  margin-top: 16px;
+  color: var(--text-2);
+}
+.h-login-card {
+  margin-top: 73px;
+  padding: 32px;
+}
+.h-login-card h2 {
+  font-size: 24px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+.h-login-card > p {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-login-card > .h-btn {
+  width: 100%;
+  margin-top: 20px;
+}
+.h-login-card > .h-login-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 24px;
+}
+/* 안내가 늘어난 만큼 위아래로 나누어 카드 가운데가 그대로 있게 한다. */
+.h-login-card:has(.h-login-note) {
+  margin-top: 23px;
+}
+.h-login-note svg {
+  flex: none;
+  color: var(--brand);
+}
+.h-login-card > .h-warn {
+  background: #fdf3e2;
+}
+.h-login-note.h-warn svg {
+  color: #b45309;
+}
+.h-login-pause {
+  position: absolute;
+  z-index: 2;
+  bottom: 24px;
+  left: 52px;
+}
+@media (max-width: 1240px) {
+  .h-login-intro h1 {
+    font-size: 48px;
+    line-height: 60px;
+  }
+}
+@media (max-width: 1000px) {
+  .h-login main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 120px 24px 80px;
+  }
+  .h-login-logo {
+    top: 32px;
+    left: 24px;
+  }
+  .h-login-intro h1 {
+    font-size: 34px;
+    line-height: 44px;
+  }
+  .h-login-card,
+  .h-login-card:has(.h-login-note) {
+    max-width: 416px;
+    margin-top: 0;
+    padding: 24px;
+  }
+  .h-login-pause {
+    left: 12px;
+  }
+}
+
+/* ---------- 아직 옮기지 않은 화면을 새 틀에 맞추기 ---------- */
+.h-old {
+  margin-top: 32px;
+}
+.h-old .page-heading {
+  align-items: flex-start;
+  margin-bottom: 40px;
+}
+.h-old .page-heading h1 {
+  font-size: 48px;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+}
+.h-old .page-heading .subtitle {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 24px;
+}
+.h-old .btn {
+  min-height: 44px;
+  border-color: var(--border);
+  border-radius: 6px;
+  box-shadow: none;
+  font-weight: 700;
+}
+.h-old .btn.primary,
+.modal .btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.h-old .btn.primary:hover,
+.modal .btn.primary:hover {
+  background: var(--ink-hover);
+}
+.h-old .btn.small-btn {
+  min-height: 36px;
+}
+.h-old .card,
+.modal {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.modal {
+  box-shadow: 0 24px 64px -8px #05163d3d;
+}
+.h-old .pill,
+.h-old .demo-badge {
+  border-radius: 4px;
+}
+.h-old :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 6px;
+}
+.h-old .eyebrow,
+.h-old .rm-eyebrow,
+.h-old .greeting {
+  display: none;
+}
+
+/* ---------- 좁은 화면 ---------- */
+.h-shade {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .h-side {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.24s var(--ease),
+      visibility 0.24s;
+  }
+  .h-side.h-open {
+    transform: none;
+    visibility: visible;
+  }
+  .h-shade {
+    position: fixed;
+    z-index: 25;
+    inset: 0;
+    display: block;
+    background: #05163d33;
+  }
+  .h-main {
+    margin-left: 0;
+    padding: 16px 16px 72px;
+  }
+  .h-menu-button {
+    display: grid;
+  }
+  .h-toast {
+    left: 50%;
+  }
+}
+@media (max-width: 1240px) {
+  .h-hero,
+  .h-columns {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 40px;
+  }
+  .h-pause-quiet {
+    right: 316px;
+  }
+}
+@media (max-width: 860px) {
+  .h-hero,
+  .h-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-columns {
+    margin-top: 48px;
+  }
+  .h-hero h1,
+  .h-old .page-heading h1 {
+    font-size: 34px;
+    line-height: 44px;
+  }
+  .h-flow,
+  .h-pause-quiet {
+    display: none;
+  }
+  .h-bar {
+    padding: 0 15px;
+  }
+  .h-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .h-three,
+  .h-two {
+    padding-top: 0;
+  }
+  .h-form-row {
+    flex-wrap: wrap;
+  }
+  .h-form-row > small {
+    width: 100%;
+    padding-bottom: 12px;
+  }
+  .h-select-row small {
+    display: none;
+  }
+  .h-three {
+    gap: 8px;
+  }
+  .h-group {
+    padding: 44px 0 0;
+  }
+  .h-group > .h-track-label {
+    bottom: auto;
+  }
+  .h-group > .h-track-label::before {
+    height: 18px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .h-glass,
+  .h-list,
+  .h-toast {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .h-glass,
+  .h-list,
+  .h-toast {
+    border-color: var(--text-3);
+    background: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-btn,
+  .h-side,
+  .h-account,
+  .h-progress i {
+    transition: none;
+    animation: none;
+  }
+  .h-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media print {
+  .h-side,
+  .h-topwrap,
+  .h-toast,
+  .h-pause,
+  .h-flow {
+    display: none !important;
+  }
+  .h-main {
+    margin: 0;
+    padding: 0;
+  }
+}

@@ -1,0 +1,739 @@
+/* 4년 로드맵 표. 학기 너비는 --pw(이전 학기)와 --cw(이번 학기부터)로 정한다. */
+.rd-plan {
+  --label: 128px;
+  position: relative;
+  margin-top: 28px;
+}
+/* 왼쪽 띠는 트랙 이름보다 바깥, 표의 맨 왼쪽에 놓인다. */
+.rd-sided {
+  --side: 28px;
+  --label: 164px;
+}
+.rd-plan.rd-first {
+  margin-top: 40px;
+}
+/* 표의 위, 왼쪽, 아래 가장자리. 띠 전체가 접고 펼치는 버튼이다. */
+.rd-band,
+.rd-side {
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.rd-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  margin-bottom: 8px;
+}
+.rd-band-end {
+  margin: 8px 0 0;
+}
+.rd-band svg,
+.rd-side svg {
+  flex: none;
+  stroke-width: 2.2;
+}
+.rd-table {
+  position: relative;
+}
+.rd-side {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: var(--side);
+  /* 위아래 띠처럼 표와 8px 떨어져 보이게 줄의 시작을 가린다. */
+  box-shadow: 8px 0 #fff;
+}
+.rd-side-in {
+  position: sticky;
+  top: 160px;
+  display: grid;
+  padding: 24px 0;
+}
+.rd-side-name {
+  position: absolute;
+  top: 0;
+  left: calc(var(--side) + 8px);
+  display: flex;
+  align-items: center;
+  width: calc(var(--label) - var(--side) - 8px);
+  height: 64px;
+}
+.rd-stuck .rd-side-name {
+  visibility: hidden;
+}
+/* 접은 학기는 자리를 차지하지 않는다. 여백이나 글자가 남으면 옆 학기와 줄 높이가 밀린다. */
+.rd-folded .rd-cell.rd-old {
+  height: 0;
+  min-height: 0;
+  padding: 0;
+}
+.rd-scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: clip;
+  outline: 0;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.rd-scroll::-webkit-scrollbar {
+  display: none;
+}
+.rd-grid {
+  position: relative;
+}
+/* 고른 학기의 바탕 */
+.rd-hl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--label);
+  width: var(--cw);
+  border-radius: 8px;
+  background: #eef3ffc7;
+  will-change: transform;
+}
+/* 스크롤해서 학기 이름이 상단 바로 올라간 동안 학기 사이에 긋는 선 */
+.rd-rule {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.rd-row {
+  position: relative;
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.rd-fit {
+  overflow-y: clip;
+}
+.rd-lab {
+  position: sticky;
+  z-index: 3;
+  left: 0;
+  flex: none;
+  width: var(--label);
+  padding: 18px 0;
+  background: linear-gradient(90deg, #fff calc(100% - 7px), #fff0);
+  font-weight: 700;
+  line-height: 20px;
+}
+/* 옆으로 넘긴 과목이 왼쪽 끝 1px에 비치지 않게 칸보다 넓게 덮는다. */
+.rd-lab::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 -4px;
+  width: 12px;
+  background: #fff;
+  content: "";
+}
+.rd-sided .rd-lab {
+  padding-left: calc(var(--side) + 8px);
+}
+.rd-lab .h-track-label {
+  align-items: flex-start;
+  padding-right: 10px;
+  word-break: keep-all;
+}
+.rd-lab .h-track-label::before {
+  margin-top: 1px;
+}
+.rd-cell {
+  flex: none;
+  width: var(--cw);
+  min-height: 56px;
+  padding: 8px;
+}
+.rd-cell.rd-old {
+  width: var(--pw);
+}
+.rd-cell-in {
+  display: grid;
+  gap: 8px;
+}
+.rd-folded .rd-old {
+  overflow: clip;
+  visibility: hidden;
+}
+.rd-head {
+  min-height: 64px;
+}
+.rd-head .rd-lab {
+  padding: 10px 0;
+}
+.rd-headcell {
+  padding: 4px 0;
+}
+.rd-semh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    color 0.3s,
+    transform 0.16s var(--ease);
+}
+.rd-semh:is(button):active {
+  transform: scale(0.98);
+}
+.rd-semh small {
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.rd-semh small.rd-now {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--brand);
+  color: #fff;
+  line-height: 18px;
+}
+.rd-goal {
+  display: block;
+  width: 100%;
+  padding: 9px 8px 9px 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.rd-goalcell {
+  padding: 8px 0;
+}
+.rd-goal.rd-goal-empty {
+  color: var(--text-3);
+}
+.rd-num {
+  display: block;
+  padding: 11px 0 11px 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rd-more,
+.rd-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  height: 32px;
+  padding: 0 8px 0 4px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.rd-more {
+  padding-left: 12px;
+}
+.rd-add {
+  margin: 4px 0;
+  color: var(--text-brand);
+}
+@media (hover: hover) {
+  .rd-band:hover,
+  .rd-side:hover {
+    background: var(--selected);
+    color: var(--text-brand);
+  }
+  .rd-stick-lab button:hover {
+    color: var(--text-brand);
+  }
+  .rd-more:hover {
+    color: var(--text);
+  }
+  .rd-add:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rd-goal:is(button):hover {
+    color: var(--text-brand);
+  }
+}
+
+/* ---------- 과목과 활동 한 칸 ---------- */
+.rd-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  text-align: left;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s;
+}
+.rd-item:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+@media (hover: hover) {
+  .rd-item:hover {
+    box-shadow:
+      0 2px 4px #05163d0a,
+      0 6px 16px #05163d14;
+  }
+}
+.rd-item > *,
+.rd-deco > * {
+  position: absolute;
+  pointer-events: none;
+}
+/* 이번 학기, 앞으로의 학기, 지난 학기 순으로 또렷하다. 글자는 색으로만 낮춰 읽기 쉽게 둔다. */
+.rd-deco {
+  inset: 0;
+  transition: opacity 0.3s;
+}
+.rd-nm,
+.rd-dt,
+.rd-ok {
+  transition: color 0.3s;
+}
+.rd-past .rd-deco {
+  opacity: 0.4;
+}
+.rd-next .rd-deco {
+  opacity: 0.72;
+}
+.rd-past :is(.rd-nm, .rd-dt, .rd-goal, .rd-semh, .rd-ok),
+.rd-past.rd-headcell .rd-semh {
+  color: var(--text-3);
+}
+.rd-next :is(.rd-nm, .rd-dt, .rd-goal, .rd-semh) {
+  color: var(--text-2);
+}
+.rd-soft {
+  inset: 0;
+  background: var(--s);
+  opacity: 0;
+}
+.rd-edge {
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.rd-recommended .rd-edge {
+  border: 1px dashed var(--c);
+}
+.rd-bar {
+  top: 8px;
+  left: 8px;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0.6;
+}
+.rd-melt {
+  top: 0;
+  right: 8px;
+  left: 8px;
+  height: 56px;
+  overflow: hidden;
+}
+.rd-melt i {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: 152px;
+  height: 40px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--c) 1.6%, transparent) 37.5%,
+    color-mix(in srgb, var(--c) 3.7%, transparent) 50%,
+    color-mix(in srgb, var(--c) 8.6%, transparent) 62.5%,
+    color-mix(in srgb, var(--c) 14%, transparent) 75%,
+    color-mix(in srgb, var(--c) 25%, transparent) 81%,
+    color-mix(in srgb, var(--c) 33%, transparent) 87.5%,
+    color-mix(in srgb, var(--c) 52%, transparent) 94%,
+    var(--c)
+  );
+  opacity: 0;
+}
+/* 왼쪽으로 갈수록 강해지는 흐림: 또렷한 층과 흐린 층을 마스크로 겹친다. */
+.rd-melt i:first-child {
+  filter: blur(5px);
+  -webkit-mask: linear-gradient(90deg, #000 55%, transparent 88%);
+  mask: linear-gradient(90deg, #000 55%, transparent 88%);
+}
+.rd-melt i:last-child {
+  -webkit-mask: linear-gradient(90deg, transparent 60%, #000 92%);
+  mask: linear-gradient(90deg, transparent 60%, #000 92%);
+}
+.rd-tx {
+  top: 8px;
+  right: 8px;
+  left: 20px;
+}
+.rd-nm {
+  display: block;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.rd-dt svg {
+  stroke-width: 2.2;
+}
+.rd-st {
+  display: grid;
+}
+.rd-st > span {
+  display: flex;
+  grid-area: 1/1;
+  align-items: center;
+  gap: 4px;
+}
+.rd-ok {
+  opacity: 0;
+}
+.rd-ok path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rd-passed .rd-be,
+.rd-item:not(.rd-passed) .rd-ok {
+  width: 0;
+  overflow: visible;
+}
+.rd-cell:not(.rd-past) .rd-ok {
+  color: var(--t);
+}
+.rd-failed {
+  background: var(--subtle);
+}
+.rd-failed .rd-edge {
+  display: none;
+}
+.rd-failed .rd-bar {
+  background: #7a8aa6;
+  opacity: 1;
+}
+.rd-failed .rd-st {
+  color: var(--danger);
+}
+
+/* ---------- 상단 바에 이어 붙는 학기 줄 ---------- */
+.rd-stuck .rd-head .rd-semh {
+  visibility: hidden;
+}
+.rd-stick:not(.rd-sided) {
+  --label: 128px;
+}
+.rd-stick {
+  position: relative;
+  display: flex;
+  height: 64px;
+  border-top: 1px solid #05163d14;
+}
+.rd-stick-lab {
+  display: flex;
+  flex: none;
+  width: calc(var(--label) - 1px);
+}
+.rd-stick-lab button {
+  width: 100%;
+  padding-left: calc(var(--side) + 7px);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.rd-stick-view {
+  flex: 1;
+  min-width: 0;
+  overflow: clip;
+  border-radius: 0 0 11px;
+}
+.rd-stick-in {
+  position: relative;
+  display: flex;
+  width: max-content;
+}
+.rd-stick .rd-headcell {
+  position: relative;
+  height: 63px;
+  min-height: 0;
+  padding: 3px 0;
+}
+.rd-stick .rd-headcell + .rd-headcell::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+.rd-stick .rd-on {
+  background: #eef3ffc7;
+}
+.rd-stick .rd-past.rd-headcell .rd-semh small {
+  color: var(--text-2);
+}
+
+/* ---------- 1학년: 갈라지는 길 ---------- */
+.rd-years {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  height: 24px;
+}
+.rd-years > * {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.rd-years > b {
+  color: var(--text-2);
+  font-size: 17px;
+}
+.rd-years > span {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.rd-stop-0 {
+  left: 68px;
+}
+.rd-stop-1 {
+  left: calc(68px + (100% - 68px) * 0.355);
+}
+.rd-stop-2 {
+  left: calc(68px + (100% - 68px) * 0.7);
+}
+.rd-body {
+  position: relative;
+}
+.rd-branches {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  left: calc(var(--label) + var(--cw) * 2);
+}
+.rd-branch {
+  position: relative;
+  height: 106px;
+}
+.rd-branch svg:first-child {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #bbd0ff;
+  stroke-width: 2;
+}
+.rd-line {
+  position: absolute;
+  top: 52px;
+  right: 26px;
+  left: 56px;
+  height: 2px;
+  background: #bbd0ff;
+}
+.rd-stop[class*="rd-stop-"] {
+  position: absolute;
+  top: 48px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #5c8dff;
+  border-radius: 50%;
+  background: #fff;
+}
+.rd-dot {
+  position: absolute;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #5c8dff;
+}
+.rd-branch button {
+  position: absolute;
+  inset: 0 0 0 56px;
+  border-radius: 6px;
+  text-align: left;
+}
+.rd-branch button b {
+  position: absolute;
+  top: 18px;
+  left: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.rd-branch button span {
+  position: absolute;
+  top: 64px;
+  max-width: 28%;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-branch button .rd-stop-0 {
+  left: 12px;
+}
+.rd-branch button .rd-stop-1 {
+  left: calc(12px + (100% - 12px) * 0.355);
+}
+.rd-branch button .rd-stop-2 {
+  left: calc(12px + (100% - 12px) * 0.7);
+}
+.rd-branch button svg {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  stroke-width: 2;
+}
+@media (hover: hover) {
+  .rd-branch button:hover b {
+    color: var(--text-brand);
+  }
+}
+.rd-branches-empty :is(.rd-branch svg:first-child) {
+  stroke: var(--border);
+}
+.rd-branches-empty .rd-line {
+  background: var(--border);
+}
+.rd-branches-empty .rd-stop[class*="rd-stop-"] {
+  border-color: #aab6cb;
+}
+.rd-branches-empty .rd-dot {
+  background: #aab6cb;
+}
+
+/* ---------- 칸 옆에 뜨는 창 ---------- */
+.rd-window {
+  position: absolute;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px 24px 24px;
+  visibility: hidden;
+}
+.rd-window.h-glass {
+  box-shadow:
+    var(--glass-shadow),
+    0 24px 64px -8px #05163d24;
+}
+.rd-window header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rd-window h2 {
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.rd-window .h-close {
+  margin: 0 -12px 0 0;
+}
+.rd-window p {
+  margin-top: 8px;
+  color: var(--text-2);
+}
+.rd-window .h-field {
+  margin-top: 16px;
+}
+.rd-window .h-btn.h-wide {
+  margin-top: 16px;
+}
+.rd-window .h-btn:disabled {
+  background: #e9eef6;
+}
+.rd-window .h-big {
+  margin-top: 16px;
+}
+.rd-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
+.rd-pair {
+  display: flex;
+  margin: 8px 0 -8px;
+}
+.rd-pair > * {
+  flex: 1;
+}
+
+@media (max-width: 860px) {
+  .rd-plan,
+  .rd-stick:not(.rd-sided) {
+    --label: 104px;
+  }
+  .rd-plan.rd-sided,
+  .rd-stick.rd-sided {
+    --side: 24px;
+    --label: 128px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-item,
+  .rd-semh {
+    transition: none;
+  }
+  .rd-item:active,
+  .rd-semh:is(button):active {
+    transform: none;
+  }
+}
+@media print {
+  .rd-scroll {
+    overflow: visible;
+  }
+}
