@@ -5,6 +5,7 @@ for (const args of [
   ["pipeline/sync-official.mjs"],
   [
     "--test",
+    "frontend/tests/analysis-data.test.mjs",
     "frontend/tests/engine.test.mjs",
     "frontend/tests/handoff.test.mjs",
     "frontend/tests/school.test.mjs",
