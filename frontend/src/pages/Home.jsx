@@ -77,10 +77,7 @@ function Grouped({ rows }) {
   return (
     <RowList>
       {groups.map((g, i) => (
-        <div
-          key={i}
-          className={`h-group ${g.rows.length === 1 ? "h-group-one" : ""}`}
-        >
+        <div key={i} className="h-group">
           {g.label && <TrackLabel tone={g.tone}>{g.label}</TrackLabel>}
           {g.rows.map((row) => (
             <Row

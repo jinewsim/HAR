@@ -725,16 +725,14 @@ textarea:focus-visible,
 }
 .h-group > .h-track-label {
   position: absolute;
-  top: 14px;
-  bottom: 14px;
+  top: 12px;
+  bottom: 12px;
   left: 0;
+  align-items: flex-start;
 }
 .h-group > .h-track-label::before {
   height: 100%;
   min-height: 18px;
-}
-.h-group-one > .h-track-label::before {
-  height: 18px;
 }
 @media (hover: hover) {
   button.h-row:hover .h-row-text b,
