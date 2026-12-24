@@ -25,6 +25,7 @@ test("AI suggestions preserve total and abstain on missing or conflicting hours"
 import { readFileSync } from "node:fs";
 import {
   analyze,
+  recommend,
   validateState,
   JOBS,
   SKILLS,
@@ -69,12 +70,12 @@ test("experience uses passed courses once, separates secondary evidence and hold
   const summary = roleExperience(experience, role);
   assert.deepEqual(
     summary.rows.map((row) => row.stage),
-    ["접함", "수강", "미확인"],
+    ["접함", "이수", "미확인"],
   );
-  assert.equal(summary.covered, 2);
+  assert.equal(summary.covered, 1);
   assert.deepEqual(summary.missing, ["영어"]);
   const both = courseExperience(["hsu-V020004", "hsu-V020006"]);
-  assert.equal(roleExperience(both, role).rows[0].stage, "수강");
+  assert.equal(roleExperience(both, role).rows[0].stage, "이수");
   const held = Object.entries(load("analysis/course-areas.json").courses)
     .filter(
       ([, c]) =>
@@ -90,6 +91,89 @@ test("experience uses passed courses once, separates secondary evidence and hold
   assert.equal(roleExperience(experience, { inGap: true }), null);
 });
 
+test("pending classifications only hold affected areas and planned courses never count as completed", () => {
+  const source = load("analysis/course-areas.json").courses;
+  const pending = Object.keys(source).filter(
+    (id) => source[id].confidence === "low" && !source[id].reviewed,
+  );
+  assert.equal(pending.length, 6);
+  for (const id of pending) {
+    const role = {
+      id: "sample",
+      inGap: true,
+      areas: [source[id].primary, ...source[id].secondary],
+    };
+    const r = roleExperience(courseExperience([id]), role);
+    assert.equal(r.held, role.areas.length);
+    assert.equal(r.total, 0);
+    assert.deepEqual(r.missing, []);
+  }
+  const done = "hsu-V020004",
+    next = "hsu-V020006";
+  const role = {
+    id: "sample",
+    inGap: true,
+    areas: [COURSE_AREAS[next][0], COURSE_AREAS[done][0], "영어"],
+  };
+  const r = roleExperience(courseExperience([done, "unknown"]), role, [
+    { semester: 5, courses: [done, next, next, ...pending] },
+  ]);
+  assert.equal(r.total, 3);
+  assert.equal(r.covered, 1);
+  assert.deepEqual(
+    r.rows.flatMap((row) => row.next),
+    [{ id: next, semester: 5 }],
+  );
+  assert.deepEqual(r.missing, ["영어"]);
+});
+
+test("six demo profiles keep job and roadmap intact across all detailed roles", () => {
+  const roles = CAREER_DATA.roles.filter((role) => role.inGap);
+  assert.equal(roles.length, 86);
+  const configured = roles.some((role) => role.areas);
+  for (const name of [
+    "business",
+    "design",
+    "freshman",
+    "it",
+    "junior",
+    "senior",
+  ]) {
+    const { state: s } = load("academic/demo/" + name + ".json");
+    const experience = analyze(s).experience,
+      { terms } = recommend(s);
+    const before = structuredClone({ experience, terms, job: s.job });
+    for (const role of roles) {
+      const r = roleExperience(experience, role, terms);
+      if (!configured) {
+        assert.equal(r, null);
+        continue;
+      }
+      assert.equal(r.roleId, role.id);
+      assert.equal(r.total + r.held, 8);
+      assert.deepEqual(
+        r.rows.map((row) => row.name),
+        role.areas,
+      );
+      assert.equal(
+        r.covered,
+        role.areas.filter((area) => experience.primary[area]?.length).length,
+      );
+      for (const row of r.rows)
+        for (const { id, semester } of row.next) {
+          assert.ok(
+            terms.some(
+              (t) => t.semester === semester && t.courses.includes(id),
+            ),
+          );
+          assert.equal(COURSE_AREAS[id][0], row.name);
+          assert.ok(!experience.primary[row.name]?.includes(id));
+        }
+    }
+    assert.deepEqual({ experience, terms, job: s.job }, before);
+  }
+});
+
 test("exploration respects admission type and separates legacy jobs from 87 roles", () => {
   const first = {
     ...state,
@@ -101,8 +185,8 @@ test("exploration respects admission type and separates legacy jobs from 87 role
   assert.equal(units("IT공과대학").length, 10);
   assert.equal(units("ICT디자인학부").length, 7);
   assert.deepEqual(units("AI응용학과"), ["ai"]);
-  const fixed = careerRecommendations({...state, homeUnit: "AI응용학과"});
-  assert.ok(fixed.some(job => job.id === "ai" && job.linked.includes("ai")));
+  const fixed = careerRecommendations({ ...state, homeUnit: "AI응용학과" });
+  assert.ok(fixed.some((job) => job.id === "ai" && job.linked.includes("ai")));
   assert.deepEqual(explorationUnits({ ...state, homeUnit: "AI응용학과" }), [
     "ai",
   ]);

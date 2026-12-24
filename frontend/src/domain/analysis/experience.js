@@ -1,4 +1,8 @@
-import { CAREER_DATA, COURSE_AREAS } from "../../data/official-data.js";
+import {
+  CAREER_DATA,
+  COURSE_AREAS,
+  PENDING_AREAS,
+} from "../../data/official-data.js";
 import { TRACKS } from "../../data/catalog.js";
 import { studentContext } from "../student-context.js";
 
@@ -19,21 +23,59 @@ export function courseExperience(completed) {
   return { primary, secondary, held };
 }
 
-export function roleExperience(experience, role) {
+export function roleExperience(experience, role, terms = []) {
   if (!role?.inGap || !role.areas?.length) return null;
+  const completed = new Set([
+    ...Object.values(experience.primary).flat(),
+    ...experience.held,
+  ]);
+  const planned = new Map();
+  for (const { semester, courses } of terms) {
+    for (const id of courses) {
+      if (completed.has(id) || planned.has(id) || !COURSE_AREAS[id]) continue;
+      planned.set(id, semester);
+    }
+  }
   const rows = role.areas.map((name) => {
     const main = experience.primary[name] ?? [];
     const others = experience.secondary[name] ?? [];
+    const pending = experience.held.filter((id) =>
+      PENDING_AREAS[id]?.includes(name),
+    );
+    const stage = main.length
+      ? "이수"
+      : others.length
+        ? "접함"
+        : pending.length
+          ? "판단 보류"
+          : "미확인";
+    const next = [];
+    if (stage === "접함" || stage === "미확인") {
+      for (const [id, semester] of planned) {
+        if (COURSE_AREAS[id][0] === name) next.push({ id, semester });
+      }
+    }
     return {
       name,
-      stage: main.length ? "수강" : others.length ? "접함" : "미확인",
+      stage,
+      next,
+      pending,
       courses: [...new Set([...main, ...others])],
     };
   });
   const missing = rows
-    .filter((row) => !row.courses.length)
+    .filter((row) => row.stage === "미확인")
     .map((row) => row.name);
-  return { rows, missing, covered: rows.length - missing.length };
+  const held = rows.filter((row) => row.stage === "판단 보류").length;
+  const covered = rows.filter((row) => row.stage === "이수").length;
+  return {
+    roleId: role.id,
+    rows,
+    missing,
+    covered,
+    held,
+    total: rows.length - held,
+  };
 }
 
 export function explorationUnits(state) {
