@@ -1,0 +1,520 @@
+{
+  "state": {
+    "version": 3,
+    "demo": true,
+    "name": "가상 학생 F",
+    "semester": 8,
+    "entryYear": 2023,
+    "entryType": "freshman",
+    "expectedGraduation": "2027-02",
+    "job": "management",
+    "track": "management",
+    "secondaryTrack": "accounting",
+    "homeUnit": "사회과학부",
+    "enrollment": {
+      "primary": "management",
+      "secondary": "accounting",
+      "source": "manual",
+      "confirmedAt": "2026-12-01T00:00:00Z"
+    },
+    "trackScenario": "enrolled",
+    "creditLimit": 18,
+    "generalCredits": 0,
+    "generalBreakdown": {
+      "required": 0,
+      "elective": 0,
+      "free": 0,
+      "areas": 0
+    },
+    "pointBaseline": 0,
+    "pointEntries": [
+      {
+        "id": "senior-pt-0",
+        "name": "학습 모임",
+        "term": "20231",
+        "points": 90,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-1",
+        "name": "진로 상담",
+        "term": "20232",
+        "points": 110,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-2",
+        "name": "멘토링",
+        "term": "20241",
+        "points": 100,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-3",
+        "name": "독서 모임",
+        "term": "20242",
+        "points": 120,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-4",
+        "name": "취업 특강",
+        "term": "20251",
+        "points": 110,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-5",
+        "name": "현장 탐방",
+        "term": "20252",
+        "points": 100,
+        "approved": true
+      },
+      {
+        "id": "senior-pt-6",
+        "name": "진로 워크숍",
+        "term": "20261",
+        "points": 130,
+        "approved": true
+      }
+    ],
+    "graduationChecks": [],
+    "interests": [],
+    "records": [
+      {
+        "id": "senior-0",
+        "course": "hsu-M020037",
+        "grade": "A",
+        "semester": 1,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-1",
+        "course": "hsu-CTS0009",
+        "grade": "B+",
+        "semester": 1,
+        "hours": 24,
+        "unit": "management",
+        "category": "전기"
+      },
+      {
+        "id": "senior-2",
+        "course": "hsu-M020026",
+        "grade": "A+",
+        "semester": 1,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-3",
+        "course": "school-3163c",
+        "grade": "B",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "senior-4",
+        "course": "school-3163d",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "senior-5",
+        "course": "school-3163e",
+        "grade": "A",
+        "semester": 1,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "senior-6",
+        "course": "hsu-M020022",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-7",
+        "course": "hsu-CTS0011",
+        "grade": "A+",
+        "semester": 2,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전기"
+      },
+      {
+        "id": "senior-8",
+        "course": "hsu-R010114",
+        "grade": "B",
+        "semester": 2,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-9",
+        "course": "school-3163f",
+        "grade": "A",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "senior-10",
+        "course": "school-31640",
+        "grade": "A",
+        "semester": 2,
+        "hours": 0,
+        "category": "교필"
+      },
+      {
+        "id": "senior-11",
+        "course": "school-31641",
+        "grade": "B+",
+        "semester": 2,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "senior-12",
+        "course": "hsu-R010013",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-13",
+        "course": "hsu-R010018",
+        "grade": "B",
+        "semester": 3,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-14",
+        "course": "hsu-R010056",
+        "grade": "A",
+        "semester": 3,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-15",
+        "course": "hsu-R010061",
+        "grade": "A",
+        "semester": 3,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-16",
+        "course": "school-31642",
+        "grade": "B+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "senior-17",
+        "course": "school-31643",
+        "grade": "A+",
+        "semester": 3,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "senior-18",
+        "course": "hsu-R010014",
+        "grade": "B",
+        "semester": 4,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-19",
+        "course": "hsu-R010055",
+        "grade": "A",
+        "semester": 4,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-20",
+        "course": "hsu-R010057",
+        "grade": "A",
+        "semester": 4,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-21",
+        "course": "hsu-R010063",
+        "grade": "B+",
+        "semester": 4,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-22",
+        "course": "hsu-R01B003",
+        "grade": "A+",
+        "semester": 4,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      },
+      {
+        "id": "senior-23",
+        "course": "school-31644",
+        "grade": "B",
+        "semester": 4,
+        "hours": 0,
+        "category": "선필교"
+      },
+      {
+        "id": "senior-24",
+        "course": "hsu-R010109",
+        "grade": "A",
+        "semester": 5,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-25",
+        "course": "hsu-R012010",
+        "grade": "A",
+        "semester": 5,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-26",
+        "course": "hsu-R010015",
+        "grade": "B+",
+        "semester": 5,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-27",
+        "course": "hsu-R010065",
+        "grade": "A+",
+        "semester": 5,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-28",
+        "course": "hsu-R01B009",
+        "grade": "B",
+        "semester": 5,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      },
+      {
+        "id": "senior-29",
+        "course": "school-31645",
+        "grade": "A",
+        "semester": 5,
+        "hours": 0,
+        "category": "자율"
+      },
+      {
+        "id": "senior-30",
+        "course": "hsu-R010016",
+        "grade": "A",
+        "semester": 6,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-31",
+        "course": "hsu-R010058",
+        "grade": "B+",
+        "semester": 6,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-32",
+        "course": "hsu-R010059",
+        "grade": "A+",
+        "semester": 6,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-33",
+        "course": "hsu-R010066",
+        "grade": "B",
+        "semester": 6,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전선"
+      },
+      {
+        "id": "senior-34",
+        "course": "hsu-R01B004",
+        "grade": "A",
+        "semester": 6,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      },
+      {
+        "id": "senior-35",
+        "course": "hsu-R01B008",
+        "grade": "A",
+        "semester": 6,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      },
+      {
+        "id": "senior-36",
+        "course": "hsu-R010073",
+        "grade": "B+",
+        "semester": 7,
+        "hours": 24,
+        "unit": "management",
+        "category": "전선"
+      },
+      {
+        "id": "senior-37",
+        "course": "hsu-R019006",
+        "grade": "A+",
+        "semester": 7,
+        "hours": 24,
+        "unit": "management",
+        "category": "전필"
+      },
+      {
+        "id": "senior-38",
+        "course": "hsu-R019011",
+        "grade": "B",
+        "semester": 7,
+        "hours": 24,
+        "unit": "management",
+        "category": "전필"
+      },
+      {
+        "id": "senior-39",
+        "course": "hsu-R01B001",
+        "grade": "A",
+        "semester": 7,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      },
+      {
+        "id": "senior-40",
+        "course": "hsu-R01B002",
+        "grade": "A",
+        "semester": 7,
+        "hours": 24,
+        "unit": "accounting",
+        "category": "전필"
+      }
+    ],
+    "activities": [],
+    "savedPlans": [],
+    "checked": [],
+    "schoolCourses": [
+      {
+        "id": "school-3163c",
+        "code": "GEN0925",
+        "name": "사고와 표현",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-3163d",
+        "code": "REQ0311",
+        "name": "영어커뮤니케이션(독해·작문)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-3163e",
+        "code": "GEN0677",
+        "name": "성찰을 위한 자기서사",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-3163f",
+        "code": "REQ0421",
+        "name": "영어커뮤니케이션(청취·회화)",
+        "credits": 2,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31640",
+        "code": "GEN0926",
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31641",
+        "code": "GEN0404",
+        "name": "돈의 흐름 이해하기",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31642",
+        "code": "GEN0716",
+        "name": "수학의 이해",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31643",
+        "code": "GEN0649",
+        "name": "운동과 건강",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31644",
+        "code": "GEN0861",
+        "name": "디자인과 사회",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      },
+      {
+        "id": "school-31645",
+        "code": "GEN0627",
+        "name": "초급 일본어",
+        "credits": 3,
+        "source": "https://info.hansung.ac.kr/"
+      }
+    ]
+  }
+}

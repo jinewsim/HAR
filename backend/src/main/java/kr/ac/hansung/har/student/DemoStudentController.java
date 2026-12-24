@@ -42,9 +42,16 @@ final class DemoStudentController {
     student = StudentAuth.require(req,student);
     var view = store.load(student);
     JsonNode state = view.state(), advice = view.advice();
-    JsonNode enrollment = state.required("enrollment");
-    JsonNode first = tracks.required(enrollment.required("primary").asText());
-    JsonNode second = tracks.required(enrollment.required("secondary").asText());
+    String college = state.required("homeUnit").asText();
+    String trackNames = "트랙 탐색 단계 (재학 트랙 미확정)";
+    if (state.hasNonNull("enrollment")) {
+      JsonNode enrollment = state.get("enrollment");
+      JsonNode first = tracks.required(enrollment.required("primary").asText());
+      JsonNode second = tracks.required(enrollment.required("secondary").asText());
+      college = first.required("college").asText();
+      trackNames = first.required("name").asText() + " + " + second.required("name").asText();
+    }
+    int semester = state.required("semester").asInt();
     StringBuilder nav = new StringBuilder();
     for (String id : DemoStudentStore.IDS) {
       nav.append("<a href=\"").append(student.equals(id) ? "/student-demo" : "/login?student=" + id).append("\"")
@@ -104,8 +111,9 @@ final class DemoStudentController {
         .replace("{{majorLimit}}", audit.required("majorLimit").decimalValue().stripTrailingZeros().toPlainString())
         .replace("{{id}}", student)
         .replace("{{name}}", escape(state.required("name").asText()))
-        .replace("{{college}}", escape(first.required("college").asText()))
-        .replace("{{tracks}}", escape(first.required("name").asText() + " + " + second.required("name").asText()))
+        .replace("{{college}}", escape(college))
+        .replace("{{term}}", ((semester + 1) / 2) + "학년 " + ((semester - 1) % 2 + 1) + "학기")
+        .replace("{{tracks}}", escape(trackNames))
         .replace("{{status}}", view.saved() ? "MySQL에 저장된 기록" : "MySQL에 등록된 가상 예제")
         .replace("{{credits}}", advice.at("/analysis/credits").decimalValue().stripTrailingZeros().toPlainString())
         .replace("{{points}}", advice.at("/points/total").decimalValue().stripTrailingZeros().toPlainString())

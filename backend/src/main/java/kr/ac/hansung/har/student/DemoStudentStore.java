@@ -18,7 +18,8 @@ import org.springframework.stereotype.Service;
 @Service
 @Profile("student-demo")
 final class DemoStudentStore {
-  static final List<String> IDS = List.of("it", "business", "design");
+  static final List<String> IDS = List.of("it", "business", "design", "freshman", "junior", "senior");
+  static final Set<String> LEGACY_IDS = Set.of("it", "business", "design");
   record View(JsonNode state, JsonNode advice, AcademicCalculator.Result academic, long revision) {
     boolean saved() { return revision > 0; }
   }
@@ -41,7 +42,7 @@ final class DemoStudentStore {
       for (String id : IDS) {
         var existing = db.find(c, id);
         if (existing == null) {
-          if (Files.exists(root.resolve("students.mv.db")))
+          if (LEGACY_IDS.contains(id) && Files.exists(root.resolve("students.mv.db")))
             throw new IllegalStateException("Existing H2 data detected. Run migrateStudents first.");
           var file = root.resolve(id + ".json");
           boolean imported = !Files.notExists(file);
@@ -65,7 +66,8 @@ final class DemoStudentStore {
           existing = db.find(c, id);
           if (!existing.state().equals(state)) throw new IOException("DB import mismatch: " + id);
         }
-        labels.put(id, existing.state().required("name").asText());
+        int semester = existing.state().required("semester").asInt();
+        labels.put(id, existing.state().required("name").asText() + " · " + ((semester + 1) / 2) + "학년");
       }
       return null;
     });
@@ -83,7 +85,7 @@ final class DemoStudentStore {
 
   private static ObjectNode immutableProfile(JsonNode state) {
     var profile = StudentDatabase.profile(state);
-    profile.remove(List.of("job", "track", "secondaryTrack", "trackScenario", "checked", "planning"));
+    profile.remove(List.of("job", "track", "secondaryTrack", "trackScenario", "checked", "planning", "interests"));
     return profile;
   }
 
@@ -145,6 +147,18 @@ final class DemoStudentStore {
   }
 
   private View validate(JsonNode state, long revision) {
+    if (state.has("interests")) {
+      var interests = state.get("interests");
+      if (!interests.isArray() || interests.size() > 50) throw invalid();
+      var seen = new HashSet<String>();
+      for (var item : interests) {
+        if (!item.isTextual()) throw invalid();
+        String value = item.textValue();
+        if (value.codePointCount(0, value.length()) > 100) throw invalid();
+        String normalized = value.replaceAll("[\\s\\p{Z}]+", " ").trim();
+        if (normalized.isEmpty() || !seen.add(normalized)) throw invalid();
+      }
+    }
     var planning = state.path("planning");
     if (state.has("planning") && !planning.isObject()) throw invalid();
     optionalText(planning, "activePlanId", 100);
