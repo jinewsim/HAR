@@ -2726,6 +2726,36 @@
               "type": "string"
             }
           },
+          "restricted": {
+            "type": "array",
+            "description": "별도 신청·선발이 필요한 과목(v1.1). placed가 false면 자동 배치에서 뺀 과목이다.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "course": {
+                  "type": "string"
+                },
+                "semester": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "placed": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "course",
+                "semester",
+                "placed",
+                "text"
+              ]
+            }
+          },
           "shortfalls": {
             "type": "array",
             "items": {

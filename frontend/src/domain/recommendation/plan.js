@@ -4,6 +4,7 @@ import { OFFICIAL } from "../../data/official-data.js";
 import { recommendationTracks } from "../student-context.js";
 import { analyze } from "../analysis/learning.js";
 import { jobFocus, jobKeywords } from "./job-focus.js";
+import { RESTRICTED_TEXT, restrictedCourse } from "./restrictions.js";
 export function recommend(s) {
   const a = analyze(s),
     job = JOBS[s.job],
@@ -87,6 +88,9 @@ export function recommend(s) {
           (m.semester && m.semester !== season)
         )
           continue;
+        // 신청·선발 과목은 전공필수이거나 졸업필수일 때만 자동 배치한다.
+        if (restrictedCourse(c) && m.category !== "전필" && !needsGrad(c, unit))
+          continue;
         const priority =
           (needsGrad(c, unit) ? 5000 : 0) +
           (m.category === "전필" ? 3000 : m.category === "전기" ? 2500 : 1000) +
@@ -124,6 +128,7 @@ export function recommend(s) {
           !usedPrograms.has(p.id) &&
           p.start &&
           p.deadline >= today &&
+          (!p.end || p.end >= today) &&
           (preferred.some((u) => TRACKS[u].field === p.track) ||
             p.track === "all") &&
           Number(p.start.slice(0, 4)) -
@@ -162,11 +167,25 @@ export function recommend(s) {
         c.units.some((u) => shortfalls.some((s) => s.unit === u)),
     )
     .map((c) => c.id);
+  const placedIn = new Map(
+    terms.flatMap((t) => t.courses.map((id) => [id, t.semester])),
+  );
+  const restricted = candidates
+    .filter(
+      (c) => restrictedCourse(c) && (!done.has(c.id) || placedIn.has(c.id)),
+    )
+    .map((c) => ({
+      course: c.id,
+      semester: placedIn.get(c.id) ?? null,
+      placed: placedIn.has(c.id),
+      text: RESTRICTED_TEXT[placedIn.has(c.id) ? "placed" : "excluded"],
+    }));
   return {
     primary,
     secondary,
     terms,
     remaining,
+    restricted,
     shortfalls,
     allocation,
     totalCredits: terms.reduce((n, t) => n + t.credits, 0),
