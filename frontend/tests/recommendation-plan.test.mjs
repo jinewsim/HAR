@@ -247,3 +247,17 @@ test("closed or finished programs are not recommended", (t) => {
     OFFICIAL.programs.splice(OFFICIAL.programs.indexOf(extra), 1);
   }
 });
+
+test("spelled-out 전공필수 categories rank as required courses", (t) => {
+  fixedDate(t);
+  const ml = COURSES.find(
+    (c) => c.name === "머신러닝" && c.units.includes("ai"),
+  );
+  assert.ok(
+    ml.memberships.some((m) => m.unit === "ai" && m.category === "전공필수"),
+  );
+  const plan = recommend(demo("it"));
+  const term = plan.terms.find((x) => x.courses.includes(ml.id));
+  assert.equal(term?.semester, 4, "2학년 2학기 전공필수 머신러닝");
+  assert.equal(term.units[ml.id], "ai");
+});

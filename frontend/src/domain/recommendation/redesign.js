@@ -1,7 +1,7 @@
 import { JOBS, courseMap, membership, semesterName } from "../core.js";
 import { analyze, projected } from "../analysis/learning.js";
 import { recommend } from "./plan.js";
-import { restrictedCourse } from "./restrictions.js";
+import { majorCategory, restrictedCourse } from "./restrictions.js";
 
 // 추천 계획 점검과 재설계 비교. 현재 API 응답(roadmap v1)은 바꾸지 않고
 // 같은 roadmap 객체를 읽어서 확인한다. 형식은 docs/contracts/drafts/recommendation.json의
@@ -73,7 +73,7 @@ export function checkRoadmap(state, roadmap) {
             id,
             `${c.name}은 권장 개설 학기가 ${m.semester}학기예요.`,
           );
-        if (restrictedCourse(c) && m.category !== "전필")
+        if (restrictedCourse(c) && majorCategory(m) !== "전필")
           add(
             "RESTRICTED_ELECTIVE",
             term.semester,

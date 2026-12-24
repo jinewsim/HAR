@@ -4,7 +4,11 @@ import { OFFICIAL } from "../../data/official-data.js";
 import { recommendationTracks } from "../student-context.js";
 import { analyze } from "../analysis/learning.js";
 import { jobFocus, jobKeywords } from "./job-focus.js";
-import { RESTRICTED_TEXT, restrictedCourse } from "./restrictions.js";
+import {
+  RESTRICTED_TEXT,
+  majorCategory,
+  restrictedCourse,
+} from "./restrictions.js";
 export function recommend(s) {
   const a = analyze(s),
     job = JOBS[s.job],
@@ -89,11 +93,19 @@ export function recommend(s) {
         )
           continue;
         // 신청·선발 과목은 전공필수이거나 졸업필수일 때만 자동 배치한다.
-        if (restrictedCourse(c) && m.category !== "전필" && !needsGrad(c, unit))
+        if (
+          restrictedCourse(c) &&
+          majorCategory(m) !== "전필" &&
+          !needsGrad(c, unit)
+        )
           continue;
         const priority =
           (needsGrad(c, unit) ? 5000 : 0) +
-          (m.category === "전필" ? 3000 : m.category === "전기" ? 2500 : 1000) +
+          (majorCategory(m) === "전필"
+            ? 3000
+            : majorCategory(m) === "전기"
+              ? 2500
+              : 1000) +
           c.skills.reduce((n, v, i) => n + v * a.gaps[i], 0) +
           (unit === primary ? 120 : 0) +
           (targets[unit] - earned[unit]) * 5 +

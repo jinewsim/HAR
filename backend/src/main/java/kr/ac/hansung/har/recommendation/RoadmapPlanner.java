@@ -43,6 +43,15 @@ public final class RoadmapPlanner {
   static final String RESTRICTED_EXCLUDED =
       "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요.";
 
+  // 학과 홈페이지 원본의 "전공필수" 등은 줄임말로 맞춰 읽는다(restrictions.js majorCategory와 같음).
+  static final Map<String, String> CATEGORY_ALIASES =
+      Map.of("전공필수", "전필", "전공기초", "전기", "전공선택", "전선", "전선(상호)", "전선");
+
+  static String majorCategory(JsonNode membership) {
+    String category = t(membership, "category");
+    return CATEGORY_ALIASES.getOrDefault(category, category);
+  }
+
   static boolean restricted(JsonNode course) {
     return RESTRICTED.matcher(t(course, "name")).find();
   }
@@ -162,12 +171,12 @@ public final class RoadmapPlanner {
                 || n(m, "year") > Math.ceil(sem / 2.0)
                 || (n(m, "semester") != 0 && n(m, "semester") != season)) continue;
             // 신청·선발 과목은 전공필수이거나 졸업필수일 때만 자동 배치한다.
-            if (restricted(c) && !t(m, "category").equals("전필") && !need) continue;
+            if (restricted(c) && !majorCategory(m).equals("전필") && !need) continue;
             double priority =
                 (need ? 5000 : 0)
-                    + (t(m, "category").equals("전필")
+                    + (majorCategory(m).equals("전필")
                         ? 3000
-                        : t(m, "category").equals("전기") ? 2500 : 1000)
+                        : majorCategory(m).equals("전기") ? 2500 : 1000)
                     + (u.equals(preferred.get(0)) ? 120 : 0)
                     + (targets.get(u) - earned.get(u)) * 5
                     + jobFocus(c, keywords);
