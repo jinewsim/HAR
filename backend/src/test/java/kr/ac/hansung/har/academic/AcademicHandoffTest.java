@@ -31,8 +31,11 @@ class AcademicHandoffTest {
     mvc.perform(get("/student-demo")).andExpect(status().isNotFound());
     var response = mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON)
         .content(example().toString())).andExpect(status().isOk())
-        .andExpect(jsonPath("$.meta.apiVersion").value("1.0")).andReturn().getResponse();
+        .andExpect(jsonPath("$.meta.apiVersion").value("1.1")).andReturn().getResponse();
     var data = mapper.readTree(response.getContentAsByteArray()).required("data");
+    try (var input = getClass().getResourceAsStream("/analysis-result.json")) {
+      assertEquals(mapper.readTree(input).required("experience"), data.at("/analysis/experience"));
+    }
     assertEquals(Set.of("analysis", "roadmap", "graduation", "points", "pointPlan", "projection"),
         data.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
     assertEquals(54, data.at("/analysis/credits").asInt());

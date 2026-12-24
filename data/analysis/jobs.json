@@ -26,7 +26,7 @@
     {"id":"hr","name":"인사","family":"경영·글로벌","task":"인력수요 분석과 채용 절차 설계","work24Match":"direct","inGap":true},
     {"id":"mkt","name":"마케팅기획","family":"경영·글로벌","task":"고객 세분화와 캠페인 성과 분석","work24Match":"direct","inGap":true},
     {"id":"pr","name":"홍보","family":"경영·글로벌","task":"매체별 홍보 전략과 보도자료 작성","work24Match":"direct","inGap":true},
-    {"id":"start","name":"창업·사업개발","family":"경영·글로벌","task":"고객 문제 검증과 수익모델 실험","work24Match":"weak","inGap":null},
+    {"id":"start","name":"창업·사업개발","family":"경영·글로벌","task":"고객 문제 검증과 수익모델 실험","work24Match":"weak","inGap":false},
     {"id":"econ","name":"경제조사·분석","family":"금융·경제","task":"경제지표 분석과 산업 동향 조사","work24Match":"similar","inGap":true},
     {"id":"invest","name":"투자분석","family":"금융·경제","task":"기업가치와 투자위험 분석","work24Match":"direct","inGap":true},
     {"id":"bank","name":"금융사무","family":"금융·경제","task":"고객 거래 처리와 상품 설명","work24Match":"direct","inGap":true},

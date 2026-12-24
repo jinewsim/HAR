@@ -6,6 +6,7 @@ import {
   gradeValue,
   passedGrade,
 } from "../core.js";
+import { courseExperience } from "./experience.js";
 export function analyze(s) {
   let raw = [0, 0, 0, 0, 0],
     hours = Array(Object.keys(FIELDS).length).fill(0),
@@ -69,6 +70,7 @@ export function analyze(s) {
     majorCredits: credits,
     gpa: totalCourseCredits ? gradeSum / totalCourseCredits : 0,
     completed,
+    experience: courseExperience(completed),
     tracks,
     totalHours:
       s.records.reduce((sum, r) => sum + r.hours, 0) +

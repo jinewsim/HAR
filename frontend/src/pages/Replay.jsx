@@ -1,9 +1,14 @@
 import { learningReport } from "../domain/analysis/report.js";
 import React from "react";
 import { semesterName, FIELDS } from "../domain/engine.js";
-import { Heading, Metric, Radar, gpaText } from "../components/Common.jsx";
+import { Heading, Metric, gpaText } from "../components/Common.jsx";
+import { courseExperience } from "../domain/analysis/experience.js";
 export default function Replay({ state, advice }) {
   const a = advice.analysis,
+    experience = a.experience ?? courseExperience(a.completed),
+    subjects = Object.entries(experience.primary).sort(
+      (a, b) => b[1].length - a[1].length,
+    ),
     report = learningReport(state, a),
     terms = report.terms.map((t) => t.semester),
     values = report.terms.map((t) => Number(t.cumulative.toFixed(2))),
@@ -12,7 +17,7 @@ export default function Replay({ state, advice }) {
     <>
       <Heading
         title="나의 배움, 다시 돌아보다"
-        description="학습 시간과 분야별 성과에서 나의 관심과 강점을 발견하세요."
+        description="학기별 학습 시간과 이수 과목에서 자주 다룬 주제를 돌아보세요."
       />
       <div className="metrics">
         <Metric
@@ -24,15 +29,10 @@ export default function Replay({ state, advice }) {
         <Metric label="교과 기록" value={state.records.length} unit="과목" />
         <Metric label="평균 평점" value={gpaText(a.gpa)} unit="/ 4.5" />
         <Metric
-          label="가장 높은 역량"
-          value={
-            report.strengths.map((row) => row.name).join(" · ") || "판단 보류"
-          }
-          note={
-            report.status === "ok"
-              ? "기록 기반 추정"
-              : "점수 반영 기록 3건부터 표시"
-          }
+          label="분류된 이수 과목"
+          value={subjects.reduce((sum, [, ids]) => sum + ids.length, 0)}
+          unit="과목"
+          note={`판단 보류 ${experience.held.length}과목`}
         />
       </div>
       <div className="grid-2">
@@ -90,11 +90,21 @@ export default function Replay({ state, advice }) {
           </svg>
         </section>
         <section className="card">
-          <h2>나의 역량 패턴</h2>
-          {report.status === "noEvidence" ? (
-            <p>{report.summary}</p>
+          <h2>수업에서 주로 배운 영역</h2>
+          {subjects.length ? (
+            subjects.map(([area, ids]) => (
+              <div className="har-bar" key={area}>
+                <span>{area}</span>
+                <progress
+                  max={subjects[0][1].length}
+                  value={ids.length}
+                  aria-label={area}
+                />
+                <b>{ids.length}과목</b>
+              </div>
+            ))
           ) : (
-            <Radar analysis={a} />
+            <p>분류할 수 있는 이수 과목이 없습니다.</p>
           )}
         </section>
       </div>
@@ -109,8 +119,8 @@ export default function Replay({ state, advice }) {
         ))}
       </section>
       <p className="notice">
-        학습 시간은 사용자 기록 기준입니다. 성적과 역량 점수는 서로 다른
-        지표이며 HAR 점수는 학교의 공식 평가가 아닙니다.
+        학습 시간은 사용자 기록 기준입니다. 이수 과목은 대표 영역에 한 번씩
+        집계합니다.
       </p>
     </>
   );

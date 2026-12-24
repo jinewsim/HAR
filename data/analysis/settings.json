@@ -1,12 +1,12 @@
 {
   "practice": {
     "rule": null,
-    "note": "12/24 회의에서 정할 값. A(AI 판정), B1·B2(실습 단어 확인), C(과목명만) 중 하나를 적는다. null이면 hasPractice가 모두 null이다."
+    "note": "12/24 결정에 따라 실습 여부는 경험 분석과 화면에서 제외한다."
   },
   "gapExclusion": {
-    "decided": false,
+    "decided": true,
     "jobs": ["start"],
-    "note": "창업·사업개발을 직무 GAP에서 빼는 안. 빼기로 하면 decided를 true로, 넣기로 하면 jobs를 []로 바꾼다."
+    "note": "12/24 결정에 따라 창업·사업개발은 창업트랙과 과목만 안내한다."
   },
   "evidence": {
     "publish": false,

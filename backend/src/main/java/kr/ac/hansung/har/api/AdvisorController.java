@@ -20,7 +20,7 @@ public class AdvisorController {
 
   private Map<String, Object> ok(Object data) {
     return Map.of(
-        "data", data, "meta", Map.of("apiVersion", "1.0", "basis", "HAR rule-based prototype"));
+        "data", data, "meta", Map.of("apiVersion", "1.1", "basis", "HAR rule-based prototype"));
   }
 
   @GetMapping("/health")

@@ -31,6 +31,13 @@ import {
   TRACKS,
 } from "../src/domain/engine.js";
 import { learningReport } from "../src/domain/analysis/report.js";
+import { CAREER_DATA, COURSE_AREAS } from "../src/data/official-data.js";
+import {
+  courseExperience,
+  explorationUnits,
+  roleExperience,
+  roleOptions,
+} from "../src/domain/analysis/experience.js";
 import {
   careerRecommendations,
   chooseCareer,
@@ -42,6 +49,96 @@ const load = (path) =>
   );
 const { state } = load("academic/student-profile.json");
 const report = (s) => learningReport(s, analyze(s));
+
+test("experience uses passed courses once, separates secondary evidence and holds uncertain records", () => {
+  const records = ["P", "A", "NP", "F"].map((grade, i) => ({
+    ...state.records[i],
+    course: i < 2 ? "hsu-V020004" : state.records[i + 1].course,
+    grade,
+  }));
+  const experience = analyze({ ...state, records }).experience;
+  assert.deepEqual(experience, {
+    primary: { "컴퓨터와 전자공학": ["hsu-V020004"] },
+    secondary: { "산수와 수학": ["hsu-V020004"] },
+    held: [],
+  });
+  const role = {
+    inGap: true,
+    areas: ["산수와 수학", "컴퓨터와 전자공학", "영어"],
+  };
+  const summary = roleExperience(experience, role);
+  assert.deepEqual(
+    summary.rows.map((row) => row.stage),
+    ["접함", "수강", "미확인"],
+  );
+  assert.equal(summary.covered, 2);
+  assert.deepEqual(summary.missing, ["영어"]);
+  const both = courseExperience(["hsu-V020004", "hsu-V020006"]);
+  assert.equal(roleExperience(both, role).rows[0].stage, "수강");
+  const held = Object.entries(load("analysis/course-areas.json").courses)
+    .filter(
+      ([, c]) =>
+        c.status === "on_hold" || (c.confidence === "low" && !c.reviewed),
+    )
+    .map(([id]) => id);
+  assert.equal(Object.keys(COURSE_AREAS).length + held.length, 1123);
+  assert.deepEqual(courseExperience([...held, "school-1"]).held, [
+    ...held,
+    "school-1",
+  ]);
+  assert.equal(roleExperience(experience, { ...role, inGap: false }), null);
+  assert.equal(roleExperience(experience, { inGap: true }), null);
+});
+
+test("exploration respects admission type and separates legacy jobs from 87 roles", () => {
+  const first = {
+    ...state,
+    semester: 1,
+    track: "auto",
+    secondaryTrack: "auto",
+  };
+  const units = (homeUnit) => explorationUnits({ ...first, homeUnit });
+  assert.equal(units("IT공과대학").length, 10);
+  assert.equal(units("ICT디자인학부").length, 7);
+  assert.deepEqual(units("AI응용학과"), ["ai"]);
+  const fixed = careerRecommendations({...state, homeUnit: "AI응용학과"});
+  assert.ok(fixed.some(job => job.id === "ai" && job.linked.includes("ai")));
+  assert.deepEqual(explorationUnits({ ...state, homeUnit: "AI응용학과" }), [
+    "ai",
+  ]);
+  const free = units("상상력인재학부");
+  assert.ok(free.includes("selfdesigned") && free.includes("ai"));
+  assert.ok(
+    free.every(
+      (id) =>
+        !TRACKS[id].special &&
+        !TRACKS[id].secondOnly &&
+        TRACKS[id].faculty !== "예술학부",
+    ),
+  );
+  const options = roleOptions({ ...state, job: "ai" }, ["ai"]);
+  assert.deepEqual(options.candidates, ["ml", "ais"]);
+  assert.deepEqual(
+    new Set(options.related.map((r) => r.id)),
+    new Set(["ml", "ais", "data"]),
+  );
+  assert.equal(CAREER_DATA.roles.filter((role) => role.inGap).length, 86);
+  assert.equal(CAREER_DATA.roles.find((r) => r.id === "start").inGap, false);
+  assert.equal(Object.keys(CAREER_DATA.pathways).length, 66);
+  assert.deepEqual(
+    new Set(Object.values(CAREER_DATA.pathways).flat()),
+    new Set(CAREER_DATA.roles.map((r) => r.id)),
+  );
+  for (const id of [
+    "data",
+    "ai",
+    "management",
+    "visualdesign",
+    "historycontent",
+  ]) {
+    assert.ok(roleOptions(state, [id]).related.length);
+  }
+});
 
 test("12/24 demo: two career changes preserve the student's evidence and enrolled pair", () => {
   let s = {

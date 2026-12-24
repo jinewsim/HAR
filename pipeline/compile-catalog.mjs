@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { LEGACY_DATA } from "../frontend/src/data/legacy-data.js";
-import { OFFICIAL } from "../frontend/src/data/official-data.js";
+import { OFFICIAL, COURSE_AREAS } from "../frontend/src/data/official-data.js";
 import { TRACKS, FIELDS, SKILLS, JOBS } from "../frontend/src/domain/engine.js";
 import { CATALOG, COLLEGES, FACULTIES } from "../frontend/src/data/catalog.js";
 import { loadOfficial } from "./official.mjs";
@@ -24,6 +24,7 @@ const data = {
   tracks: TRACKS,
   units: OFFICIAL.units,
   courses: OFFICIAL.courses,
+  courseAreas: COURSE_AREAS,
   legacyCourses: LEGACY_DATA.courses.map((c) => ({
     ...c,
     legacy: true,
