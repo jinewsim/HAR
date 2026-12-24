@@ -16,6 +16,10 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Replay from "./pages/Replay.jsx";
 import Competency from "./pages/Competency.jsx";
 import Records from "./pages/Records.jsx";
+import CourseRecord from "./pages/CourseRecord.jsx";
+import ActivityRecord from "./pages/ActivityRecord.jsx";
+import Points from "./pages/Points.jsx";
+import Programs from "./pages/Programs.jsx";
 import Graduation from "./pages/Graduation.jsx";
 import Portfolio from "./pages/Portfolio.jsx";
 import Connect from "./pages/Connect.jsx";
@@ -26,19 +30,23 @@ const NEW = {
   roadmap: Roadmap,
   goal: RoadmapGoal,
   saved: SavedRoadmaps,
+  records: Records,
+  course: CourseRecord,
+  activity: ActivityRecord,
+  connect: Connect,
+  points: Points,
+  programs: Programs,
 };
 // 새 디자인으로 아직 옮기지 않은 화면. 내용은 그대로 두고 새 틀 안에서 보여 준다.
 const OLD = {
   tracks: TrackExplorer,
   compare: TrackExplorer,
-  records: Records,
   competency: Competency,
   replay: Replay,
   graduation: Graduation,
   portfolio: Portfolio,
   public: PublicRoadmaps,
   monitoring: Dashboard,
-  connect: Connect,
 };
 const PROBLEM = {
   unsaved: "저장하지 못했어요.",
@@ -136,6 +144,7 @@ export default function App() {
         }}
         storageError={storageError}
         ready={!waiting}
+        back={intent?.back}
       >
         {session.status === "loading" ? (
           <Loading />

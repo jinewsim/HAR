@@ -33,9 +33,13 @@ export const VIEWS = {
   goal: { title: "목표·트랙 변경", parent: "roadmap" },
   saved: { title: "저장한 로드맵", parent: "roadmap" },
   connect: { title: "학교 기록 가져오기", parent: "records" },
+  course: { title: "교과 추가하기", parent: "records" },
+  activity: { title: "활동 추가하기", parent: "records" },
+  points: { title: "비교과 포인트", parent: "records" },
+  programs: { title: "비교과 프로그램 찾기", parent: "records" },
   login: { title: "로그인" },
 };
-const ALIAS = { dashboard: "home", points: "records" };
+const ALIAS = { dashboard: "home" };
 export const resolveView = (id) =>
   Object.hasOwn(VIEWS, id) ? id : Object.hasOwn(ALIAS, id) ? ALIAS[id] : "home";
 
@@ -276,7 +280,7 @@ export function stepsFor(state, navigate) {
       {
         title: "활동 성과 적기",
         done: state.activities.some((a) => a.description?.trim()),
-        onClick: () => navigate("records"),
+        onClick: () => navigate("records", { tab: "activities" }),
       },
       {
         title: "배운 점 정리하기",
@@ -294,7 +298,7 @@ export function stepsFor(state, navigate) {
     {
       title: "학기가 끝나면 성적 기록하기",
       done: false,
-      onClick: () => navigate("records"),
+      onClick: () => navigate("course"),
     },
   ];
 }

@@ -16,6 +16,7 @@ import {
 } from "../domain/student-context.js";
 import { fieldOf, withField } from "../view/student-view.js";
 import { homeUnitGroups, trackGroups } from "../view/track-options.js";
+import { withTrackUnits } from "../view/records.js";
 
 const ENTRY = { freshman: "신입학", transfer: "편입" };
 const monthText = (v) => {
@@ -175,6 +176,12 @@ function Editor({ state, update, navigate, notify }) {
               : undefined,
           trackScenario: "enrolled",
         };
+        if (next.enrollment && !same)
+          next.records = withTrackUnits(
+            s.records,
+            form.primary,
+            form.secondary,
+          );
         return first && form.field && form.field !== fieldOf(s)
           ? withField(next, form.field)
           : next;

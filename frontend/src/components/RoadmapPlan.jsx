@@ -180,6 +180,7 @@ export default function RoadmapPlan({
   onAdd,
   onPair,
   onMove,
+  showActivities = false,
 }) {
   const { columns, first, pair } = table,
     slot = useContext(TopSlot),
@@ -188,7 +189,7 @@ export default function RoadmapPlan({
     count = branches ? columns.length + 3 : columns.length,
     [selected, setSelected] = useState(current),
     [folded, setFolded] = useState(false),
-    [open, setOpen] = useState(false),
+    [open, setOpen] = useState(showActivities),
     [more, setMore] = useState({}),
     [stuck, setStuck] = useState(false),
     root = useRef(null),
