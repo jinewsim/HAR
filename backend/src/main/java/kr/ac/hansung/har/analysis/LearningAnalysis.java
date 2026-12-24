@@ -44,7 +44,7 @@ public final class LearningAnalysis {
       totalHours += n(r, "hours");
     }
     for (JsonNode a : state.path("activities")) {
-      for (int i = 0; i < 5; i++) raw[i] += a.path("skills").path(i).asDouble();
+      // Activity hours belong to replay only. Job scores use coursework.
       int idx = fields.indexOf(t(a, "track"));
       if (idx >= 0) hours[idx] += n(a, "hours");
       totalHours += n(a, "hours");

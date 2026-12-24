@@ -1,0 +1,65 @@
+﻿계열,직무,NCS세분류,분류코드,능력단위,단위코드,확인된과목,NCS출처
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,데이터베이스 요구사항 분석,2001020401_19v4,V022004,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,개념데이터 모델링,2001020402_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,논리 데이터베이스 설계,2001020403_19v4,V022004,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,물리 데이터베이스 설계,2001020404_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,데이터베이스 구현,2001020405_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,데이터베이스 성능확보,2001020408_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,데이터 전환 설계,2001020411_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,데이터 전환,2001020412_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,SQL활용,2001020413_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,SQL응용,2001020414_19v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+컴퓨터공학,데이터베이스개발,DB엔지니어링,20010204,SQL작성,2001020415_19v1,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202000222&ncsLclasCd=20&ncsMclasCd=01&ncsSclasCd=02&ncsSubdCd=04
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스·경험디자인 모델 평가,0802010607_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스·경험디자인 프로젝트 완료,0802010608_17v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스·경험디자인 사후관리,0802010609_23v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 요구사항 파악,0802010610_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 수행계획 수립,0802010611_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 환경조사,0802010612_23v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 관찰조사,0802010613_17v3,W050039,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 면접조사,0802010614_17v3,W050039,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 환경분석,0802010615_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 대상분석,0802010616_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 원칙수립,0802010617_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 아이데이션,0802010618_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 시나리오 개발,0802010619_23v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 프로토타입 개발,0802010620_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 프로토타입 평가,0802010621_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 모델 개발,0802010622_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+디자인,UX·UI디자인,서비스경험디자인,08020106,서비스ㆍ경험디자인 모델 운영안 수립,0802010623_17v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300118&ncsLclasCd=08&ncsMclasCd=02&ncsSclasCd=01&ncsSubdCd=06
+경영,회계,회계·감사,02030201,전표관리,0203020101_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,자금관리,0203020102_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,원가계산,0203020103_20v4,R01B003,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,결산처리,0203020104_23v5,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,회계정보시스템 운용,0203020105_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,회계감사,0203020107_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,사업결합회계,0203020108_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,비영리회계,0203020109_20v4,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,원가관리,0203020110_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+경영,회계,회계·감사,02030201,재무제표작성,0203020112_23v5,R010014,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202300128&ncsLclasCd=02&ncsMclasCd=03&ncsSclasCd=02&ncsSubdCd=01
+인문,사서,문헌정보관리,08010104,문헌정보조직,0801010402_14v2,P010077,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,이용자 정보 서비스,0801010403_14v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보 실무 연구수행,0801010406_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보 이용 분석,0801010407_14v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌 정보 보존,0801010408_14v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보큐레이션,0801010409_14v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보 서비스 마케팅,0801010410_14v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보 수집 정책 개발,0801010412_16v3,P017020,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보수집,0801010413_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보시스템구축,0801010414_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,문헌정보시스템운영,0801010415_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,도서관 정보센터 경영관리,0801010416_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,도서관 유관기관 협력,0801010417_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,독서문화 프로그램 계획수립,0801010418_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,독서문화 프로그램 운영,0801010419_16v3,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+인문,사서,문헌정보관리,08010104,전자문서 정보관리,0801010420_16v1,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC201700147&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=04
+예술,공연기획,문화·예술기획,08010101,문화예술 기획전략 수립,0801010101_14v1,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 예산관리,0801010102_20v2,Y020028,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 작품선정,0801010103_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 실행계획 수립,0801010104_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 장소계획 수립,0801010105_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 인력구성,0801010106_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 작품실행,0801010107_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 홍보관리,0801010108_20v2,Y020028,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 실행 위기관리,0801010109_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01
+예술,공연기획,문화·예술기획,08010101,문화예술 실행 사후관리,0801010110_20v2,연결 미확정,https://www.ncs.go.kr/unity/th03/getCompeUnit.do?dutySvcNo=SVC202100130&ncsLclasCd=08&ncsMclasCd=01&ncsSclasCd=01&ncsSubdCd=01

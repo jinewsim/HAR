@@ -5,6 +5,11 @@ server:
     include-message: never
     include-stacktrace: never
 spring:
+  config:
+    # 로컬 비밀값. 저장소 루트와 backend 어느 쪽에서 실행해도 backend/.env를 찾고, 없으면 건너뜀
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
   application:
     name: hsu-advisor
   jackson:
@@ -14,3 +19,6 @@ har:
   catalog-path: ${HAR_CATALOG_PATH:classpath:catalog.json}
   openapi-path: ${HAR_OPENAPI_PATH:classpath:openapi.json}
   public-roadmaps-path: ${HAR_PUBLIC_ROADMAPS_PATH:.local/public-roadmaps.json}
+  work24:
+    job-info-key: ${WORK24_JOB_INFO_KEY:}
+    duty-info-key: ${WORK24_DUTY_INFO_KEY:}

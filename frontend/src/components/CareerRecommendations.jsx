@@ -39,6 +39,7 @@ export function CareerSelect({ state, analysis, onChange }) {
 export default function CareerRecommendations({
   state,
   analysis,
+  showNeeds = true,
   onChoose,
   navigate,
 }) {
@@ -98,14 +99,16 @@ export default function CareerRecommendations({
                 <h3>{job.name}</h3>
                 <p className="career-description">{job.description}</p>
                 <p className="career-reason">{job.reason}</p>
-                <div className="career-needs">
-                  <small>준비할 역량</small>
-                  {job.needs.length ? (
-                    job.needs.map((n) => <span key={n.name}>{n.name}</span>)
-                  ) : (
-                    <span>기록 기준 목표 역량 충족</span>
-                  )}
-                </div>
+                {showNeeds && (
+                  <div className="career-needs">
+                    <small>준비할 역량</small>
+                    {job.needs.length ? (
+                      job.needs.map((n) => <span key={n.name}>{n.name}</span>)
+                    ) : (
+                      <span>기록 기준 목표 역량 충족</span>
+                    )}
+                  </div>
+                )}
                 <button
                   className={`btn ${state.job === job.id ? "" : "primary"}`}
                   disabled={state.job === job.id}

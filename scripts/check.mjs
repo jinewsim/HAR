@@ -7,6 +7,7 @@ for (const args of [
     "--test",
     "frontend/tests/engine.test.mjs",
     "frontend/tests/handoff.test.mjs",
+    "frontend/tests/analysis.test.mjs",
     "frontend/tests/school.test.mjs",
     "frontend/tests/priority.test.mjs",
     "frontend/tests/public-roadmaps.test.mjs",

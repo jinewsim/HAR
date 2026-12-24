@@ -1,18 +1,12 @@
+import { learningReport } from "../domain/analysis/report.js";
 import React from "react";
-import {
-  SKILLS,
-  semesterName,
-  FIELDS,
-} from "../domain/engine.js";
+import { semesterName, FIELDS } from "../domain/engine.js";
 import { Heading, Metric, Radar, gpaText } from "../components/Common.jsx";
 export default function Replay({ state, advice }) {
   const a = advice.analysis,
-    terms = Array.from({ length: state.semester }, (_, i) => i + 1),
-    values = terms.map((sem) =>
-      state.records
-        .filter((r) => r.semester <= sem)
-        .reduce((n, r) => n + r.hours, 0),
-    ),
+    report = learningReport(state, a),
+    terms = report.terms.map((t) => t.semester),
+    values = report.terms.map((t) => Number(t.cumulative.toFixed(2))),
     max = Math.max(1, ...values);
   return (
     <>
@@ -31,13 +25,26 @@ export default function Replay({ state, advice }) {
         <Metric label="평균 평점" value={gpaText(a.gpa)} unit="/ 4.5" />
         <Metric
           label="가장 높은 역량"
-          value={SKILLS[a.strongest]}
-          note="탐색용 분석"
+          value={
+            report.strengths.map((row) => row.name).join(" · ") || "판단 보류"
+          }
+          note={
+            report.status === "ok"
+              ? "기록 기반 추정"
+              : "점수 반영 기록 3건부터 표시"
+          }
         />
       </div>
       <div className="grid-2">
         <section className="card">
           <h2>학기별 누적 학습 시간</h2>
+          <p>{report.highlight}</p>
+          {report.undatedHours > 0 && (
+            <small>
+              학기 미지정 {report.undatedHours}시간은 누적 그래프에서
+              제외했어요.
+            </small>
+          )}
           <svg
             viewBox="0 0 550 210"
             role="img"
@@ -84,7 +91,11 @@ export default function Replay({ state, advice }) {
         </section>
         <section className="card">
           <h2>나의 역량 패턴</h2>
-          <Radar analysis={a} />
+          {report.status === "noEvidence" ? (
+            <p>{report.summary}</p>
+          ) : (
+            <Radar analysis={a} />
+          )}
         </section>
       </div>
       <section className="card">

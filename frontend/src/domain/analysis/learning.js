@@ -27,7 +27,7 @@ export function analyze(s) {
     if (idx >= 0) hours[idx] += r.hours;
   }
   for (const a of s.activities) {
-    a.skills.forEach((v, i) => (raw[i] += v));
+    // Activity hours belong to replay only. Job scores use coursework.
     const idx = Object.keys(FIELDS).indexOf(a.track);
     if (idx >= 0) hours[idx] += a.hours;
   }

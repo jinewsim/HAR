@@ -1,0 +1,67 @@
+id,name,kind,basis,source,destinations,roleIds,oldJobIds
+englishcontent,영미문화콘텐츠트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=31,영어교육·서비스와 콘텐츠 산업,en|cp,culture
+englishlanguage,영미언어정보트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=33,영어교육과 통번역·해외영업,tr|en|sales,language
+koreaneducation,한국어교육트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=35,국내외 한국어 교원과 교육자료 개발,ko|edu,language
+historycuration,역사문화큐레이션트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=37,학예연구와 전시·문화상품 기획,cur|cp,
+historycontent,역사콘텐츠트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=39,역사 연구와 기록물 관리·영상 기획,his|arc|cp,culture
+knowledge,지식정보문화트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=41,도서관과 정보관리 기관,lib|arc,archive
+digitalhuman,디지털인문정보학트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=43,데이터·콘텐츠 관리와 아카이빙,arc|lib|data,archive
+orientalart,동양화전공,전공,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=45,동양화 창작과 미술문화 활동,paint|ae,
+westernart,서양화전공,전공,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=47,서양화 창작과 미술문화 활동,paint|ae,arts
+koreandance,한국무용전공,전공,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=49,한국무용 공연·지도와 예술행정,dance|choreo|ae|artadmin|stage,
+moderndance,현대무용전공,전공,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=51,전문 무용수와 안무·예술교육,dance|choreo|ae|stage,arts
+ballet,발레전공,전공,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=53,발레 실연과 안무·지도,dance|choreo|ae,
+trade,국제무역트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=57,무역실무와 해외시장 분석,trade|sales|log,global
+globalbusiness,글로벌비즈니스트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=59,국제마케팅·물류·해외영업,sales|mkt|trade|log,global
+economic,기업·경제분석트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=61,기업·경제 분석과 금융기관,econ|bank|invest,
+finance,경제금융투자트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=63,금융투자·은행과 금융상품 분야,invest|bank|fin,finance
+public,공공행정트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=65,공공기관 행정과 정책분석,admin|policy,public
+law,법&정책트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=67,정책분석과 법·행정 관련 공직,policy|admin|law,public
+realestate,부동산트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=69,부동산 투자·자산관리와 정보제공,estate|broker,urban
+urban,스마트도시·교통계획트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=71,도시계획·재생과 교통계획,city|traffic,urban
+management,기업경영트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=73,홍보·마케팅과 인사·경영전략,biz|hr|mkt|pr,management|entrepreneur
+accounting,회계·재무경영트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=75,회계와 금융·재무관리,acc|fin|tax|bank,finance
+businessanalytics,비즈니스애널리틱스트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=77,기업 데이터 분석과 디지털 사업기획,data|biz|product|start,management
+fashionmarketing,패션마케팅트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=81,패션 상품기획·마케팅,md|mkt,fashion
+fashiondesign,패션디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=83,패션 및 테크니컬 디자인,fd|pattern,fashion
+fashioncreative,패션크리에이티브디렉션트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=85,패션 디렉션과 스타일링·편집,style|fd|pub,
+media,미디어디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=87,디지털 매체 기획·디자인과 방송 제작,media|product|video,
+animation,영상·애니메이션디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=89,애니메이션 기획·제작,anim|vfx|character|cp,visual
+visualdesign,시각디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=91,시각·그래픽·패키지 및 광고디자인,visual,visual
+design,UX/UI디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=93,UX·UI와 서비스 디자인,ux|media,frontend|product
+vmd,VMD·전시디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=95,매장 상품 연출과 전시공간 디자인,vmd,spatial
+interior,인테리어디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=97,실내공간과 전시부스 설계,interior|vmd,spatial
+gamegraphic,게임그래픽디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=99,게임 아트디렉션과 콘셉트아트,gameart|character|anim|vfx|ux,game
+beautymanagement,뷰티디자인매니지먼트학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=101,미용 실무와 매장 창업·경영,hair|make|skin|nail|salon,
+mobile,모바일소프트웨어트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=105,스마트앱과 모바일 게임·네트워크 개발,mobile|game|net,
+data,빅데이터트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=107,데이터베이스 구축과 분석·AI 개발,db|data|de|ml,data|ai
+vr,디지털콘텐츠·가상현실트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=109,게임·가상현실·실감콘텐츠 개발,xr|game,game
+web,웹공학트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=111,웹 프로그래밍과 클라우드·네트워크,front|back|cloud|net|product,frontend|product
+electronics,전자트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=113,전자회로와 반도체 설계·공정,circuit|chip|fab,electronics
+semiconductor,시스템반도체트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=115,반도체 설계·제조 기업,chip|fab,electronics
+robotics,AI로봇융합트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=117,로봇·자동화와 모빌리티 산업,robot|embedded|car,robot
+mechanical,기계시스템디자인트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=119,기계설계·해석과 스마트제조,mech|smart,robot
+industrial,산업공학트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=121,생산·품질·물류관리와 컨설팅,prod|quality|log|consult|smart,industrial
+industrialdata,응용산업데이터공학트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=123,고객데이터 분석과 운영 최적화·컨설팅,data|consult|prod,industrial
+literature,문학문화콘텐츠학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=127,영상·출판·게임과 문화콘텐츠 창작,writer|pub|cp,
+ai,AI응용학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=129,AI시스템과 데이터·ICT 융합,ml|ais|data,data|ai
+security,융합보안학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=131,공공·금융·IT의 정보보호,security|incident,
+mobility,미래모빌리티학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=133,차량·로봇 및 전동기계 분야,car|mech|robot,
+entrepreneur,창업트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=135,창업과 사업기획·투자심사,start|biz|invest,entrepreneur
+selfdesigned,자기설계전공트랙,트랙,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=137,개인별 전공 조합으로 진로 설계,,
+futurehotel,호텔외식경영학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=141,호텔운영·외식경영·조리,hotel|food|cook,
+futurepublic,융합행정학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=143,공공행정·경영지원과 공공데이터,admin|policy|hr|data,
+futureconsult,비즈니스컨설팅학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=145,경영지도와 비즈니스 혁신,consult|biz,
+futurebeauty,뷰티디자인학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=147,뷰티 실무·경영과 교육,hair|make|nail|skin|salon,
+futureict,ICT융합디자인학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=149,ICT 디자인 실무와 창업,media|ux|start,
+futureai,AI·소프트웨어학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=151,데이터사이언스와 AI 활용,data|ml|ais,
+globalkorean,한국언어문화교육학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=155,한국어교육·통번역과 언어콘텐츠,ko|tr|cp,
+globalkbusiness,글로벌K비즈니스학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=157,글로벌 기업 기획·해외영업·무역,sales|biz|trade,
+globalentertain,영상엔터테인먼트학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=159,영화·방송 연출과 편집·애니메이션,video|edit|anim|vfx,
+globalfashion,패션뷰티크리에이션학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=161,패션·뷰티 창작과 분장,make|hair|style|fd,
+globalsw,SW융합학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=163,소프트웨어·DevOps·AI·보안,back|cloud|ais|security,
+globalventure,글로벌벤처창업학과,학과,트랙가이드 진로,https://www.hansung.ac.kr/viewer/hansung/188/376/fileDown.do#page=165,글로벌 스타트업과 벤처 경영,start|biz|sales,
+contractbeauty,뷰티매니지먼트학과,학과,교육목표 기반 추정,https://www.hansung.ac.kr/futureplus/749/subview.do,헤어·메이크업·피부·네일과 뷰티 경영,hair|make|skin|nail|salon,
+contractcontent,디지털콘텐츠디자인학과,학과,학과 진로,https://www.hansung.ac.kr/futureplus/754/subview.do,애니메이션·VFX와 방송·영화 제작,anim|vfx|edit,
+contractinterior,인테리어디자인학과,학과,교육목표 기반 추정,https://www.hansung.ac.kr/futureplus/759/subview.do,산업체 재교육과 공간디자인 실무,interior,
+contractmanufacturing,스마트제조혁신컨설팅학과,학과,교육목표 기반 추정,https://www.hansung.ac.kr/Engineering/5027/subview.do,스마트팩토리 설계·구축·운영,smart|prod,

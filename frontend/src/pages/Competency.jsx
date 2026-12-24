@@ -1,7 +1,8 @@
+import { learningReport } from "../domain/analysis/report.js";
 import CareerRecommendations from "../components/CareerRecommendations.jsx";
 import { chooseCareer } from "../domain/analysis/career-recommendations.js";
 import React from "react";
-import { JOBS, SKILLS } from "../domain/engine.js";
+import { JOBS } from "../domain/engine.js";
 import { Heading, Radar } from "../components/Common.jsx";
 export default function Competency({
   state,
@@ -11,6 +12,7 @@ export default function Competency({
   notify,
 }) {
   const a = advice.analysis;
+  const report = learningReport(state, a);
   return (
     <>
       <Heading
@@ -20,6 +22,7 @@ export default function Competency({
       <CareerRecommendations
         state={state}
         analysis={a}
+        showNeeds={report.status === "ok"}
         navigate={navigate}
         onChoose={(job) => {
           update((s) => chooseCareer(s, job));
@@ -36,28 +39,56 @@ export default function Competency({
       <div className="grid-2" id="competency-gap">
         <section className="card">
           <h2>현재와 목표의 역량 비교</h2>
-          <Radar analysis={a} />
+          {report.status === "noEvidence" ? (
+            <p>{report.summary}</p>
+          ) : (
+            <Radar analysis={a} />
+          )}
         </section>
         <section className="card">
           <h2>{JOBS[state.job].name} · 역량 GAP</h2>
-          {SKILLS.map((s, i) => (
-            <div className="har-gap" key={s}>
-              <b>{s}</b>
+          {report.rows.map((row) => (
+            <div className="har-gap" key={row.name}>
+              <b>{row.name}</b>
               <p>
-                현재 {a.scores[i]} · 목표 {a.target[i]} · 보완 {a.gaps[i]}
+                {report.status === "noEvidence"
+                  ? "현재 점수 판단 보류"
+                  : "현재 " + row.score}{" "}
+                · 목표 {row.target}
+                {report.status !== "noEvidence" && " · 차이 " + row.gap}
               </p>
-              <progress max="100" value={a.scores[i]} />
+              <progress aria-label={row.name} max="100" value={row.score} />
+              {row.sourceCount > 0 && (
+                <small>
+                  기여 기록 {row.sourceCount}건 중 상위 항목 ·{" "}
+                  {row.evidence.join(" · ")}
+                </small>
+              )}
             </div>
           ))}
         </section>
       </div>
       <section className="card">
         <h2>다음 배움의 방향</h2>
-        <p>
-          현재 가장 높은 역량은 <b>{SKILLS[a.strongest]}</b>입니다. 목표 대비
-          차이가 큰 <b>{SKILLS[a.need]}</b> 관련 교과와 경험을 우선 탐색해
-          보세요.
-        </p>
+        {report.strengths.length > 0 && (
+          <p>
+            현재 가장 높은 역량은{" "}
+            <b>{report.strengths.map((row) => row.name).join(" · ")}</b>입니다.
+          </p>
+        )}
+        {report.status === "noEvidence" ? (
+          <p>이수·활동 기록에서 과목 성적과 참여 활동을 입력해 주세요.</p>
+        ) : (
+          <p>{report.summary}</p>
+        )}
+        <details>
+          <summary>점수는 어떻게 계산했나요?</summary>
+          <p>
+            과목별 역량 가중치에 평점 비율(평점 ÷ 4.5)을 곱한 뒤 합산해 100점
+            척도로 변환해요. 비교과 활동·포인트, P·NP와 학습 시간은 점수에
+            반영하지 않아요. 목표가 현재보다 높은 만큼만 차이로 표시해요.
+          </p>
+        </details>
         <p className="notice">
           공식 교과와 사용자 기록에 HAR의 규칙·가중치를 적용했습니다. 실제 AI
           API 분석이나 취업 성공 확률이 아닙니다.

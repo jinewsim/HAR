@@ -1,0 +1,175 @@
+import { test } from "node:test";
+import { review } from "../../pipeline/analysis/review.mjs";
+import assert from "node:assert/strict";
+
+test("AI suggestions preserve total and abstain on missing or conflicting hours", () => {
+  const rows = review();
+  assert.equal(rows.length, 15);
+  const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+  for (const row of rows) {
+    assert.equal(row.humanReviewed, false);
+    assert.equal(sum(row.proposed), sum(row.baseline));
+    assert.ok(
+      row.proposed.every(
+        (n, i) =>
+          Number.isInteger(n) &&
+          n >= 0 &&
+          n <= 40 &&
+          Math.abs(n - row.baseline[i]) <= 4,
+      ),
+    );
+    if (row.hours.includes(null)) assert.deepEqual(row.proposed, row.baseline);
+  }
+  assert.ok(rows.some((r) => r.proposed.some((n, i) => n !== r.baseline[i])));
+});
+import { readFileSync } from "node:fs";
+import {
+  analyze,
+  validateState,
+  JOBS,
+  SKILLS,
+  TRACKS,
+} from "../src/domain/engine.js";
+import { learningReport } from "../src/domain/analysis/report.js";
+import {
+  careerRecommendations,
+  chooseCareer,
+} from "../src/domain/analysis/career-recommendations.js";
+import { audit } from "../../pipeline/analysis/candidates.mjs";
+const load = (path) =>
+  JSON.parse(
+    readFileSync(new URL("../../data/" + path, import.meta.url), "utf8"),
+  );
+const { state } = load("academic/student-profile.json");
+const report = (s) => learningReport(s, analyze(s));
+
+test("12/24 demo: two career changes preserve the student's evidence and enrolled pair", () => {
+  let s = {
+    ...state,
+    enrollment: {
+      primary: "data",
+      secondary: "web",
+      source: "manual",
+      confirmedAt: "2026-12-01T00:00:00Z",
+    },
+  };
+  const original = structuredClone(s);
+  for (const [id, gaps] of [
+    ["data", [0, 55, 0, 27, 47]],
+    ["ai", [14, 47, 19, 25, 47]],
+    ["frontend", [14, 15, 0, 53, 52]],
+  ]) {
+    s = chooseCareer(s, id);
+    assert.ok(validateState(s));
+    assert.deepEqual(s, { ...original, job: id });
+    const a = analyze(s);
+    assert.deepEqual(a.scores, [76, 35, 76, 35, 28]);
+    assert.deepEqual(a.gaps, gaps);
+    const r = report(s);
+    assert.equal(r.count, 9);
+    assert.deepEqual(
+      r.strengths.map((row) => row.name),
+      [SKILLS[0], SKILLS[2]],
+    );
+    assert.equal(r.priorities.length, id === "ai" ? 2 : 1);
+    assert.ok(r.rows.every((row) => row.evidence.length === 2));
+    assert.deepEqual(
+      r.terms.map((t) => t.cumulative),
+      [66, 98, 268, 286],
+    );
+  }
+});
+test("empty, P/NP, F, limited evidence and met targets avoid fabricated priorities", () => {
+  for (const records of [
+    [],
+    state.records
+      .slice(0, 3)
+      .map((r, i) => ({ ...r, grade: ["P", "NP", "F"][i] })),
+  ]) {
+    const r = report({ ...state, records });
+    assert.equal(r.status, "noEvidence");
+    assert.deepEqual(r.priorities, []);
+    assert.deepEqual(r.strengths, []);
+  }
+  for (let count of [1, 2])
+    assert.equal(
+      report({ ...state, records: state.records.slice(0, count) }).status,
+      "limited",
+    );
+  const r = learningReport(state, { ...analyze(state), gaps: [0, 0, 0, 0, 0] });
+  assert.deepEqual(r.priorities, []);
+  assert.match(r.summary, /도달/);
+  assert.equal(validateState({ ...state, job: "unknown" }), false);
+});
+test("replay separates undated activity hours and keeps all tied peaks", () => {
+  const activity = { name: "캡스톤", hours: 8, skills: [0, 0, 0, 0, 20] };
+  const s = {
+    ...state,
+    records: [],
+    activities: [
+      activity,
+      { ...activity, semester: 1 },
+      { ...activity, semester: 2 },
+    ],
+  };
+  const r = report(s);
+  assert.equal(r.undatedHours, 8);
+  assert.equal(
+    r.terms.at(-1).cumulative + r.undatedHours,
+    analyze(s).totalHours,
+  );
+  assert.match(r.highlight, /1학년 1학기.*1학년 2학기/);
+  assert.equal(r.rows[0].sourceCount, 0);
+  assert.equal(r.rows[4].sourceCount, 0);
+  assert.equal(r.status, "noEvidence");
+  assert.deepEqual(analyze(s).scores, [0, 0, 0, 0, 0]);
+  const mixed = analyze({ ...state, activities: s.activities });
+  for (const key of ["scores", "gaps", "readiness", "tracks"])
+    assert.deepEqual(mixed[key], analyze(state)[key]);
+});
+test("all job targets are valid and every active curriculum gets a traceable career basis", () => {
+  for (const job of Object.values(JOBS)) {
+    assert.equal(job.target.length, 5);
+    assert.ok(
+      job.target.every((n) => Number.isInteger(n) && n > 0 && n <= 100),
+    );
+  }
+  const current = Object.keys(TRACKS).filter(
+    (id) => !id.startsWith("existing-"),
+  );
+  for (const track of current) {
+    const jobs = careerRecommendations({
+      ...state,
+      semester: 1,
+      track,
+      secondaryTrack: "auto",
+      records: [],
+    });
+    const direct = Object.values(JOBS).some((j) => j.tracks.includes(track));
+    assert.ok(jobs.length > 0, track);
+    assert.ok(
+      jobs.every((j) => j.reason.length > 0 && j.linked.includes(track)),
+    );
+    assert.equal(
+      jobs.some((j) => j.level === "direct"),
+      direct,
+    );
+  }
+});
+test("review candidates preserve weight budgets and cover five sample curricula", () => {
+  const d = load("hansung-official.json");
+  const r = audit({ ...d, tracks: TRACKS, jobs: JOBS });
+  assert.equal(r.courses.length, d.courses.length);
+  assert.equal(r.samples.length, 5);
+  for (const sample of r.samples) assert.ok(sample.matched > 0, sample.unit);
+  for (const c of r.courses) {
+    assert.equal(c.weights.length, 5);
+    assert.ok(
+      c.weights.every((w) => Number.isInteger(w) && w >= 0 && w <= 40),
+      c.id,
+    );
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    assert.equal(sum(c.baseline), sum(c.weights));
+    if (c.method === "baseline") assert.deepEqual(c.weights, c.baseline);
+  }
+});
