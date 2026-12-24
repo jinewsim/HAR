@@ -12,5 +12,6 @@ spring:
       fail-on-trailing-tokens: true
 har:
   catalog-path: ${HAR_CATALOG_PATH:classpath:catalog.json}
+  analysis-data-path: ${HAR_ANALYSIS_DATA_PATH:classpath:analysis/}
   openapi-path: ${HAR_OPENAPI_PATH:classpath:openapi.json}
   public-roadmaps-path: ${HAR_PUBLIC_ROADMAPS_PATH:.local/public-roadmaps.json}

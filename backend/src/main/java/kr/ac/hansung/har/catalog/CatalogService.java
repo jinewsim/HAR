@@ -97,7 +97,7 @@ public class CatalogService {
     return catalog.path("programs");
   }
 
-  private Map<String, Object> paginate(List<JsonNode> rows, int page, int size) {
+  public static Map<String, Object> paginate(List<JsonNode> rows, int page, int size) {
     if (page < 1 || size < 1 || size > 100)
       throw new ApiException(400, "INVALID_PAGINATION", "page는 1 이상, pageSize는 1~100입니다.");
     int start = (int) Math.min((long) (page - 1) * size, rows.size());
