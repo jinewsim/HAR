@@ -1,20 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { TRACKS, SKILLS } from "../domain/engine.js";
-export const pages = {
-  dashboard: "대시보드·모니터링",
-  replay: "학습 리플레이",
-  competency: "직무 역량 분석",
-  roadmap: "전공·진로 로드맵",
-  records: "이수·활동 기록",
-  graduation: "졸업요건",
-  portfolio: "포트폴리오",
-  connect: "학교 내역 가져오기",
-};
 export function Heading({ title, description, children }) {
   return (
     <div className="page-heading">
       <div>
-        <div className="greeting">YOUR LEARNING, YOUR DIRECTION</div>
         <h1>{title}</h1>
         <p className="subtitle">{description}</p>
       </div>
