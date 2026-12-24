@@ -32,6 +32,19 @@ class NativeParityTest {
                   .put("fit", t.path("fit").asInt())
                   .put("priority", t.path("priority").asDouble()));
         ((ObjectNode) actual.path(key)).set("tracks", tracks);
+        // The original 43 snapshots predate the additive experience field.
+        ObjectNode expected = (ObjectNode) sample.at("/result/" + key);
+        ObjectNode evidence = expected.putObject("experience");
+        ObjectNode primary = evidence.putObject("primary");
+        ObjectNode secondary = evidence.putObject("secondary");
+        ArrayNode held = evidence.putArray("held");
+        for (JsonNode id : expected.required("completed")) {
+          JsonNode areas = catalog.path("courseAreas").path(id.asText());
+          if (areas.isEmpty()) held.add(id);
+          for (int j = 0; j < areas.size(); j++) {
+            (j == 0 ? primary : secondary).withArrayProperty(areas.get(j).asText()).add(id);
+          }
+        }
       }
       compare(sample.path("result"), actual, "case" + i++);
     }

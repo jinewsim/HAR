@@ -1,6 +1,15 @@
-# 과목 분류와 직무 데이터 (제안 v0.1.0)
+# 과목 분류와 직무 데이터
 
-과목이 어떤 지식 영역을 다루는지, 관심 분야를 고르면 어떤 직무로 이어지는지를 담은 정적 파일이다. 서버의 `/course-areas`, `/career-fields`, `/career-jobs`가 이 값을 보내 준다([API](../API.md)). 아직 화면에 연결하지 않았고, 현재 `analysis.scores` 계산도 바꾸지 않는다. 담당은 심유진이고 서현·민주·상언이 받아서 쓴다.
+서버의 `/course-areas`, `/career-fields`, `/career-jobs`는 [정적 분류](../API.md)를 제공한다. 직무 준비 화면은 번들에 포함한 교육과정별 진로와 학생의 `analysis.experience`를 사용한다.
+
+## 12월 24일 회의 반영
+
+[회의록](https://app.notion.com/p/2026-12-24-43f994eadb7a81848892ff00ea72b36a) 기준으로 실습 판정은 사용하지 않는다. 창업·사업개발은 탐색과 과목 안내만 한다. 비교과와 교외 기록은 교과 집계에서 분리한다.
+
+1. `WORK24_JOB_INFO_KEY`를 환경변수 또는 backend/.env에 설정한 환경에서 `node pipeline/analysis/work24-areas.mjs`를 실행한다. [고용24](https://www.work24.go.kr/) 직업정보 API의 직업 간 지식 중요도 33개를 확인하고, 86개 직무의 상위 8개 영역명만 outputs/analysis/work24/role-areas.json에 저장한다. 여러 직업은 동일 비중, 동점은 영역 목록 순으로 처리한 HAR 기준이다.
+2. `npm.cmd run prepare:data` 또는 앱 시작 시점에 영역명을 반영한다. 새 체크아웃에 로컬 파일이 없으면 직무 비교를 보류하고 이수 과목의 대표 영역을 표시한다. 직업별 원점수와 인증키는 번들에도 포함하지 않는다.
+3. Java와 브라우저는 P를 포함한 이수 과목 ID별로 한 번씩 집계한다. 1,123개 중 미분류 14개, 저신뢰 미검토 6개와 분류표 밖의 과목은 held로 보낸다. 대표 영역은 수강, 보조 영역만 있으면 접함, 이수 근거가 없는 영역은 미확인으로 표시하는 시안이다. 수강과 접함을 합쳐 한 영역당 한 번 센다.
+4. 브라우저의 `roleExperience(experience, role)`가 rows, covered, missing을 반환한다. missing은 중요도 순으로 수업 기록이 확인되지 않은 영역을 담는다. 세부 직무는 이 화면의 비교용이며 기존 state.job과 분리한다. 교육과정 선택은 진로 탐색용이고 실제 신청 자격은 학사 규칙에서 판정한다.
 
 | 파일 (`data/analysis/`) | 내용 | 고치는 방법 |
 | --- | --- | --- |
@@ -44,14 +53,14 @@ const list = jobs.filter(
 );
 ```
 
-## 정해진 뒤 바꾸는 값
+## 생성 설정
 
 `data/analysis/settings.json`을 고치고 `node pipeline/build-analysis-data.mjs`를 실행하면 두 생성 파일에 반영된다.
 
-| 정할 것 | 바꿀 값 |
+| 항목 | 설정 |
 | --- | --- |
-| 실습 판정 기준 | `practice.rule`을 `"A"`, `"B1"`, `"B2"`, `"C"` 중 하나로. B1과 B2는 결과 파일을 먼저 `--practice=<CSV>`(열: `code,B1,B2`)로 넣어야 한다 |
-| 창업·사업개발을 GAP에서 제외 | 빼면 `gapExclusion.decided`를 `true`로, 넣으면 `gapExclusion.jobs`를 `[]`로 |
+| 실습 판정 | `practice.rule`은 null로 유지 |
+| 창업·사업개발을 GAP에서 제외 | `gapExclusion.decided`는 true, `gapExclusion.jobs`는 ["start"] |
 | 근거 문장 공개 | 센터 확인 후 `evidence.publish`를 `true`로 바꾸고 `--courses=<분류 CSV>`를 붙여 실행 |
 
 분류를 새로 만들었을 때는 `--courses=<CSV>`, 직무 표를 바꿨을 때는 `--roles=<CSV>`를 붙인다. `course-areas.json`의 `meta` 버전과 날짜는 스크립트에서 함께 고친다.

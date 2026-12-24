@@ -39,6 +39,7 @@ export function CareerSelect({ state, analysis, onChange }) {
 export default function CareerRecommendations({
   state,
   analysis,
+  showNeeds = true,
   onChoose,
   navigate,
 }) {
@@ -50,11 +51,13 @@ export default function CareerRecommendations({
       <div className="career-heading">
         <div>
           <span className="rm-eyebrow">MY TRACKS → MY CAREER</span>
-          <h2>내 트랙으로 찾는 희망 직무</h2>
+          <h2>로드맵 목표 직무</h2>
           <p>
             {basis.label} ·{" "}
-            {basis.tracks.map((id) => TRACKS[id].name).join(" + ") ||
-              "프로필에서 트랙 정보를 확인해 주세요."}
+            {basis.tracks.length > 2
+              ? `${state.homeUnit} · 교육과정 ${basis.tracks.length}개`
+              : basis.tracks.map((id) => TRACKS[id].name).join(" + ") ||
+                "프로필에서 트랙 정보를 확인해 주세요."}
           </p>
         </div>
         <span className="pill gray">연결 직무 {jobs.length}개</span>
@@ -98,14 +101,16 @@ export default function CareerRecommendations({
                 <h3>{job.name}</h3>
                 <p className="career-description">{job.description}</p>
                 <p className="career-reason">{job.reason}</p>
-                <div className="career-needs">
-                  <small>준비할 역량</small>
-                  {job.needs.length ? (
-                    job.needs.map((n) => <span key={n.name}>{n.name}</span>)
-                  ) : (
-                    <span>기록 기준 목표 역량 충족</span>
-                  )}
-                </div>
+                {showNeeds && (
+                  <div className="career-needs">
+                    <small>준비할 역량</small>
+                    {job.needs.length ? (
+                      job.needs.map((n) => <span key={n.name}>{n.name}</span>)
+                    ) : (
+                      <span>기록 기준 목표 역량 충족</span>
+                    )}
+                  </div>
+                )}
                 <button
                   className={`btn ${state.job === job.id ? "" : "primary"}`}
                   disabled={state.job === job.id}
@@ -113,7 +118,7 @@ export default function CareerRecommendations({
                 >
                   {state.job === job.id
                     ? "현재 목표로 선택됨"
-                    : "이 직무로 역량 분석"}
+                    : "로드맵 목표로 선택"}
                 </button>
               </article>
             ))}
@@ -129,8 +134,7 @@ export default function CareerRecommendations({
           )}
           <p className="career-basis-note">
             트랙·학부 연결을 먼저 보고 현재 역량을 참고해 정렬한 HAR 탐색용
-            추천입니다. 직무를 선택하면 아래 GAP 분석과 학업 로드맵 목표가 함께
-            갱신됩니다.
+            추천입니다. 직무를 선택하면 학업 로드맵 목표가 바뀝니다.
           </p>
         </>
       ) : (

@@ -24,9 +24,9 @@
 - 두 파일은 빈 객체로 시작한다. 키가 없으면 학교 스냅샷의 기존 값을 유지한다. `npm.cmd run prepare:data`로 합친다. 가중치와 선수 조건은 출처·판단 근거를 해당 폴더에 기록한다.
 - 로그인, 상세 근거, 재설계 차이 등 [확장 초안](drafts/README.md)은 현재 API에 포함되지 않는다.
 
-### 과목 분류와 직무 데이터 (제안)
+### 과목 분류와 직무 데이터 (v1.1)
 
-과목별 지식 영역, 직무 87개, 관심 분야 연결표의 형식은 [analysis-data.md](analysis-data.md)에 있다. 조회 API는 있지만 아직 화면에 연결하지 않았다.
+과목별 지식 영역, 직무 87개, 관심 분야 연결표의 형식은 [analysis-data.md](analysis-data.md)에 있다. 기존 [요청](../../data/academic/student-profile.json)으로 [응답](analysis-result.json)의 experience를 받는다. 직무 준비 화면은 이수 근거와 세부 직무를 조합한다. scores·target·gaps는 기존 로드맵 계산과의 호환을 위해 유지한다.
 
 ### 전교 검증용 초안
 

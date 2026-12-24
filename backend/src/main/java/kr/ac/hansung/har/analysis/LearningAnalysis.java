@@ -22,6 +22,25 @@ public final class LearningAnalysis {
     return analyze(state);
   }
 
+  private ObjectNode experience(Set<String> completed) {
+    ObjectNode result = M.createObjectNode();
+    ObjectNode primary = result.putObject("primary");
+    ObjectNode secondary = result.putObject("secondary");
+    ArrayNode held = result.putArray("held");
+    for (String id : completed) {
+      JsonNode areas = data.path("courseAreas").path(id);
+      if (areas.isEmpty()) {
+        held.add(id);
+        continue;
+      }
+      primary.withArrayProperty(areas.get(0).asText()).add(id);
+      for (int i = 1; i < areas.size(); i++) {
+        secondary.withArrayProperty(areas.get(i).asText()).add(id);
+      }
+    }
+    return result;
+  }
+
   private ObjectNode analyze(JsonNode state) {
     double[] raw = new double[5];
     List<String> fields = new ArrayList<>();
@@ -44,7 +63,7 @@ public final class LearningAnalysis {
       totalHours += n(r, "hours");
     }
     for (JsonNode a : state.path("activities")) {
-      for (int i = 0; i < 5; i++) raw[i] += a.path("skills").path(i).asDouble();
+      // Activity hours belong to replay only. Job scores use coursework.
       int idx = fields.indexOf(t(a, "track"));
       if (idx >= 0) hours[idx] += n(a, "hours");
       totalHours += n(a, "hours");
@@ -94,6 +113,7 @@ public final class LearningAnalysis {
             Map.entry("majorCredits", credits),
             Map.entry("gpa", denominator > 0 ? gradeSum / denominator : 0),
             Map.entry("completed", completed),
+            Map.entry("experience", experience(completed)),
             Map.entry("tracks", tracks),
             Map.entry("totalHours", totalHours)));
   }

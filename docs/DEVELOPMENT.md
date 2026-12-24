@@ -85,13 +85,15 @@ npm.cmd run dev
 
 ## 설정과 문제 해결
 
-Spring 기본 설정은 backend/src/main/resources/application.yaml입니다. 프로세스 환경변수로 변경합니다. `.env.example`은 설명용이며 Spring이 자동으로 읽는 파일이 아닙니다.
+Spring 기본 설정은 backend/src/main/resources/application.yaml입니다. 프로세스 환경변수로 변경합니다. 고용24 OPEN-API 인증키 같은 로컬 비밀값은 `backend/.env`에 둡니다. application.yaml의 `spring.config.import`가 저장소 루트나 backend 폴더에서 실행할 때 이 파일을 읽고, 파일이 없으면 건너뜁니다. `backend/.env.example`을 복사해 값을 채우며, `.env`는 Git에 올리지 않습니다.
 
-| 환경변수         | 기본값                 | 의미                                      |
-| ---------------- | ---------------------- | ----------------------------------------- |
-| HAR_API_PORT     | 8080                   | Spring 포트                               |
-| HAR_CATALOG_PATH | classpath:catalog.json | 공개 카탈로그. 외부 파일은 file: URI 사용 |
-| HAR_OPENAPI_PATH | classpath:openapi.json | API 명세                                  |
+| 환경변수             | 기본값                 | 의미                                          |
+| -------------------- | ---------------------- | --------------------------------------------- |
+| HAR_API_PORT         | 8080                   | Spring 포트                                   |
+| HAR_CATALOG_PATH     | classpath:catalog.json | 공개 카탈로그. 외부 파일은 file: URI 사용     |
+| HAR_OPENAPI_PATH     | classpath:openapi.json | API 명세                                      |
+| WORK24_JOB_INFO_KEY  | (없음)                 | 고용24 직업정보 API 인증키. backend/.env에 둠 |
+| WORK24_DUTY_INFO_KEY | (없음)                 | 고용24 직무정보 API 인증키. backend/.env에 둠 |
 
 Vite 포트·프록시를 바꾸면 frontend/vite.config.js와 LocalRequestFilter의 허용 Origin을 같이 수정합니다. 기본 허용 Origin은 127.0.0.1/localhost의 5173과 8080입니다. Node 엔진 실행 경로나 브리지 설정은 없습니다.
 

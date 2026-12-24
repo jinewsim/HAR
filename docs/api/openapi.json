@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HAR HSU Academic Replay API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "현재 구현한 로컬 Spring Boot API. 학교 공식 API·AI API·DB·SSO 연동은 미구현. 학업 상태는 요청마다 계산하고 저장하지 않습니다. 공개 로드맵만 로컬 파일에 저장하며 개인 학업 상태의 계산 API는 비저장입니다."
   },
   "servers": [
@@ -2673,6 +2673,16 @@
           "gpa": {
             "type": "number"
           },
+          "experience": {
+            "type": "object",
+            "description": "이수 과목의 대표 영역, 함께 다룬 영역 및 판단 보류 과목 ID. projection에서는 계획 과목도 포함.",
+            "properties": {
+              "primary": { "$ref": "#/components/schemas/AreaCourses" },
+              "secondary": { "$ref": "#/components/schemas/AreaCourses" },
+              "held": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["primary", "secondary", "held"]
+          },
           "completed": {
             "type": "array",
             "items": {
@@ -2704,6 +2714,10 @@
           "tracks",
           "totalHours"
         ]
+      },
+      "AreaCourses": {
+        "type": "object",
+        "additionalProperties": { "type": "array", "items": { "type": "string" } }
       },
       "Roadmap": {
         "type": "object",

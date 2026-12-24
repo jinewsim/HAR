@@ -26,13 +26,15 @@
 
 분석 요청은 `{ "state": ... }`입니다. 전체 합성 예시는 `api/examples/advice-request.json`입니다. 미리보기는 `state`, `capture`, 선택 `defaultTerm`을 받습니다. `StudentState`와 `SchoolCapture` 정의는 OpenAPI에 있습니다. 실제 학번·비밀번호·쿠키를 넣지 않습니다.
 
-성공 형식은 `{ "data": 결과, "meta": { "apiVersion": "1.0", "basis": "HAR rule-based prototype" } }`입니다. 내부 Set인 `completed`는 HTTP에서 문자열 배열로 반환합니다. GPA는 반올림하지 않은 계산값이며 화면에서 소수 둘째 자리까지 버립니다.
+AdvisorController의 성공 형식은 `{ "data": 결과, "meta": { "apiVersion": "1.1", "basis": "HAR rule-based prototype" } }`입니다. 내부 Set인 `completed`는 HTTP에서 문자열 배열로 반환합니다. GPA는 반올림하지 않은 계산값이며 화면에서 소수 둘째 자리까지 버립니다.
+
+`POST /analysis` 결과 및 `POST /advice`의 analysis와 projection에 experience를 추가했습니다. [요청 예시](../data/academic/student-profile.json)와 [분석 응답의 data 예시](contracts/analysis-result.json)를 참고하세요. primary와 secondary는 지식 영역별 과목 ID 배열이고 held는 보류 과목 ID 배열입니다. projection은 계획 과목을 포함하므로 실제 경험에는 analysis만 사용합니다.
 
 `/tracks`는 `q`, `college`, `kind`, `page`, `pageSize`를 받습니다. `/courses`는 `q`, `track`, `page`, `pageSize`를 받습니다. 페이지는 1부터, 기본 크기는 50, 최대 100입니다. 응답은 `items`, `page`, `pageSize`, `total`입니다. 일치 결과가 없으면 200과 빈 배열입니다. 없는 상세 트랙은 404입니다. `kind=트랙`은 기존 트랙 자료도 포함하므로 `legacy`를 확인합니다.
 
 ### 과목 분류와 직무
 
-값의 의미는 [과목 분류와 직무 데이터](contracts/analysis-data.md)를 따릅니다. 서버는 `data/analysis/`의 파일을 읽기만 하고 계산하지 않습니다.
+값의 의미는 [과목 분류와 직무 데이터](contracts/analysis-data.md)를 따릅니다. 정적 조회 API는 원본을 읽고, 분석 엔진은 카탈로그에 반영한 분류를 사용합니다.
 
 - `/course-areas`는 `ids`, `track`, `area`, `q`, `page`, `pageSize`를 받습니다. `ids`는 쉼표로 구분한 과목 ID이며 학생이 들은 과목을 한 번에 조회할 때 씁니다. 없는 ID는 결과에서 빠집니다. `area`는 대표 영역(`primary`) 이름과 일치하는 과목만 찾습니다. 조건은 모두 만족해야 합니다.
 - `hasPractice`와 `evidence`의 `null`은 아직 정해지지 않았다는 뜻입니다. 회의용 후보 값(`practiceCandidates`)은 응답에 넣지 않습니다.

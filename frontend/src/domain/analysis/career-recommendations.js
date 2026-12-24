@@ -1,5 +1,6 @@
 import { JOBS, TRACKS, SKILLS } from "../engine.js";
 import { studentContext } from "../student-context.js";
+import { explorationUnits } from "./experience.js";
 export function careerTrackBasis(state) {
   const context = studentContext(state);
   if (context.enrolled)
@@ -8,6 +9,9 @@ export function careerTrackBasis(state) {
       label: "재학 트랙",
       stage: "enrolled",
     };
+  const units = explorationUnits(state);
+  if (units.length === 1 && TRACKS[units[0]].name === state.homeUnit?.trim())
+    return { tracks: units, label: "소속 학과·전공", stage: "exploration" };
   if (!context.firstYear)
     return { tracks: [], label: "재학 트랙 등록 필요", stage: "unconfirmed" };
   const selected = [
@@ -20,9 +24,7 @@ export function careerTrackBasis(state) {
   if (selected.length)
     return { tracks: selected, label: "관심 트랙", stage: "exploration" };
   return {
-    tracks: Object.entries(TRACKS)
-      .filter(([, t]) => !t.legacy && t.faculty === state.homeUnit)
-      .map(([id]) => id),
+    tracks: units,
     label: "소속 학부 탐색",
     stage: "exploration",
   };

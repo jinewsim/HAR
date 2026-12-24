@@ -1,0 +1,22 @@
+oldId,oldName,action,roleIds
+culture,문화콘텐츠 기획자,재선택,cp|writer|pub
+archive,지식정보·아카이브 전문가,재선택,lib|arc
+language,언어·교육 전문가,재선택,ko|en|tr|edu
+global,글로벌 비즈니스 담당자,재선택,sales|trade|log
+finance,금융·재무 분석가,재선택,invest|fin|acc|tax
+management,경영·마케팅 기획자,재선택,biz|mkt|hr|pr
+public,행정·정책 전문가,재선택,admin|policy
+urban,도시·부동산 기획자,재선택,city|traffic|estate|broker
+fashion,패션 디자이너·MD,재선택,fd|md
+visual,브랜드·영상 디자이너,재선택,visual|media|video|edit|anim
+spatial,공간·전시 디자이너,재선택,interior|vmd
+game,게임·실감미디어 개발자,재선택,game|xr
+electronics,전자·반도체 엔지니어,재선택,circuit|chip|fab
+robot,로봇·기계 설계 엔지니어,재선택,robot|mech
+industrial,산업·스마트제조 전문가,재선택,prod|quality|smart
+arts,예술 창작·공연 전문가,재선택,paint|dance|choreo
+entrepreneur,창업가·사업개발자,단일 후보,start
+data,데이터 분석가,단일 후보,data
+frontend,프론트엔드 개발자,단일 후보,front
+ai,AI 엔지니어,재선택,ml|ais
+product,서비스 기획자,단일 후보,product
