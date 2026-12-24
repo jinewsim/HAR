@@ -30,6 +30,7 @@ tasks.named('processResources') {
     from('../data/academic') { include 'general-rules.json'; into 'academic' }
     from('../data/academic/demo') { include '*.json'; into 'student-demo' }
     from('../data') { include 'advisor-catalog.json'; rename 'advisor-catalog.json', 'catalog.json' }
+    from('../data/analysis') { include 'course-areas.json', 'jobs.json', 'field-jobs.json'; into 'analysis' }
     from('../docs/api') { include 'openapi.json' }
 }
 

@@ -13,7 +13,7 @@
 
 | 테이블 | 역할 | 관계 |
 | --- | --- | --- |
-| `students` | 학생 프로필·설정(`job`, `track`, `secondaryTrack`, `trackScenario`, `checked`, `planning`) 및 낙관적 잠금 `revision` | 기준 테이블 (PK `student_id`) |
+| `students` | 학생 프로필·설정(`job`, `track`, `secondaryTrack`, `trackScenario`, `checked`, `planning`, `interests`) 및 낙관적 잠금 `revision` | 기준 테이블 (PK `student_id`) |
 | `student_accounts` | PBKDF2-HMAC-SHA256 비밀번호 해시, 로그인 실패 횟수·잠금 시각 | `students`와 1:0..1 |
 | `course_records` | 교과목 이수 기록·성적·이수 학기 | `students`와 1:N |
 | `point_entries` | 비교과 포인트(승인/대기) | `students`와 1:N |
@@ -26,11 +26,11 @@
 
 ### ② 학생 인증 및 기록 저장·복원 (`auth/`, `student/`)
 
-- **가상 학생 3명**: 단과대가 다른 `it`(학생 A), `business`(학생 B), `design`(학생 C) 시연 데이터 구성 (`data/academic/demo/*.json`).
+- **가상 학생 6명(1~4학년)**을 `data/academic/demo/*.json`에 구성했습니다. 1학년은 `freshman`(D, 트랙 탐색), 2학년은 `it`(A)·`business`(B)·`design`(C), 3학년은 `junior`(E), 4학년은 `senior`(F)입니다.
 - **세션 인증**: HttpOnly 세션 쿠키(30분 미사용 시 만료), 5회 연속 로그인 실패 시 60초 `429 LOGIN_THROTTLED`, 타 학생 경로 접근 시 `403 NOT_OWNER`.
 - **v3 완전 호환 저장**:
-  - **수정 허용 필드**: `records`, `pointEntries`, `activities`, `savedPlans`, `planning`(`activePlanId`로 대표 로드맵 지정), `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`
-  - **불변 프로필 보호**: `version`, `demo`, `name`, `semester`, `entryYear`, `entryType`, `expectedGraduation`, `homeUnit`, `enrollment`, `creditLimit`, `generalCredits`, `generalBreakdown`, `pointBaseline`, `graduationChecks`, `interests` 변조 시 `422 INVALID_STATE`
+  - **수정 허용 필드**: `records`, `pointEntries`, `activities`, `savedPlans`, `planning`(`activePlanId`로 대표 로드맵 지정), `interests`, `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`
+  - **불변 프로필 보호**: `version`, `demo`, `name`, `semester`, `entryYear`, `entryType`, `expectedGraduation`, `homeUnit`, `enrollment`, `creditLimit`, `generalCredits`, `generalBreakdown`, `pointBaseline`, `graduationChecks` 변조 시 `422 INVALID_STATE`
   - **무결성 검증**: 배열별 중복 `id` 차단, `planning.activePlanId`가 존재하지 않는 `savedPlans[].id`를 가리키면 `422 INVALID_STATE`, `savedPlans[].primary`는 v3 1트랙 ID 문자열 유지
   - **왕복 호환**: 저장 후 `GET /api/v1/students/{student}/records`로 복원한 `data.state`를 그대로 `POST /api/v1/advice`와 프론트 `validateState()`에 전달해도 정상 통과합니다.
 

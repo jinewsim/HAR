@@ -10,6 +10,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 class MySqlStudentTest {
+  static ObjectNode verifyStudents(StudentDatabase db, java.sql.Connection c)
+      throws java.sql.SQLException, java.io.IOException {
+    // Migration may precede the first server startup that seeds the additional students.
+    for (var id : DemoStudentStore.IDS) {
+      var student = db.find(c, id);
+      if (DemoStudentStore.LEGACY_IDS.contains(id)) assertNotNull(student, id);
+      if (student != null) assertTrue(student.state().path("semester").isIntegralNumber(), id);
+    }
+    return db.find(c, "it").state();
+  }
+
   @Test
   @EnabledIfEnvironmentVariable(named = "HAR_VERIFY_MYSQL", matches = "true")
   void verifyImportedRecordsAndRollBackTestWrites() {
@@ -18,8 +29,7 @@ class MySqlStudentTest {
       String key = "test-" + UUID.randomUUID().toString().substring(0, 16);
       db.transaction(c -> {
         try {
-          for (var id : DemoStudentStore.IDS) assertNotNull(db.find(c, id));
-          var state = db.find(c, "it").state();
+          var state = verifyStudents(db, c);
           db.insert(c, key, state, 0);
           ((ObjectNode) state.at("/records/0")).put("grade", "C+");
           ((ObjectNode) state.at("/pointEntries/0")).put("points", 101);

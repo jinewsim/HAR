@@ -92,7 +92,8 @@ class ApiContractTest {
   void allReadAndComputeEndpointsRespond() throws Exception {
     for (String route :
         new String[] {
-          "/health", "/catalog", "/tracks", "/tracks/vr", "/courses?track=vr", "/programs"
+          "/health", "/catalog", "/tracks", "/tracks/vr", "/courses?track=vr", "/programs",
+          "/course-areas", "/career-fields", "/career-jobs"
         }) mvc.perform(get("/api/v1" + route)).andExpect(status().isOk());
     for (String route : new String[] {"/analysis", "/roadmaps", "/graduation"})
       mvc.perform(post("/api/v1" + route).contentType(MediaType.APPLICATION_JSON).content(body()))

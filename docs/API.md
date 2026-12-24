@@ -4,19 +4,23 @@
 
 기본 주소: `http://127.0.0.1:8080/api/v1`. Vite 프록시 주소는 `http://127.0.0.1:5173/api/v1`입니다. `GET /api/openapi.json`으로 원본 명세를 읽을 수 있습니다.
 
-| 메서드 | 경로             | 동작                                 | React 사용                                         |
-| ------ | ---------------- | ------------------------------------ | -------------------------------------------------- |
-| GET    | /health          | 서비스·저장·외부 연결 상태           | 앱 시작 시 로컬 연결 확인                          |
-| GET    | /catalog         | 출처·직무·역량·분류·개수             | 독립 클라이언트용, 현재 화면은 번들 공개 자료 사용 |
-| GET    | /tracks          | 트랙·전공·학과 검색                  | 독립 클라이언트용                                  |
-| GET    | /tracks/{id}     | 원문 출처와 상세                     | 독립 클라이언트용                                  |
-| GET    | /courses         | 공식 교과 검색                       | 독립 클라이언트용                                  |
-| GET    | /programs        | 수집 시점 비교과 공고 32개           | 독립 클라이언트용                                  |
-| POST   | /analysis        | 현재 역량·GAP·평점·이수학점          | 통합 /advice로도 제공                              |
-| POST   | /roadmaps        | 학기별 두 전공 교과 추천             | 통합 /advice로도 제공                              |
-| POST   | /graduation      | 전공·교양·포인트 참고 현황           | 통합 /advice로도 제공                              |
-| POST   | /advice          | 분석·추천·졸업·포인트·예상 지표 묶음 | 상태 변경 시 사용                                  |
-| POST   | /imports/preview | 학교 내역 연결·경고·선택 초안        | 현재 검토창은 브라우저에서 계산                    |
+| 메서드 | 경로               | 동작                                 | React 사용                                         |
+| ------ | ------------------ | ------------------------------------ | -------------------------------------------------- |
+| GET    | /health            | 서비스·저장·외부 연결 상태           | 앱 시작 시 로컬 연결 확인                          |
+| GET    | /catalog           | 출처·직무·역량·분류·개수             | 독립 클라이언트용, 현재 화면은 번들 공개 자료 사용 |
+| GET    | /tracks            | 트랙·전공·학과 검색                  | 독립 클라이언트용                                  |
+| GET    | /tracks/{id}       | 원문 출처와 상세                     | 독립 클라이언트용                                  |
+| GET    | /courses           | 공식 교과 검색                       | 독립 클라이언트용                                  |
+| GET    | /programs          | 수집 시점 비교과 공고 32개           | 독립 클라이언트용                                  |
+| GET    | /course-areas      | 과목별 지식 영역 검색                | 아직 화면에 연결하지 않음                          |
+| GET    | /course-areas/{id} | 과목 하나의 지식 영역                | 아직 화면에 연결하지 않음                          |
+| GET    | /career-fields     | 관심 분야 10개와 연결된 직무 ID      | 아직 화면에 연결하지 않음                          |
+| GET    | /career-jobs       | 직무 87개, 분야별 조회               | 아직 화면에 연결하지 않음                          |
+| POST   | /analysis          | 현재 역량·GAP·평점·이수학점          | 통합 /advice로도 제공                              |
+| POST   | /roadmaps          | 학기별 두 전공 교과 추천             | 통합 /advice로도 제공                              |
+| POST   | /graduation        | 전공·교양·포인트 참고 현황           | 통합 /advice로도 제공                              |
+| POST   | /advice            | 분석·추천·졸업·포인트·예상 지표 묶음 | 상태 변경 시 사용                                  |
+| POST   | /imports/preview   | 학교 내역 연결·경고·선택 초안        | 현재 검토창은 브라우저에서 계산                    |
 
 ## 입력과 응답
 
@@ -26,20 +30,29 @@
 
 `/tracks`는 `q`, `college`, `kind`, `page`, `pageSize`를 받습니다. `/courses`는 `q`, `track`, `page`, `pageSize`를 받습니다. 페이지는 1부터, 기본 크기는 50, 최대 100입니다. 응답은 `items`, `page`, `pageSize`, `total`입니다. 일치 결과가 없으면 200과 빈 배열입니다. 없는 상세 트랙은 404입니다. `kind=트랙`은 기존 트랙 자료도 포함하므로 `legacy`를 확인합니다.
 
+### 과목 분류와 직무
+
+값의 의미는 [과목 분류와 직무 데이터](contracts/analysis-data.md)를 따릅니다. 서버는 `data/analysis/`의 파일을 읽기만 하고 계산하지 않습니다.
+
+- `/course-areas`는 `ids`, `track`, `area`, `q`, `page`, `pageSize`를 받습니다. `ids`는 쉼표로 구분한 과목 ID이며 학생이 들은 과목을 한 번에 조회할 때 씁니다. 없는 ID는 결과에서 빠집니다. `area`는 대표 영역(`primary`) 이름과 일치하는 과목만 찾습니다. 조건은 모두 만족해야 합니다.
+- `hasPractice`와 `evidence`의 `null`은 아직 정해지지 않았다는 뜻입니다. 회의용 후보 값(`practiceCandidates`)은 응답에 넣지 않습니다.
+- `/career-fields`의 `status`가 `proposed`면 분야 연결표가 아직 제안 단계입니다. `/career-jobs?field=web`은 그 분야의 직무만 반환합니다.
+- `/career-jobs`의 직무 ID는 `state.job`에 쓰는 직무 21개와 다른 목록입니다. 이 값을 `state.job`에 넣지 않습니다.
+
 ## 오류
 
 오류는 `{ "status": 422, "code": "INVALID_STATE", "message": "..." }` 형식입니다. 화면 분기는 `code`를 사용합니다.
 
-| 상태 | 코드·상황                                             |
-| ---- | ----------------------------------------------------- |
-| 400  | MALFORMED_JSON, INVALID_PAGINATION, INVALID_PARAMETER |
-| 403  | ORIGIN_DENIED, INVALID_HOST                           |
-| 404  | NOT_FOUND, TRACK_NOT_FOUND                            |
-| 405  | METHOD_NOT_ALLOWED                                    |
-| 413  | BODY_TOO_LARGE · 2MiB 초과                            |
-| 415  | UNSUPPORTED_MEDIA_TYPE · JSON 필요                    |
-| 422  | INVALID_STATE, INVALID_INPUT                          |
-| 500  | INTERNAL_ERROR                                        |
+| 상태 | 코드·상황                                                     |
+| ---- | ------------------------------------------------------------- |
+| 400  | MALFORMED_JSON, INVALID_PAGINATION, INVALID_PARAMETER         |
+| 403  | ORIGIN_DENIED, INVALID_HOST                                   |
+| 404  | NOT_FOUND, TRACK_NOT_FOUND, COURSE_NOT_FOUND, FIELD_NOT_FOUND |
+| 405  | METHOD_NOT_ALLOWED                                            |
+| 413  | BODY_TOO_LARGE · 2MiB 초과                                    |
+| 415  | UNSUPPORTED_MEDIA_TYPE · JSON 필요                            |
+| 422  | INVALID_STATE, INVALID_INPUT                                  |
+| 500  | INTERNAL_ERROR                                                |
 
 ## 인증·저장·외부 연동
 

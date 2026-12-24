@@ -1,0 +1,16 @@
+{
+  "status": "proposed",
+  "note": "앱의 관심 분야 10개와 직무 분류 11개를 잇는 제안. families는 분류 전체, jobs는 다른 분류에서 일부만 가져온 직무다. 한 직무가 여러 분야에 나올 수 있다.",
+  "fields": {
+    "data": { "families": [], "jobs": ["data", "db", "de", "econ"] },
+    "ai": { "families": [], "jobs": ["ml", "ais", "data", "robot", "car"] },
+    "web": { "families": ["소프트웨어·데이터"], "jobs": ["embedded"] },
+    "design": { "families": ["디자인·영상"], "jobs": ["fd", "md", "pattern", "style", "product"] },
+    "human": { "families": ["문화·기록"], "jobs": [] },
+    "business": { "families": ["경영·글로벌", "금융·경제", "공공·도시"], "jobs": ["md", "hotel", "food"] },
+    "engineering": { "families": ["전자·기계·제조"], "jobs": ["city", "traffic"] },
+    "arts": { "families": ["공연·창작"], "jobs": ["ae", "stage"] },
+    "global": { "families": ["언어·교육"], "jobs": ["trade", "sales"] },
+    "life": { "families": ["호텔·외식"], "jobs": ["hair", "make", "skin", "nail", "salon", "start"] }
+  }
+}

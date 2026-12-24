@@ -1,14 +1,14 @@
 {
   "_contract": {
     "contract": "api-responses",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "status": "draft",
     "owner": "서현",
     "consumers": [
       "상언"
     ],
-    "updated": "2026-12-19",
-    "description": "12/24 구현 완료된 세션 기반 로그인·학생 기록 API와 12/27 통합용 1순위 저장 확장(대표 로드맵·교외활동·공개 로드맵 계정 연동) 초안. 상언님 검토·승인 후 confirmed로 확정한다."
+    "updated": "2026-12-24",
+    "description": "PR #7의 세션 로그인·학생 기록·로드맵 저장에 PR #9의 전 학년 관심 분야(interests) 저장을 반영한 API 초안. 상언님 검토·승인 후 confirmed로 확정한다."
   },
   "conventions": {
     "baseUrl": "http://127.0.0.1:8094/api/v1",
@@ -16,16 +16,20 @@
     "success": "{ data, meta } 형식 (기존 API와 같음)",
     "error": "{ status, code, message } 형식 (기존 API와 같음)",
     "optimisticLock": "GET 응답의 revision을 POST 본문에 함께 전송, 불일치 시 409 STALE_RECORD",
+    "academicProfile": "안 A · 로그인 후 학업 프로필(semester, enrollment 등)은 보기 전용입니다. 변경 시 422 INVALID_STATE를 반환합니다. 1학년은 enrollment가 없습니다.",
     "demoStudents": [
       "it",
       "business",
-      "design"
+      "design",
+      "freshman",
+      "junior",
+      "senior"
     ]
   },
   "endpoints": [
     {
       "name": "login",
-      "stage": "implemented-12-24",
+      "stage": "implemented",
       "method": "POST",
       "path": "/auth/login",
       "auth": false,
@@ -69,7 +73,7 @@
     },
     {
       "name": "me",
-      "stage": "implemented-12-24",
+      "stage": "implemented",
       "method": "GET",
       "path": "/auth/me",
       "auth": true,
@@ -94,7 +98,7 @@
     },
     {
       "name": "logout",
-      "stage": "implemented-12-24",
+      "stage": "implemented",
       "method": "POST",
       "path": "/auth/logout",
       "auth": true,
@@ -120,7 +124,7 @@
     },
     {
       "name": "getStudentRecords",
-      "stage": "implemented-12-24",
+      "stage": "implemented",
       "method": "GET",
       "path": "/students/{student}/records",
       "auth": true,
@@ -142,7 +146,22 @@
               "track": "data",
               "secondaryTrack": "ai",
               "homeUnit": "컴퓨터공학부",
+              "enrollment": {
+                "primary": "data",
+                "secondary": "ai",
+                "source": "manual",
+                "confirmedAt": "2026-12-01T00:00:00Z"
+              },
+              "trackScenario": "enrolled",
               "creditLimit": 18,
+              "generalCredits": 0,
+              "generalBreakdown": {
+                "required": 0,
+                "elective": 0,
+                "free": 0,
+                "areas": 0
+              },
+              "pointBaseline": 0,
               "pointEntries": [
                 {
                   "id": "it-approved",
@@ -150,8 +169,17 @@
                   "term": "20261",
                   "points": 120,
                   "approved": true
+                },
+                {
+                  "id": "it-pending",
+                  "name": "학습 모임",
+                  "term": "20262",
+                  "points": 30,
+                  "approved": false
                 }
               ],
+              "graduationChecks": [],
+              "interests": [],
               "records": [
                 {
                   "id": "it-0",
@@ -161,22 +189,185 @@
                   "hours": 20,
                   "unit": "data",
                   "category": "전기"
+                },
+                {
+                  "id": "it-1",
+                  "course": "hsu-Y030003",
+                  "grade": "A",
+                  "semester": 2,
+                  "hours": 24,
+                  "unit": "ai",
+                  "category": "전선"
+                },
+                {
+                  "id": "it-2",
+                  "course": "hsu-V020002",
+                  "grade": "B+",
+                  "semester": 3,
+                  "hours": 28,
+                  "unit": "data",
+                  "category": "전선"
+                },
+                {
+                  "id": "it-gen-0",
+                  "course": "school-ea60",
+                  "grade": "A",
+                  "semester": 1,
+                  "hours": 0,
+                  "category": "교필"
+                },
+                {
+                  "id": "it-gen-1",
+                  "course": "school-ea61",
+                  "grade": "A+",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "교필"
+                },
+                {
+                  "id": "it-gen-2",
+                  "course": "school-ea62",
+                  "grade": "A",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "교필"
+                },
+                {
+                  "id": "it-gen-4",
+                  "course": "school-ea64",
+                  "grade": "B+",
+                  "semester": 2,
+                  "hours": 0,
+                  "category": "교필"
+                },
+                {
+                  "id": "it-gen-5",
+                  "course": "school-ea65",
+                  "grade": "A",
+                  "semester": 1,
+                  "hours": 0,
+                  "category": "선필교"
+                },
+                {
+                  "id": "it-gen-7",
+                  "course": "school-ea67",
+                  "grade": "A+",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "선필교"
+                },
+                {
+                  "id": "it-gen-8",
+                  "course": "school-ea68",
+                  "grade": "A+",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "선필교"
+                },
+                {
+                  "id": "it-gen-11",
+                  "course": "school-ea6b",
+                  "grade": "A+",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "자율"
+                },
+                {
+                  "id": "it-gen-13",
+                  "course": "school-ea6d",
+                  "grade": "A",
+                  "semester": 3,
+                  "hours": 0,
+                  "category": "자율"
                 }
               ],
               "activities": [],
               "savedPlans": [],
-              "checked": []
+              "checked": [],
+              "schoolCourses": [
+                {
+                  "id": "school-ea60",
+                  "code": "GEN0925",
+                  "name": "사고와 표현",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea61",
+                  "code": "REQ0311",
+                  "name": "영어커뮤니케이션(독해·작문)",
+                  "credits": 2,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea62",
+                  "code": "REQ0421",
+                  "name": "영어커뮤니케이션(청취·회화)",
+                  "credits": 2,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea64",
+                  "code": "GEN0924",
+                  "name": "한성 이마기난스",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea65",
+                  "code": "GEN0677",
+                  "name": "성찰을 위한 자기서사",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea67",
+                  "code": "GEN0404",
+                  "name": "돈의 흐름 이해하기",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea68",
+                  "code": "GEN0716",
+                  "name": "수학의 이해",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea6b",
+                  "code": "GEN0627",
+                  "name": "초급 일본어",
+                  "credits": 3,
+                  "source": "https://info.hansung.ac.kr/"
+                },
+                {
+                  "id": "school-ea6d",
+                  "code": "DEMO002",
+                  "name": "진로탐색 실습 (가상)",
+                  "credits": 2,
+                  "source": "https://info.hansung.ac.kr/"
+                }
+              ]
             },
             "graduation": "<POST /api/v1/advice 응답의 graduation 객체>",
             "points": "<POST /api/v1/advice 응답의 points 객체>",
             "policy": {
+              "semester": 4,
               "previous": {
-                "semester": 3,
-                "gpa": 3.85
+                "registeredCredits": 18,
+                "gradedCredits": 18,
+                "gradePoints": 76.0,
+                "gpa": 4.2222,
+                "hasF": false
               },
               "limit": {
-                "maximumCredits": 21,
-                "reason": "직전 학기 평점 기준"
+                "minimum": 6,
+                "base": 18,
+                "maximum": 21,
+                "bonus": 3,
+                "carry": 0,
+                "reason": "성적우수"
               }
             },
             "academicAudit": "<학번별 교양 졸업요건 및 미이수 필수교양 점검 객체>"
@@ -207,14 +398,14 @@
     },
     {
       "name": "saveStudentRecords",
-      "stage": "implemented-12-24",
+      "stage": "implemented",
       "method": "POST",
       "path": "/students/{student}/records",
       "auth": true,
-      "note": "현재(12/24)는 records와 pointEntries만 수정 가능. 12/27 통합 합의 후 job, track, secondaryTrack, checked, activities, savedPlans(대표 로드맵 포함)까지 저장 범위를 확장하는 것을 제안한다.",
+      "note": "PR #9부터 1학년을 포함한 전 학년이 interests를 저장할 수 있다. 최대 50개, 항목당 1~100 유니코드 코드 포인트를 허용한다. 공백 전용 항목과 공백 정규화 후 중복은 거부하고 원문을 저장한다. 기존 records, pointEntries, activities, savedPlans, planning(activePlanId로 대표 로드맵 지정), job, track, secondaryTrack, trackScenario, checked도 저장·복원한다. 반환된 data.state는 POST /api/v1/advice 및 프론트 validateState()와 호환된다.",
       "request": {
         "revision": 1,
-        "state": "<GET 응답의 state v3 객체에 변경 사항을 반영한 전체 객체>"
+        "state": "<GET 응답의 state v3 객체에 허용된 변경 사항을 반영한 전체 객체>"
       },
       "response": {
         "status": 200,
@@ -268,61 +459,108 @@
       ]
     }
   ],
-  "plannedExtensionsFor1227": {
-    "status": "proposal-pending-review",
-    "summary": "공모전 1순위(진로로드맵 구축 및 관리) 충족을 위해 기존 state v3 계약을 유지하면서 DB 저장 범위만 확장하는 제안. 상언·민주님 승인 후 구현한다.",
-    "stateMutableFieldsExtension": {
-      "currentlyMutable": [
-        "records",
-        "pointEntries"
+  "statePersistenceSpec": {
+    "status": "implemented-in-pr7",
+    "summary": "PR #7의 MySQL 7테이블 기반 state v3 저장 규격에 PR #9에서 interests 수정을 허용했다. 전 학년의 관심 분야를 기존 students.profile JSON에 저장하며 React validateState() 계약을 유지한다.",
+    "mutableFields": [
+      "interests",
+      "records",
+      "pointEntries",
+      "activities",
+      "savedPlans",
+      "planning",
+      "job",
+      "track",
+      "secondaryTrack",
+      "trackScenario",
+      "checked"
+    ],
+    "immutableFields": [
+      "version",
+      "demo",
+      "name",
+      "semester",
+      "entryYear",
+      "entryType",
+      "expectedGraduation",
+      "homeUnit",
+      "enrollment",
+      "creditLimit",
+      "generalCredits",
+      "generalBreakdown",
+      "pointBaseline",
+      "graduationChecks",
+      "schoolCourses"
+    ],
+    "activityTypes": [
+      "비교과",
+      "교외",
+      "상담",
+      "기타"
+    ],
+    "exampleActivity": {
+      "id": "act-01",
+      "name": "한성대 e-Advisor 경진대회",
+      "type": "교외",
+      "organization": "한성대학교",
+      "semester": 4,
+      "date": "2026-12-19",
+      "hours": 40,
+      "track": "all",
+      "skills": [
+        6,
+        12,
+        16,
+        10,
+        12
       ],
-      "proposedAdditionalMutable": [
-        "job",
-        "track",
-        "secondaryTrack",
-        "trackScenario",
-        "checked",
-        "activities",
-        "savedPlans"
-      ],
-      "remainsImmutable": [
-        "version",
-        "demo",
-        "name",
-        "entryYear",
-        "entryType",
-        "homeUnit",
-        "enrollment"
-      ],
-      "exampleActivity": {
-        "id": "act-01",
-        "type": "contest",
-        "title": "한성대 e-Advisor 경진대회",
-        "organization": "한성대학교",
-        "semester": 4,
-        "date": "2026-12-19",
-        "hours": 40,
-        "description": "백엔드·학사 DB 설계 및 API 구현"
+      "description": "백엔드·학사 DB 설계 및 API 구현"
+    },
+    "examplePlanning": {
+      "activePlanId": "plan-data-01",
+      "goal": "데이터 분석가 취업 준비",
+      "semesterGoals": {
+        "4": "전공 기초와 프로젝트 완성"
       },
-      "exampleSavedPlan": {
-        "id": "plan-data-01",
-        "title": "데이터 분석가 8학기 대표 로드맵",
-        "job": "data",
-        "primary": true,
-        "savedAt": "2026-12-19T16:00:00+09:00",
-        "terms": "<POST /api/v1/advice 응답의 roadmap.terms 형식>"
-      }
+      "tasks": [
+        {
+          "id": "task-01",
+          "name": "데이터 분석 공모전 참가",
+          "type": "교외",
+          "semester": 4,
+          "dueDate": "2026-12-24",
+          "note": "포트폴리오 프로젝트 반영"
+        }
+      ]
     },
-    "publicRoadmapsDbMigration": {
-      "targetEndpoints": [
-        "GET /api/v1/public-roadmaps",
-        "POST /api/v1/public-roadmaps",
-        "POST /api/v1/public-roadmaps/{id}/withdraw"
-      ],
-      "change": "기존 .local/public-roadmaps.json 파일 저장을 MySQL public_roadmaps 테이블로 이전하고, 로그인 세션 계정(studentId)으로 본인 공개·철회 권한을 검증한다. 공개 응답에는 성적·학번·개인 증빙을 포함하지 않는다."
+    "exampleSavedPlan": {
+      "id": "plan-data-01",
+      "label": "데이터 분석가 · 빅데이터",
+      "job": "data",
+      "track": "data",
+      "primary": "data",
+      "secondary": "ai",
+      "creditLimit": 18,
+      "readiness": 62,
+      "forecast": 88,
+      "totalCredits": 18,
+      "created": "2026-12-19T16:00:00Z",
+      "terms": "<POST /api/v1/advice 응답의 roadmap.terms 형식>"
     },
+    "primaryPlanRule": "savedPlans[].primary는 v3 계약대로 1트랙 ID 문자열(예: 'data')을 유지하며, 대표 로드맵 여부는 state.planning.activePlanId와 일치하는지(DB saved_roadmaps.is_primary)로 관리한다. activePlanId가 비어 있지 않으면 반드시 savedPlans[].id 중 하나여야 한다."
+  },
+  "publicRoadmapsDbSpec": {
+    "status": "implemented-in-pr7",
+    "targetEndpoints": [
+      "GET /api/v1/public-roadmaps",
+      "POST /api/v1/public-roadmaps",
+      "POST /api/v1/public-roadmaps/{id}/withdraw"
+    ],
+    "change": "student-demo 프로파일에서는 MySQL public_roadmaps 테이블에 영구 저장하고, POST 공개·철회 시 로그인 세션 계정(owner_student_id)으로 권한을 검증한다(401 LOGIN_REQUIRED / 403 PUBLIC_OWNER_DENIED / 409 PUBLIC_ID_CONFLICT). 기본 프로파일은 기존 파일 저장 + manageToken 하위 호환을 유지하며, GET 응답에는 소유자·토큰·개인정보를 포함하지 않는다."
+  },
+  "pendingTeamProposalFor1224": {
     "academicConstraintHandoffToRecommendation": {
-      "note": "12/24 회의에서 민주님과 합의 후 적용",
+      "note": "12/24 회의에서 민주님과 합의 후 RoadmapPlanner 연결 예정",
       "proposedFields": {
         "semester": 4,
         "maximumCredits": 15,

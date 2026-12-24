@@ -5,6 +5,7 @@ for (const args of [
   ["pipeline/sync-official.mjs"],
   [
     "--test",
+    "frontend/tests/analysis-data.test.mjs",
     "frontend/tests/engine.test.mjs",
     "frontend/tests/handoff.test.mjs",
     "frontend/tests/analysis.test.mjs",
@@ -14,6 +15,7 @@ for (const args of [
     "frontend/tests/student-context.test.mjs",
     "frontend/tests/recommendation-scope.test.mjs",
     "frontend/tests/career-recommendations.test.mjs",
+    "frontend/tests/recommendation-plan.test.mjs",
   ],
   ["pipeline/compile-catalog.mjs"],
   ["scripts/gradle.mjs", "test", "--console=plain"],
