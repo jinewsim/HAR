@@ -7,13 +7,14 @@ const { courses, areas } = JSON.parse(
   await read("data/analysis/course-areas.json"),
 );
 const courseAreas = {};
+const pendingAreas = {};
 for (const [id, course] of Object.entries(courses)) {
-  if (
-    course.status !== "classified" ||
-    (course.confidence === "low" && !course.reviewed)
-  )
-    continue;
-  courseAreas[id] = [course.primary, ...course.secondary];
+  if (course.status !== "classified") continue;
+  const target =
+    course.confidence === "low" && !course.reviewed
+      ? pendingAreas
+      : courseAreas;
+  target[id] = [course.primary, ...course.secondary];
 }
 const { jobs } = JSON.parse(await read("data/analysis/jobs.json"));
 const profiles = JSON.parse(
@@ -50,6 +51,7 @@ await writeFile(
   new URL("../frontend/src/data/official-data.js", import.meta.url),
   `export const OFFICIAL = ${JSON.stringify(data)};\n` +
     `export const COURSE_AREAS = ${JSON.stringify(courseAreas)};\n` +
+    `export const PENDING_AREAS = ${JSON.stringify(pendingAreas)};\n` +
     `export const CAREER_DATA = ${JSON.stringify({ roles, pathways, legacyRoles })};\n`,
 );
 console.log("Updated the generated official catalogue module.");

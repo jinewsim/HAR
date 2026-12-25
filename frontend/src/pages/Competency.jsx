@@ -8,9 +8,16 @@ import {
   roleExperience,
   roleOptions,
 } from "../domain/analysis/experience.js";
-import { COURSES, JOBS, TRACKS, courseMap } from "../domain/engine.js";
+import {
+  COURSES,
+  JOBS,
+  TRACKS,
+  courseMap,
+  semesterName,
+} from "../domain/engine.js";
+import { COURSE_AREAS } from "../data/official-data.js";
 
-function ExperiencePanel({ state, analysis, units, navigate }) {
+function ExperiencePanel({ state, analysis, units, navigate, terms }) {
   const [unit, setUnit] = useState("");
   const { related, other, candidates } = roleOptions(
     state,
@@ -26,7 +33,8 @@ function ExperiencePanel({ state, analysis, units, navigate }) {
   const role = [...related, ...other].find((item) => item.id === selected);
   const experience =
     analysis.experience ?? courseExperience(analysis.completed);
-  const report = roleExperience(experience, role);
+  const report = roleExperience(experience, role, terms);
+  const hasEvidence = Object.keys(experience.primary).length > 0;
   const activities = state.activities.filter((item) => item.type === tab);
   const courseName = (id) =>
     courseMap.get(id)?.name ??
@@ -142,32 +150,68 @@ function ExperiencePanel({ state, analysis, units, navigate }) {
               </ul>
             </>
           )}
-          {report && Object.keys(experience.primary).length > 0 && (
+          {report && (hasEvidence || report.held > 0) && (
             <>
-              <h3>
-                {report.rows.length}개 영역 중 {report.covered}개를 수업에서
-                경험했어요.
-              </h3>
+              {hasEvidence && report.total > 0 && (
+                <h3>
+                  {report.total}개 영역 중 {report.covered}개를 수업에서
+                  경험했어요.
+                </h3>
+              )}
+              {report.held > 0 && (
+                <p>판단 보류 {report.held}개 영역은 집계에서 제외했어요.</p>
+              )}
               <p>
                 고용24 직업 간 지식 중요도 상위 영역입니다.{" "}
                 {role.work24Match === "similar" &&
                   "유사 직업 자료를 참고했어요."}
               </p>
               <p>
-                이수 과목의 대표 영역은 ‘수강’, 함께 다룬 영역은 ‘접함’으로
-                표시합니다.
+                과목별 영역은 HAR에서 분류했어요. 대표 영역은 ‘이수’로 세고 보조
+                영역은 ‘접함’으로만 표시해요. 예정 과목은 현재 로드맵에서 이
+                영역을 주로 다루는 과목이에요. 실제 개설 여부는 학교에서 확인해
+                주세요.
               </p>
               <div className="grid-2">
                 {report.rows.map((row) => (
-                  <div className="har-gap" key={row.name}>
-                    <b>
+                  <details className="har-gap" key={role.id + row.name}>
+                    <summary>
                       {row.name} · {row.stage}
-                    </b>
-                    <p>
-                      {row.courses.map(courseName).join(" · ") ||
-                        "관련 수업 기록을 찾지 못했어요."}
-                    </p>
-                  </div>
+                      {row.next.length > 0 && " · 예정 과목 보기"}
+                    </summary>
+                    {row.stage === "미확인" && (
+                      <p>관련 이수 기록을 찾지 못했어요.</p>
+                    )}
+                    {[
+                      ...row.courses,
+                      ...row.pending,
+                      ...row.next.map((c) => c.id),
+                    ].map((id) => {
+                      const course = courseMap.get(id);
+                      const plan = row.next.find((c) => c.id === id);
+                      const basis = plan
+                        ? semesterName(plan.semester) + " 예정"
+                        : row.pending.includes(id)
+                          ? "분류 검토 중"
+                          : COURSE_AREAS[id]?.[0] === row.name
+                            ? "대표 영역"
+                            : "보조 영역";
+                      return (
+                        <p key={id}>
+                          {basis} · {courseName(id)} ({course?.code ?? id}){" "}
+                          {course?.source && (
+                            <a
+                              href={course.source}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              학교 자료
+                            </a>
+                          )}
+                        </p>
+                      );
+                    })}
+                  </details>
                 ))}
               </div>
             </>
@@ -183,7 +227,7 @@ function ExperiencePanel({ state, analysis, units, navigate }) {
               ))}
             </>
           )}
-          {!Object.keys(experience.primary).length && (
+          {!hasEvidence && (
             <p>
               분석 가능한 이수 과목이 없습니다. 이수·활동 기록에서 과목을 확인해
               주세요.
@@ -223,6 +267,7 @@ export default function Competency({
         state={state}
         units={units}
         analysis={advice.analysis}
+        terms={advice.roadmap?.terms}
         navigate={navigate}
       />
       <CareerRecommendations
