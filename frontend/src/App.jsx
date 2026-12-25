@@ -43,6 +43,7 @@ const NEW = {
   programs: Programs,
   competency: Competency,
   graduation: Graduation,
+  portfolio: Portfolio,
   tracks: Fields,
   track: TrackDetail,
   compare: Compare,
@@ -51,7 +52,6 @@ const NEW = {
 const OLD = {
   alltracks: TrackExplorer,
   replay: Replay,
-  portfolio: Portfolio,
   public: PublicRoadmaps,
   monitoring: Dashboard,
 };

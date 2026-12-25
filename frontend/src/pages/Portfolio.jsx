@@ -1,181 +1,479 @@
-import React from "react";
-import { COURSES, TRACKS, semesterName } from "../domain/engine.js";
+import React, { useEffect, useRef, useState } from "react";
+import { download } from "../components/Common.jsx";
+import Icon from "../components/Icon.jsx";
+import { Fold, useKeptOpen } from "../components/parts.jsx";
+import { Button, Hero, Progress, Row } from "../components/ui.jsx";
+import { FIELDS } from "../domain/engine.js";
+import { activePlan, planning } from "../domain/academic/academic-plan.js";
+import { studentContext } from "../domain/student-context.js";
+import { useKept } from "../state/useRoute.js";
+import { gpaText } from "../view/graduation-view.js";
 import {
-  planning,
-  activePlan,
   portfolioHtml,
-  reportPlanning,
-} from "../domain/academic/academic-plan.js";
-import { Heading, download, gpaText } from "../components/Common.jsx";
-export default function Portfolio({ state, update, advice }) {
-  const plan = activePlan(state),
-    p = reportPlanning(state, plan);
+  portfolioTitle,
+  printPortfolio,
+} from "../view/portfolio-document.js";
+import {
+  NOTHING,
+  activitiesOf,
+  courseGroups,
+  courseLine,
+  filledOf,
+  goalOf,
+  jobOf,
+  optionsFor,
+  opening,
+  portfolioOf,
+  reflectionOf,
+  validEmail,
+  withEmail,
+  withGoal,
+  withReflection,
+} from "../view/portfolio-view.js";
+import { restore } from "../view/records.js";
+import { savedDate } from "../view/saved-plans.js";
+import { fieldOf, trackLine } from "../view/student-view.js";
+import { josa } from "../view/job-view.js";
+import { FIELD_LINES } from "../view/track-guide.js";
+
+function Part({ name, children }) {
   return (
-    <>
-      <Heading
-        title="나의 학업·진로 포트폴리오"
-        description="대표 로드맵, 실제 교과·활동 성과와 다음 목표를 한 문서로 정리합니다."
-      >
-        <div className="har-actions">
-          <button
-            className="btn primary"
-            onClick={() =>
-              download(
-                portfolioHtml(state, advice, COURSES, TRACKS),
-                "HAR-학업진로-포트폴리오.html",
-                "text/html",
-              )
-            }
-          >
-            포트폴리오 HTML 저장
-          </button>
-          <button className="btn" onClick={() => window.print()}>
-            인쇄 / PDF 저장
-          </button>
-        </div>
-      </Heading>
-      <section className="card">
-        <h2>
-          {state.name} · {state.homeUnit}
-        </h2>
-        <p>
-          {state.entryYear}학년도 입학 · {advice.analysis.credits}학점 · 평균{" "}
-          {gpaText(advice.analysis.gpa)} · 비교과 {advice.points.total}pt
-        </p>
-        <h3>진로 목표</h3>
-        <p>{p.goal || "로드맵에서 진로 목표를 입력하세요."}</p>
-        <h3>대표 로드맵</h3>
-        <p>{plan?.label || "저장된 로드맵이 없습니다."}</p>
-        <p>
-          {TRACKS[plan?.primary || advice.roadmap.primary].name} +{" "}
-          {TRACKS[plan?.secondary || advice.roadmap.secondary].name}
-        </p>
-      </section>
-      <section className="card">
-        <h2>1~4학년의 목표와 계획</h2>
-        {Array.from({ length: 8 }, (_, i) => {
-          const sem = i + 1,
-            t = plan?.terms.find((t) => t.semester === sem);
-          return (
-            <div className="har-course-item" key={sem}>
-              <h3>{semesterName(sem)}</h3>
-              <p>{p.semesterGoals[sem] || "목표 미입력"}</p>
-              <p>
-                계획 교과:{" "}
-                {t?.courses
-                  .map((id) => COURSES.find((c) => c.id === id)?.name || id)
-                  .join(", ") || "없음"}
-              </p>
-              <p>
-                계획 활동:{" "}
-                {p.tasks
-                  .filter((t) => t.semester === sem)
-                  .map((t) => t.name)
-                  .join(", ") || "없음"}
-              </p>
-            </div>
-          );
-        })}
-      </section>
-      <section className="card">
-        <h2>교과 이수 성과</h2>
-        <div className="har-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>교과</th>
-                <th>학점</th>
-                <th>성적</th>
-                <th>학기</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.records.map((r) => (
-                <tr key={r.id}>
-                  <td>{COURSES.find((c) => c.id === r.course)?.name}</td>
-                  <td>{COURSES.find((c) => c.id === r.course)?.credits}</td>
-                  <td>{r.grade}</td>
-                  <td>{semesterName(r.semester)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="card">
-        <h2>비교과·교외·상담 활동</h2>
-        {state.activities.map((a) => (
-          <article className="har-course-item" key={a.id}>
-            <span className="pill">{a.type || "기타"}</span>
-            <h3>{a.name}</h3>
-            <p>
-              {a.organization} · {a.date} · {a.hours}시간
-            </p>
-            <p>{a.description || "성과 설명 미입력"}</p>
-            {a.evidenceUrl && (
-              <a href={a.evidenceUrl} target="_blank" rel="noreferrer">
-                증빙·결과물 확인
-              </a>
-            )}
-          </article>
-        ))}
-      </section>
-      <section className="card">
-        <h2>비교과 승인 포인트</h2>
-        <div className="har-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>활동</th>
-                <th>인정 학기</th>
-                <th>포인트</th>
-                <th>상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(state.pointEntries || []).map((a) => (
-                <tr key={a.id}>
-                  <td>{a.name}</td>
-                  <td>{a.term}</td>
-                  <td>{a.points}</td>
-                  <td>{a.approved ? "승인 확인" : "대기"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="card">
-        <h2>졸업요건 참고 현황</h2>
-        {advice.graduation.requirements.map((r) => (
-          <p key={r.id}>
-            {r.name}: {r.id === "gpa" ? gpaText(r.value) : r.value} / {r.target}{" "}
-            {r.unit}
-          </p>
-        ))}
-      </section>
-      <section className="card">
-        <h2>성찰과 다음 계획</h2>
-        <label className="field">
-          배운 점과 보완할 점
-          <textarea
-            rows="6"
-            maxLength="10000"
-            value={p.reflection}
-            onChange={(e) =>
-              update((s) => ({
-                ...s,
-                planning: { ...planning(s), reflection: e.target.value },
-              }))
-            }
-          />
-        </label>
-      </section>
-      <p className="notice">
-        HTML 저장과 PDF 인쇄에 계획·이수·활동·포인트·졸업 현황을 포함합니다.
-        개인 기록이 담긴 문서이므로 공유할 항목을 확인하세요. 학교 증명서나 최종
-        졸업 판정을 대신하지 않습니다.
+    <section className="h-year" aria-label={name}>
+      <p>
+        <b>{name}</b>
       </p>
-    </>
+      <div>{children}</div>
+    </section>
+  );
+}
+/* 아직 비어 있는 항목. 옆의 글자를 눌러 바로 채우러 간다. */
+function Blank({ title, text, action, onClick }) {
+  return (
+    <div className="h-row">
+      <span className="h-row-text">
+        <b>{title}</b>
+        <span>{text}</span>
+      </span>
+      {action && (
+        <button type="button" className="h-text-link" onClick={onClick}>
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
+/* 진로 목표와 돌아보기는 이 화면에서 바로 적는다. 적던 글은 다른 화면에 다녀와도 남는다. */
+function Written({ name, value, note, blank, prompt, max, onSave }) {
+  const [draft, setDraft] = useKept(`draft-${name}`, null),
+    box = useRef(null),
+    wasOpen = useRef(draft !== null),
+    open = draft !== null,
+    [title, rest] = opening(value);
+  useEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    const el = box.current?.querySelector(open ? "textarea" : "button");
+    el?.focus({ preventScroll: true });
+    if (open) el?.setSelectionRange(el.value.length, el.value.length);
+  }, [open]);
+  function save(e) {
+    e.preventDefault();
+    if (draft.trim() !== value) onSave(draft.trim());
+    setDraft(null);
+  }
+  return (
+    <Part name={name}>
+      <div ref={box}>
+        {open ? (
+          <form className="h-written" onSubmit={save}>
+            <label className="h-memo">
+              <span>{prompt}</span>
+              <textarea
+                rows={3}
+                maxLength={max}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <small>문서에 그대로 들어갑니다.</small>
+            </label>
+            <div className="h-form-end">
+              <Button
+                kind="primary"
+                type="submit"
+                disabled={!draft.trim() && !value}
+              >
+                저장하기
+              </Button>
+              <button
+                type="button"
+                className="h-plain"
+                onClick={() => setDraft(null)}
+              >
+                취소
+              </button>
+            </div>
+          </form>
+        ) : value ? (
+          <Row
+            title={title}
+            text={note || rest}
+            onClick={() => setDraft(value)}
+          />
+        ) : (
+          <Blank {...blank} onClick={() => setDraft("")} />
+        )}
+      </div>
+    </Part>
+  );
+}
+function Activities({ list, navigate }) {
+  const add = () => navigate("activity", { back: "portfolio" }),
+    edit = (a) => navigate("activity", { activity: a.id, back: "portfolio" });
+  return (
+    <Part name="활동">
+      {!list.length ? (
+        <Blank
+          title="활동과 배운 점"
+          text="공모전, 상담, 교외 활동을 남길 때."
+          action="활동 추가하기"
+          onClick={add}
+        />
+      ) : (
+        <>
+          {list.map((a) =>
+            a.learned ? (
+              <Row
+                key={a.id}
+                title={a.name}
+                text={opening(a.learned)[0]}
+                end={a.month}
+                onClick={() => edit(a)}
+              />
+            ) : (
+              <Blank
+                key={a.id}
+                title={a.name}
+                text={`${a.month}에 다녀온 활동입니다.`}
+                action="배운 점 적기"
+                onClick={() => edit(a)}
+              />
+            ),
+          )}
+          <button type="button" className="h-text-link h-add" onClick={add}>
+            활동 추가하기
+          </button>
+        </>
+      )}
+    </Part>
+  );
+}
+function Courses({ groups, grades, onConnect }) {
+  const [open, toggle] = useKeptOpen("courses");
+  return (
+    <Part name="교과">
+      {groups.map((g) => (
+        <Fold
+          key={g.key}
+          title={g.screen}
+          text={courseLine(g.rows)}
+          end={<span className="h-row-end">{g.credits}학점</span>}
+          open={open.includes(g.key)}
+          onToggle={() => toggle(g.key)}
+        >
+          <ul className="h-taken">
+            {g.rows.map((r) => (
+              <li key={r.key}>
+                <span>{r.name}</span>
+                <small>{r.when}</small>
+                {grades && <b>{r.grade}</b>}
+              </li>
+            ))}
+          </ul>
+        </Fold>
+      ))}
+      {!groups.length && (
+        <Blank
+          title="이수한 과목"
+          text="학교 기록을 가져오면 한 번에 담깁니다."
+          action={onConnect && "학교 기록 가져오기"}
+          onClick={onConnect}
+        />
+      )}
+    </Part>
+  );
+}
+/* 밖으로 보내는 문서라 개인 기록은 고른 것만 넣는다. */
+function Options({ items, options, setOptions, email }) {
+  return (
+    <section className="h-section">
+      <h2 className="h-heading">문서에 넣을 내용</h2>
+      <div className="h-options">
+        {items.map(([key, name]) => (
+          <label className="h-check" key={key}>
+            <input
+              type="checkbox"
+              checked={options[key]}
+              onChange={(e) =>
+                setOptions({ ...options, [key]: e.target.checked })
+              }
+            />
+            <i aria-hidden="true">
+              <Icon name="check" size={16} />
+            </i>
+            {name}
+          </label>
+        ))}
+        {options.email && (
+          <div className="h-mail">
+            <input
+              ref={email.input}
+              type="email"
+              autoComplete="email"
+              aria-label="문서에 적을 이메일"
+              aria-invalid={email.wrong || undefined}
+              placeholder="이메일 주소"
+              maxLength={254}
+              value={email.value}
+              onChange={(e) => email.onChange(e.target.value)}
+              onBlur={email.onBlur}
+            />
+            {email.wrong && (
+              <small className="h-bad" role="alert">
+                이메일 주소를 확인해 주세요.
+              </small>
+            )}
+          </div>
+        )}
+      </div>
+      <p className="h-aside-small h-gap-sm">
+        개인 기록이 담긴 문서입니다. 보내기 전에 확인해 주세요.
+      </p>
+    </section>
+  );
+}
+
+export default function Portfolio({ state, update, advice, navigate, notify }) {
+  const first = studentContext(state).firstYear,
+    [options, setOptions] = useKept("options", NOTHING),
+    [mail, setMail] = useKept("email", planning(state).email || ""),
+    [wrong, setWrong] = useState(false),
+    [printing, setPrinting] = useState(false),
+    input = useRef(null),
+    filled = filledOf(state, options),
+    plan = activePlan(state),
+    field = fieldOf(state),
+    groups = courseGroups(state),
+    gpa = options.grades && advice.analysis.gpa > 0,
+    address = mail.trim(),
+    connect = () => navigate("connect", { back: "portfolio" });
+  /* 저장한 글은 알림에서 한 번에 되돌린다. */
+  function write(name, change) {
+    const before = state;
+    update(change);
+    notify({
+      text: `${josa(name, "을", "를")} 저장했어요.`,
+      action: {
+        label: "되돌리기",
+        run: () =>
+          update((s) => restore(s, before, ["planning", "savedPlans"])),
+      },
+    });
+  }
+  function keepMail() {
+    if (address && !validEmail(address)) return setWrong(true);
+    if (address !== (planning(state).email || ""))
+      update((s) => withEmail(s, address));
+  }
+  /* 이메일을 넣기로 했는데 주소가 틀리면 빠뜨린 채 내보내지 않는다. */
+  function made() {
+    if (options.email && !validEmail(address)) {
+      setWrong(true);
+      input.current?.focus();
+      return null;
+    }
+    return portfolioOf(state, advice, options, address);
+  }
+  async function print() {
+    const doc = made();
+    if (!doc) return;
+    setPrinting(true);
+    try {
+      await printPortfolio(doc);
+    } catch {
+      notify({
+        text: "인쇄 창을 열지 못했습니다. 웹 문서로 저장해 주세요.",
+        bad: true,
+      });
+    }
+    setPrinting(false);
+  }
+  function save() {
+    const doc = made();
+    if (!doc) return;
+    download(
+      portfolioHtml(doc),
+      `${portfolioTitle(doc)}.html`,
+      "text/html;charset=utf-8",
+    );
+    notify({ text: "웹 문서로 저장했어요." });
+  }
+  return (
+    <Hero
+      title="내 포트폴리오"
+      description={
+        filled.empty
+          ? "기록을 옮기면 한 문서로 정리해 드릴게요."
+          : first
+            ? "1학년의 배움을 하나씩 담아 드릴게요."
+            : "쌓아 온 기록을 한 문서로 정리해 드릴게요."
+      }
+      grey={filled.empty}
+      actions={
+        filled.empty ? (
+          <Button kind="primary" onClick={connect}>
+            학교 기록 가져오기
+          </Button>
+        ) : (
+          <>
+            <Button kind="primary" onClick={print} disabled={printing}>
+              PDF로 저장하기
+            </Button>
+            <Button kind="secondary" onClick={save}>
+              웹 문서로 저장하기
+            </Button>
+          </>
+        )
+      }
+      aside={
+        <>
+          <p className="h-aside-label">채운 항목</p>
+          {filled.empty ? (
+            <h2 className="h-aside-title" data-flow-to="">
+              아직 비어 있어요
+            </h2>
+          ) : (
+            <>
+              <h2 className="h-number" data-flow-to="">
+                <b>{filled.done}</b>개
+                <span>
+                  {filled.done}/{filled.total}
+                </span>
+              </h2>
+              <Progress value={filled.done} total={filled.total} />
+              <p className="h-aside-text h-filled">{filled.text}</p>
+              <Options
+                items={optionsFor(state)}
+                options={options}
+                setOptions={setOptions}
+                email={{
+                  input,
+                  wrong,
+                  value: mail,
+                  onChange: (value) => {
+                    setWrong(false);
+                    setMail(value);
+                  },
+                  onBlur: keepMail,
+                }}
+              />
+            </>
+          )}
+        </>
+      }
+    >
+      <div className="h-lined h-years h-portfolio">
+        {first ? (
+          <Part name="관심 분야">
+            {field ? (
+              <Row
+                title={FIELDS[field].name}
+                text={FIELD_LINES[field]}
+                onClick={() => navigate("profile")}
+              />
+            ) : (
+              <Blank
+                title="관심이 가는 분야"
+                text="어떤 배움이 궁금한지 남길 때."
+                action="관심 분야 고르기"
+                onClick={() => navigate("profile")}
+              />
+            )}
+          </Part>
+        ) : (
+          <>
+            <Written
+              name="진로 목표"
+              value={goalOf(state)}
+              note={`목표 직무는 ${jobOf(state)}입니다.`}
+              blank={{
+                title: "졸업한 뒤의 모습",
+                text: "어떤 길을 가고 싶은지 남길 때.",
+                action: "진로 목표 적기",
+              }}
+              prompt="졸업한 뒤에 가고 싶은 길"
+              max={2000}
+              onSave={(text) => write("진로 목표", (s) => withGoal(s, text))}
+            />
+            <Part name="로드맵">
+              {plan ? (
+                <Row
+                  title={trackLine(state, plan)}
+                  text={savedDate(plan).replace(
+                    "저장했습니다.",
+                    "저장한 대표 로드맵입니다.",
+                  )}
+                  onClick={() => navigate("saved")}
+                />
+              ) : (
+                <Blank
+                  title="대표 로드맵"
+                  text="로드맵에서 저장하면 여기에 담깁니다."
+                  action="로드맵 보기"
+                  onClick={() => navigate("roadmap")}
+                />
+              )}
+            </Part>
+          </>
+        )}
+        <Activities list={activitiesOf(state, options)} navigate={navigate} />
+        <Written
+          name="돌아보기"
+          value={reflectionOf(state)}
+          blank={
+            first
+              ? {
+                  title: "1학년 돌아보기",
+                  text: "새로 알게 된 것과 궁금해진 것을 남길 때.",
+                  action: "돌아보기 적기",
+                }
+              : {
+                  title: "대학 생활 돌아보기",
+                  text: "배운 점과 더 배우고 싶은 것을 남길 때.",
+                  action: "돌아보기 적기",
+                }
+          }
+          prompt={
+            first
+              ? "1학년에 새로 알게 된 것과 궁금해진 것"
+              : "대학 생활에서 배운 점과 더 배우고 싶은 것"
+          }
+          max={10000}
+          onSave={(text) => write("돌아보기", (s) => withReflection(s, text))}
+        />
+        <Courses
+          groups={groups}
+          grades={options.grades}
+          onConnect={!filled.empty && connect}
+        />
+        {gpa && (
+          <Part name="성적">
+            <Row
+              title={`평균 평점 ${gpaText(advice.analysis.gpa)}`}
+              text="과목별 성적은 교과 내용 옆에 함께 적습니다."
+            />
+          </Part>
+        )}
+      </div>
+    </Hero>
   );
 }

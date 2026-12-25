@@ -2546,6 +2546,119 @@ textarea.h-input {
   color: var(--text-2);
 }
 
+/* ---------- 포트폴리오 ---------- */
+.h-portfolio {
+  margin-top: 40px;
+}
+.h-portfolio .h-year > p {
+  color: var(--text);
+}
+/* 긴 글은 두 줄까지만 보이고, 누르면 모두 보인다. */
+.h-portfolio .h-row-text > * {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.h-portfolio .h-row-end,
+.h-taken small {
+  font-size: 15px;
+  font-weight: 400;
+}
+.h-portfolio .h-fold-row {
+  border: 0;
+}
+.h-portfolio .h-row {
+  border: 0;
+}
+.h-portfolio .h-text-link {
+  flex: none;
+}
+.h-portfolio .h-row:has(> .h-text-link) {
+  padding-right: 0;
+}
+.h-portfolio .h-add {
+  margin: 4px 0 20px;
+  line-height: 24px;
+}
+.h-written .h-memo {
+  margin-top: 12px;
+}
+.h-written .h-form-end {
+  margin: 16px 0 20px;
+}
+.h-taken {
+  margin: 0;
+  padding: 0 0 16px 16px;
+  list-style: none;
+}
+.h-taken li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 34px 6px 0;
+}
+.h-taken span {
+  flex: 1;
+  min-width: 0;
+}
+.h-taken small {
+  color: var(--text-2);
+}
+.h-taken b {
+  width: 28px;
+  text-align: right;
+}
+.h-progress + .h-filled {
+  margin-top: 12px;
+}
+.h-filled + .h-section {
+  margin-top: 72px;
+}
+.h-options {
+  padding: 16px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+}
+.h-options .h-check {
+  margin: 0;
+}
+.h-options .h-check + .h-check {
+  margin-top: 20px;
+}
+.h-mail {
+  margin: 4px 0 0 36px;
+}
+.h-mail input {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--field);
+  background: none;
+  color: var(--text);
+}
+.h-mail input:focus {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+  outline: 0;
+}
+.h-mail input[aria-invalid] {
+  border-color: var(--danger-fill);
+}
+.h-mail input::placeholder {
+  color: var(--text-3);
+}
+.h-mail small {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+
 /* ---------- 상세 메뉴와 눌러서 바꾸는 이름 ---------- */
 .h-sr {
   position: absolute;
@@ -3773,6 +3886,15 @@ textarea.h-input {
 }
 /* 휴대폰 폭에서는 학기를 접어 화면 이름이 한 줄에 들어가게 한다. 학기는 프로필을 열면 보인다. */
 @media (max-width: 560px) {
+  /* 항목 이름을 위로 올려 글이 화면 폭을 모두 쓰게 한다. */
+  .h-portfolio .h-year {
+    display: block;
+  }
+  .h-portfolio .h-year > p {
+    padding: 14px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+  }
   .h-me small {
     display: none;
   }

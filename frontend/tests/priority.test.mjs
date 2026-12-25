@@ -1,14 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  defaultState,
-  validateState,
-  COURSES,
-  TRACKS,
-  analyze,
-  recommend,
-  projected,
-} from "../src/domain/engine.js";
+import { defaultState, validateState } from "../src/domain/engine.js";
 import {
   planning,
   validPlanning,
@@ -16,10 +8,8 @@ import {
   activePlan,
   reportPlanning,
   semesterProgress,
-  portfolioHtml,
   activityWeights,
 } from "../src/domain/academic/academic-plan.js";
-import { pointStats, graduationStats } from "../src/domain/academic/academic.js";
 const task = (extra = {}) => ({
   id: "task1",
   name: "합성 활동 계획",
@@ -117,26 +107,6 @@ test("saved baseline goals and activities do not shift with draft edits", () => 
   assert.equal(activePlan(s).id, "saved");
   assert.equal(reportPlanning(s, plan).goal, "저장한 목표");
   assert.equal(semesterProgress(s, plan, 4).tasks.length, 1);
-});
-test("portfolio exports eight semesters, real records and escaped personal text", () => {
-  const s = state();
-  s.name = "<script>alert(1)</script>";
-  s.planning.goal = "<img src=x onerror=alert(1)>";
-  const roadmap = recommend(s),
-    analysis = analyze(s),
-    advice = {
-      roadmap,
-      analysis,
-      points: pointStats(s),
-      graduation: graduationStats(s, roadmap),
-      projection: projected(s, roadmap),
-    };
-  const html = portfolioHtml(s, advice, COURSES, TRACKS);
-  assert.ok(html.includes("4학년 2학기"));
-  assert.ok(html.includes("교과 이수 내역"));
-  assert.ok(html.includes("&lt;script&gt;"));
-  assert.ok(!html.includes("<script>"));
-  assert.ok(!html.includes("<img src=x"));
 });
 test("activity contributions keep five bounded dimensions and do not invent unknown fields", () => {
   assert.deepEqual(

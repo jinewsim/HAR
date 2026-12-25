@@ -17,6 +17,7 @@ for (const args of [
     "frontend/tests/student-view.test.mjs",
     "frontend/tests/job-view.test.mjs",
     "frontend/tests/explore-view.test.mjs",
+    "frontend/tests/portfolio.test.mjs",
     "frontend/tests/route.test.mjs",
     "frontend/tests/track-options.test.mjs",
     "frontend/tests/recommendation-scope.test.mjs",

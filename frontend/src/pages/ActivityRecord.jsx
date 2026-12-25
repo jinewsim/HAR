@@ -137,7 +137,7 @@ function Form({ state, update, leave, notify, activity, task, draft, back }) {
       ...s,
       activities: s.activities.filter((a) => a.id !== activity.id),
     }));
-    leave("records", { tab: "activities" });
+    leave(back || "records", { tab: "activities" });
     notify({
       text: `${activity.name}, 기록을 지웠어요.`,
       action: {
