@@ -241,7 +241,6 @@
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
-.rd-more,
 .rd-add {
   display: flex;
   align-items: center;
@@ -254,12 +253,28 @@
   font-size: 13px;
   font-weight: 700;
 }
-.rd-more {
-  padding-left: 12px;
-}
 .rd-add {
   margin: 4px 0;
   color: var(--text-brand);
+}
+.rd-left {
+  height: auto;
+  min-height: 32px;
+  padding: 6px 4px 6px 12px;
+  line-height: 20px;
+  text-align: left;
+  word-break: keep-all;
+}
+.rd-left svg {
+  flex: none;
+}
+.rd-guide {
+  padding: 8px 8px 8px 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+  word-break: keep-all;
 }
 @media (hover: hover) {
   .rd-band:hover,
@@ -269,9 +284,6 @@
   }
   .rd-stick-lab button:hover {
     color: var(--text-brand);
-  }
-  .rd-more:hover {
-    color: var(--text);
   }
   .rd-add:hover {
     text-decoration: underline;
@@ -287,7 +299,7 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 56px;
+  min-height: 56px;
   overflow: hidden;
   border-radius: 4px;
   background: #fff;
@@ -307,7 +319,7 @@
       0 6px 16px #05163d14;
   }
 }
-.rd-item > *,
+.rd-deco,
 .rd-deco > * {
   position: absolute;
   pointer-events: none;
@@ -350,9 +362,9 @@
 }
 .rd-bar {
   top: 8px;
+  bottom: 8px;
   left: 8px;
   width: 4px;
-  height: 40px;
   border-radius: 2px;
   background: var(--c);
   opacity: 0.6;
@@ -360,16 +372,16 @@
 .rd-melt {
   top: 0;
   right: 8px;
+  bottom: 0;
   left: 8px;
-  height: 56px;
   overflow: hidden;
 }
 .rd-melt i {
   position: absolute;
   top: 8px;
   right: 0;
+  bottom: 8px;
   width: 152px;
-  height: 40px;
   border-radius: 0 3px 3px 0;
   background: linear-gradient(
     90deg,
@@ -396,17 +408,21 @@
   mask: linear-gradient(90deg, transparent 60%, #000 92%);
 }
 .rd-tx {
-  top: 8px;
-  right: 8px;
-  left: 20px;
-}
-.rd-nm {
+  position: relative;
   display: block;
+  padding: 8px 8px 8px 20px;
+  pointer-events: none;
+}
+/* 긴 이름은 두 줄까지 보여 주고 칸의 높이를 늘린다. */
+.rd-nm {
+  display: -webkit-box;
   overflow: hidden;
   font-weight: 700;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .rd-dt {
   display: flex;
@@ -612,13 +628,16 @@
 .rd-branch button span {
   position: absolute;
   top: 64px;
+  display: -webkit-box;
   max-width: 28%;
   overflow: hidden;
   color: var(--text-2);
   font-size: 14px;
-  line-height: 22px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .rd-branch button .rd-stop-0 {
   left: 12px;

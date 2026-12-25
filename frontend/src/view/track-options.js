@@ -43,6 +43,25 @@ function near(from, second, not, max = 5) {
     .slice(0, max)
     .map((x) => option(x.id, x.count, "공통 과목"));
 }
+/* 트랙 비교에서 나란히 볼 만한 트랙. 겹치는 과목이 많은 트랙과 같은 분야의 다른 학부 트랙을 번갈아 놓는다. */
+export function nearTracks(from) {
+  const ids = Object.keys(TRACKS).filter(
+      (id) => id !== from && usable(id, true, from) && !TRACKS[id].secondOnly,
+    ),
+    deep = near(from, true, "", 4)
+      .map((o) => o.value)
+      .filter((id) => ids.includes(id)),
+    wide = ids.filter(
+      (id) =>
+        TRACKS[id].field === TRACKS[from].field &&
+        TRACKS[id].kind === "트랙" &&
+        !deep.includes(id),
+    ),
+    rest = ids.filter((id) => TRACKS[id].college === TRACKS[from].college),
+    out = [];
+  for (let i = 0; i < 4; i++) out.push(deep[i], wide[i]);
+  return [...new Set([...out, ...rest])].filter(Boolean).slice(0, 5);
+}
 function recorded(records) {
   const counts = {};
   for (const r of records || [])

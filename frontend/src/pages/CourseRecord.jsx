@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
+import { useKept } from "../state/useRoute.js";
 import CourseSearch from "../components/CourseSearch.jsx";
 import Select from "../components/Select.jsx";
-import { BigField, Choice, FormRow } from "../components/Form.jsx";
+import { BigField, Choice, FormRow, Missing } from "../components/Form.jsx";
 import { Button, Hero, Row } from "../components/ui.jsx";
 import {
   TRACKS,
@@ -48,10 +49,10 @@ function filled(course, state) {
     category: major ? categoryIn(course, unit) || "전선" : "",
   };
 }
-function Form({ state, update, advice, navigate, notify, record }) {
+function Form({ state, update, advice, navigate, leave, notify, record }) {
   const known = record && courseMap.get(record.course),
     c = studentContext(state),
-    [form, setForm] = useState(() =>
+    [form, setForm] = useKept(`form-${record?.id || "new"}`, () =>
       record
         ? {
             ...BLANK,
@@ -68,7 +69,7 @@ function Form({ state, update, advice, navigate, notify, record }) {
         : { ...BLANK, semester: state.semester },
     ),
     [error, setError] = useState(""),
-    [saved, setSaved] = useState(0),
+    [saved, setSaved] = useKept("saved", 0),
     [pulse, setPulse] = useState(0),
     input = useRef(null),
     set = (values) => {
@@ -177,7 +178,7 @@ function Form({ state, update, advice, navigate, notify, record }) {
       },
     });
     if (record) {
-      navigate("records", { tab: "courses" });
+      leave("records", { tab: "courses" });
       return;
     }
     // 여러 과목을 이어서 적을 수 있게 이 화면에 머문다. 저장한 과목은 오른쪽에 모인다.
@@ -192,7 +193,7 @@ function Form({ state, update, advice, navigate, notify, record }) {
       ...s,
       records: s.records.filter((r) => r.id !== record.id),
     }));
-    navigate("records", { tab: "courses" });
+    leave("records", { tab: "courses" });
     notify({
       text: `${known?.name || "과목"}, 기록을 지웠어요.`,
       action: {
@@ -409,7 +410,7 @@ function Form({ state, update, advice, navigate, notify, record }) {
             type="button"
             className="h-plain"
             onClick={() =>
-              navigate("records", { tab: "courses", saved: saved > 0 })
+              leave("records", { tab: "courses", saved: saved > 0 })
             }
           >
             {saved > 0 ? "마치기" : "취소"}
@@ -423,6 +424,15 @@ function Form({ state, update, advice, navigate, notify, record }) {
               기록 지우기
             </button>
           )}
+          <Missing
+            items={[
+              !ready && (direct ? "과목 이름" : "과목"),
+              !form.grade && "성적",
+              ready && needsUnit && "인정 트랙",
+              (ready || direct) && !form.category && "이수 구분",
+              direct && !form.credits && "학점",
+            ]}
+          />
           {error && !direct && (
             <small className="h-bad" role="alert">
               {error}

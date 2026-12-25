@@ -1,6 +1,7 @@
 import React from "react";
 import Icon from "../components/Icon.jsx";
 import {
+  AsideLink,
   Button,
   Hero,
   Progress,
@@ -22,6 +23,7 @@ import {
   pairName,
   remainingRequirements,
   stepsFor,
+  trackLine,
   trackPairs,
   withField,
   withRo,
@@ -42,7 +44,7 @@ const HEADS = {
     action: ["로드맵 보기", "roadmap"],
   },
   3: {
-    title: ["아직 배우지 않은 영역을", "함께 채워 볼까요?"],
+    title: ["목표로 이어지는 길을", "함께 채워 볼까요?"],
     description:
       "지나온 학기를 돌아보고 이번 학기에 필요한 과목을 알려 드릴게요.",
     action: ["로드맵 보기", "roadmap"],
@@ -127,7 +129,17 @@ function FirstYear({ state, update, navigate, notify }) {
             <Button onClick={() => navigate("compare")}>트랙 비교하기</Button>
             <span className="h-interest">
               <span>관심 분야</span>
-              <b>{FIELDS[field].name}</b>
+              <b>
+                <button
+                  type="button"
+                  className="h-title-link"
+                  aria-label={`관심 분야 ${FIELDS[field].name}, 바꾸러 가기`}
+                  onClick={() => navigate("tracks")}
+                >
+                  {FIELDS[field].name}
+                  <Icon name="right" />
+                </button>
+              </b>
               언제든 변경할 수 있습니다.
             </span>
           </>
@@ -290,35 +302,27 @@ function FirstHome({ navigate, state }) {
     </>
   );
 }
-function Tracks({ state, flow }) {
-  const c = studentContext(state);
-  if (!c.enrolled)
-    return (
-      <div className="h-no-track">
-        <p className="h-aside-label">재학 트랙</p>
-        <h2 className="h-aside-title" {...(flow ? { "data-flow-to": "" } : {})}>
-          아직 비어 있어요
+/* 재학 트랙을 등록하기 전에는 로드맵을 그린 트랙을 '예상 트랙'으로 보여 준다. */
+function Tracks({ state, plan }) {
+  const c = studentContext(state),
+    { primary, secondary } = c.enrolled ? c : plan;
+  return (
+    <>
+      {!c.enrolled && <p className="h-aside-label">예상 트랙</p>}
+      {[...new Set([primary, secondary])].map((id) => (
+        <h2 key={id} className="h-aside-title h-md" data-flow-to="">
+          {TRACKS[id].name}
         </h2>
-      </div>
-    );
-  return [c.primary, c.secondary].map((id) => (
-    <h2
-      key={id}
-      className="h-aside-title h-md"
-      {...(flow ? { "data-flow-to": "" } : {})}
-    >
-      {TRACKS[id].name}
-    </h2>
-  ));
+      ))}
+    </>
+  );
 }
 function Main({ state, advice, navigate }) {
   const year = yearOf(state),
     head = HEADS[year],
     c = studentContext(state),
     credits = creditsOf(advice),
-    names = c.enrolled
-      ? `${TRACKS[c.primary].name} + ${TRACKS[c.secondary].name}`
-      : "재학 트랙을 등록하면 함께 보여 드릴게요.",
+    names = trackLine(state, c.enrolled ? c : advice.roadmap),
     { courses, program } = currentSuggestions(state, advice);
   const rows =
     year === 4
@@ -367,18 +371,30 @@ function Main({ state, advice, navigate }) {
         aside={
           year === 2 ? (
             <div className="h-two">
-              <Tracks state={state} flow />
+              <Tracks state={state} plan={advice.roadmap} />
               <Credits value={credits.earned} target={credits.target} />
               <p className="h-aside-text h-job">
-                목표 직무 <b>{jobName(state)}</b>
+                목표 직무{" "}
+                <button
+                  type="button"
+                  className="h-title-link"
+                  aria-label={`목표 직무 ${jobName(state)}, 바꾸러 가기`}
+                  onClick={() => navigate("goal", { back: "home" })}
+                >
+                  <b>{jobName(state)}</b>
+                  <Icon name="right" />
+                </button>
               </p>
             </div>
           ) : year === 3 ? (
             <>
               <p className="h-aside-label">목표 직무</p>
-              <h2 className="h-aside-title h-xl" data-flow-to="">
+              <AsideLink
+                label={`목표 직무 ${jobName(state)}, 바꾸러 가기`}
+                onClick={() => navigate("goal", { back: "home" })}
+              >
                 {jobName(state)}
-              </h2>
+              </AsideLink>
               <p className="h-aside-text">{names}</p>
               <div className="h-gap" />
               <Credits value={credits.earned} target={credits.target} />
@@ -388,7 +404,14 @@ function Main({ state, advice, navigate }) {
               <p className="h-aside-label">졸업까지</p>
               <Credits value={credits.earned} target={credits.target} flow />
               <p className="h-aside-label h-gap-lg">목표 직무</p>
-              <h2 className="h-aside-title h-md">{jobName(state)}</h2>
+              <AsideLink
+                size="h-md"
+                flow={false}
+                label={`목표 직무 ${jobName(state)}, 바꾸러 가기`}
+                onClick={() => navigate("goal", { back: "home" })}
+              >
+                {jobName(state)}
+              </AsideLink>
               <p className="h-aside-text">{names}</p>
             </>
           )
@@ -411,7 +434,7 @@ function Main({ state, advice, navigate }) {
             <p className="h-foot">
               {c.compare
                 ? "비교 중인 트랙 조합에 맞춘 추천입니다."
-                : "재학 트랙을 등록하기 전이라 목표 직무에 맞춘 추천입니다."}{" "}
+                : "재학 트랙을 등록하기 전이라 목표 직무에 맞춘 예상 트랙으로 추천합니다."}{" "}
               <button
                 type="button"
                 className="h-link"

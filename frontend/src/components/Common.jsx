@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useLayer } from "../state/useRoute.js";
 import { TRACKS, SKILLS } from "../domain/engine.js";
 export function Heading({ title, description, children }) {
   return (
@@ -46,6 +47,7 @@ export function TrackSelect({ value, onChange, allowAuto = true, label }) {
 }
 export function Modal({ title, children, onClose, wide = false }) {
   const panel = useRef(null);
+  useLayer(true, onClose);
   useEffect(() => {
     const previous = document.activeElement,
       overflow = document.body.style.overflow;

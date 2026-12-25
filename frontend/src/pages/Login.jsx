@@ -37,7 +37,7 @@ export default function Login({ session, navigate }) {
     setError("");
     try {
       await session.login(id, password);
-      navigate("home");
+      navigate("home", null, { replace: true });
     } catch (problem) {
       setBusy(false);
       setPassword("");

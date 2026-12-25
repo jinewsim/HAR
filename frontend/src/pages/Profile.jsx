@@ -58,7 +58,7 @@ function ReadOnly({ state, session, onLogout }) {
                       ["제1트랙", TRACKS[c.primary].name],
                       ["제2트랙", TRACKS[c.secondary].name],
                     ]
-                  : [["트랙", "아직 등록하지 않았습니다."]]
+                  : [["트랙", "아직 비어 있어요"]]
             }
           />
           <section className="h-section">
@@ -92,21 +92,22 @@ function ReadOnly({ state, session, onLogout }) {
   );
 }
 
+const formOf = (state) => ({
+  name: state.name,
+  entryYear: String(state.entryYear),
+  semester: state.semester,
+  entryType: state.entryType,
+  homeUnit: state.homeUnit || "",
+  graduation: state.expectedGraduation || "",
+  credits: String(state.generalCredits),
+  primary: state.enrollment?.primary || "",
+  secondary: state.enrollment?.secondary || "",
+  field: fieldOf(state) || "",
+});
 function Editor({ state, update, navigate, notify }) {
   const file = useRef(null),
     name = useRef(null),
-    [form, setForm] = useState({
-      name: state.name,
-      entryYear: String(state.entryYear),
-      semester: state.semester,
-      entryType: state.entryType,
-      homeUnit: state.homeUnit || "",
-      graduation: state.expectedGraduation || "",
-      credits: String(state.generalCredits),
-      primary: state.enrollment?.primary || "",
-      secondary: state.enrollment?.secondary || "",
-      field: fieldOf(state) || "",
-    }),
+    [form, setForm] = useState(() => formOf(state)),
     [error, setError] = useState(null),
     [reset, setReset] = useState(false),
     set = (key) => (value) => {
@@ -116,6 +117,13 @@ function Editor({ state, update, navigate, notify }) {
     typed = (key) => (e) => set(key)(e.target.value),
     first = form.semester <= 2,
     both = form.primary && form.secondary,
+    now = formOf(state),
+    // 화면에 없는 칸은 세지 않는다. 1학년에게는 트랙이, 2학년부터는 관심 분야가 보이지 않는다.
+    changed = Object.keys(now).some(
+      (key) =>
+        !(first ? ["primary", "secondary"] : ["field"]).includes(key) &&
+        String(form[key]).trim() !== String(now[key]).trim(),
+    ),
     tracks = (second) =>
       trackGroups({
         second,
@@ -414,7 +422,7 @@ function Editor({ state, update, navigate, notify }) {
         </FormRow>
         <FormRow
           label="기록에 없는 학점"
-          hint="기록에 이미 있는 학점은 빼고 적어주세요."
+          hint="편입할 때 인정받은 학점처럼 과목으로 기록하지 않은 학점만 적어 주세요."
           as="label"
         >
           <input
@@ -429,9 +437,10 @@ function Editor({ state, update, navigate, notify }) {
           학점
         </FormRow>
         <div className="h-form-end">
-          <Button kind="primary" type="submit">
+          <Button kind="primary" type="submit" disabled={!changed}>
             저장하기
           </Button>
+          {!changed && <small role="status">바꾼 내용이 없습니다.</small>}
           {error && error.key !== "name" && (
             <small className="h-bad" role="alert">
               {error.text}
@@ -481,7 +490,7 @@ export default function Profile({ session, navigate, ...props }) {
       session={session}
       onLogout={() => {
         session.logout();
-        navigate("login");
+        navigate("login", null, { replace: true });
       }}
     />
   ) : (

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Spring, clamp, mix } from "../view/spring.js";
 import Flow from "./Flow.jsx";
+import { useLayer } from "../state/useRoute.js";
 import Icon from "./Icon.jsx";
 
 export function Button({ kind = "outline", className = "", ...props }) {
@@ -61,9 +62,17 @@ export function Hero({
   );
 }
 
-export function Progress({ value, total, delay = 0 }) {
+/* 진한 막대는 이수, 옅은 막대(planned)는 로드맵에 있는 만큼이다. */
+export function Progress({ value, total, planned = 0, delay = 0 }) {
   return (
     <div className="h-progress" aria-hidden="true">
+      {planned > 0 && (
+        <u
+          style={{
+            width: `${clamp(total ? (value + planned) / total : 0) * 100}%`,
+          }}
+        />
+      )}
       <i
         style={{
           width: `${clamp(total ? value / total : 0) * 100}%`,
@@ -104,6 +113,32 @@ export function TrackLabel({ tone, children }) {
     <span className="h-track-label" style={toneStyle(tone)}>
       {children}
     </span>
+  );
+}
+
+/* 흐름이 닿는 이름. 누르면 그것을 바꾸는 화면으로 간다. */
+export function AsideLink({
+  size = "h-xl",
+  flow = true,
+  label,
+  onClick,
+  children,
+}) {
+  return (
+    <h2
+      className={`h-aside-title ${size}`}
+      {...(flow ? { "data-flow-to": "" } : {})}
+    >
+      <button
+        type="button"
+        className="h-title-link"
+        aria-label={label}
+        onClick={onClick}
+      >
+        {children}
+        <Icon name="right" />
+      </button>
+    </h2>
   );
 }
 
@@ -255,6 +290,7 @@ export function Toast({ toast, onClose }) {
 /* 뒤를 어둡게 하고 답을 기다리는 창. 글이 또렷하게 읽히도록 불투명한 흰 바탕이다. */
 export function Dialog({ title, onClose, wide, children }) {
   const box = useRef(null);
+  useLayer(true, onClose);
   useEffect(() => {
     const el = box.current,
       before = document.activeElement;
@@ -293,14 +329,23 @@ export function Dialog({ title, onClose, wide, children }) {
     </dialog>
   );
 }
-/* 되돌릴 수 없을 때만 묻는다. */
-export function Confirm({ title, text, action, danger, onConfirm, onClose }) {
+/* 되돌릴 수 없거나 다른 화면까지 바뀔 때만 묻는다. other는 취소 대신 놓는 두 번째 답이다. */
+export function Confirm({
+  title,
+  text,
+  action,
+  danger,
+  other = "취소",
+  onOther,
+  onConfirm,
+  onClose,
+}) {
   return (
     <Dialog title={title} onClose={onClose}>
       <p className="h-dialog-text">{text}</p>
       <footer>
-        <Button kind="secondary" onClick={onClose} data-first="">
-          취소
+        <Button kind="secondary" onClick={onOther ?? onClose} data-first="">
+          {other}
         </Button>
         <Button kind={danger ? "danger" : "primary"} onClick={onConfirm}>
           {action}

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
+import { Route } from "../state/useRoute.js";
 import Select from "../components/Select.jsx";
 import { Group, RecordRow } from "../components/Terms.jsx";
 import { Button, Hero, Row, useCount } from "../components/ui.jsx";
@@ -32,7 +33,7 @@ const CHANGED = [
   "schoolPointCarry",
 ];
 
-function Paste({ text, setText, onRead, error, navigate }) {
+function Paste({ text, setText, onRead, error, leave }) {
   const input = useRef(null);
   return (
     <Hero
@@ -120,10 +121,13 @@ function Paste({ text, setText, onRead, error, navigate }) {
           <button
             type="button"
             className="h-plain"
-            onClick={() => navigate("records")}
+            onClick={() => leave("records")}
           >
             취소
           </button>
+          {!text.trim() && (
+            <small role="status">표를 붙여넣으면 확인할 수 있습니다.</small>
+          )}
         </div>
       </form>
     </Hero>
@@ -172,7 +176,7 @@ function Courses({ rows }) {
     ),
   );
 }
-function Review({ review, state, advice, update, navigate, notify, onBack }) {
+function Review({ review, state, advice, update, returnTo, notify, onBack }) {
   const [answers, setAnswers] = useState({}),
     [all, setAll] = useState(false),
     first = studentContext(state).firstYear,
@@ -234,7 +238,7 @@ function Review({ review, state, advice, update, navigate, notify, onBack }) {
       return;
     }
     const n = result.added + result.updated;
-    navigate("records", { tab: n ? "courses" : "activities", saved: true });
+    returnTo("records", { tab: n ? "courses" : "activities", saved: true });
     notify({
       text: `${[n > 0 && `${n}과목`, result.points > 0 && `포인트 내역 ${result.points}개`].filter(Boolean).join(", ")}, 기록에 저장했어요.`,
       action: {
@@ -443,24 +447,24 @@ function Review({ review, state, advice, update, navigate, notify, onBack }) {
 export default function Connect(props) {
   const { state, session } = props,
     student = session.kind === "student",
+    { entry, route } = useContext(Route),
     [text, setText] = useState(""),
     [error, setError] = useState(""),
     [review, setReview] = useState(null);
-  useEffect(() => {
-    scrollTo(0, 0);
-  }, [!!review]);
   function read() {
     try {
       setReview(reviewImport(readTable(text), state, { student }));
       setError("");
+      route.step("review");
       return true;
     } catch (e) {
       setError(e.message);
       return false;
     }
   }
-  return review ? (
-    <Review {...props} review={review} onBack={() => setReview(null)} />
+  // 확인하는 단계도 방문 기록에 남는다. 뒤로 가면 붙여 넣은 글이 그대로 있다.
+  return review && entry.step === "review" ? (
+    <Review {...props} review={review} onBack={() => route.step(null)} />
   ) : (
     <Paste
       text={text}
@@ -470,7 +474,7 @@ export default function Connect(props) {
       }}
       onRead={read}
       error={error}
-      navigate={props.navigate}
+      leave={props.leave}
     />
   );
 }

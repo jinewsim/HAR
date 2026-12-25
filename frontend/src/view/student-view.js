@@ -16,10 +16,14 @@ import {
   TRACK_POLICY_SOURCE,
   studentContext,
 } from "../domain/student-context.js";
+import { courseName } from "./graduation-view.js";
+import { firstCourse, learns } from "./track-guide.js";
 
 export const VIEWS = {
   home: { title: "홈", icon: "home" },
   tracks: { title: "분야 탐색", icon: "search" },
+  track: { title: "트랙 자세히" },
+  alltracks: { title: "전체 트랙 찾기" },
   compare: { title: "트랙 비교", icon: "branch" },
   roadmap: { title: "로드맵", icon: "roadmap" },
   records: { title: "기록", icon: "records" },
@@ -40,6 +44,41 @@ export const VIEWS = {
   programs: { title: "비교과 프로그램 찾기", parent: "records" },
   login: { title: "로그인" },
 };
+/* 안쪽 화면이 속한 메뉴. 1학년에게는 탐색이 메뉴에 있고, 2학년부터는 로드맵에서 들어간다. */
+export function parentOf(view, state) {
+  const first = yearOf(state) === 1;
+  if (["track", "alltracks"].includes(view))
+    return first ? "tracks" : "roadmap";
+  if (["tracks", "compare"].includes(view)) return first ? null : "roadmap";
+  return VIEWS[view].parent || null;
+}
+/* 메뉴에서 바로 갈 수 있는 안쪽 화면. 어떤 화면이든 메뉴를 펼치고 한 번 더 누르면 도착한다.
+   전체 트랙 찾기만 분야 탐색 안에 둔다.
+   펼치면 위의 이름이 묶음 제목처럼 보이므로, 그 화면도 첫 줄에 한 번 더 둔다. */
+const SUB = {
+  roadmap: [
+    ["roadmap", "내 로드맵"],
+    ["goal", "목표·트랙 변경"],
+    ["compare", "트랙 비교"],
+    ["tracks", "분야 탐색"],
+    ["saved", "저장한 로드맵"],
+  ],
+  records: [
+    ["records", "내 기록"],
+    ["course", "교과 추가"],
+    ["activity", "활동 추가"],
+    ["connect", "학교 기록 가져오기"],
+    ["points", "비교과 포인트"],
+    ["programs", "비교과 프로그램 찾기"],
+  ],
+};
+/* 1학년은 목표와 저장한 로드맵을 쓰지 않고, 비교와 탐색은 메뉴에 있다.
+   4학년은 새 분야를 둘러볼 일이 적어 분야 탐색을 뺀다. */
+export function submenuOf(id, state) {
+  const year = yearOf(state);
+  if (id === "roadmap" && year === 1) return [];
+  return (SUB[id] || []).filter(([to]) => to !== "tracks" || year < 4);
+}
 const ALIAS = { dashboard: "home" };
 export const resolveView = (id) =>
   Object.hasOwn(VIEWS, id) ? id : Object.hasOwn(ALIAS, id) ? ALIAS[id] : "home";
@@ -98,9 +137,8 @@ export const withField = (state, id) => ({
       (x) => !Object.values(FIELDS).some((f) => f.name === x),
     ),
   ],
-  // 분야가 바뀌면 전에 고른 조합은 맞지 않으므로 다시 고르게 한다.
-  track: "auto",
-  secondaryTrack: "auto",
+  // 1학년은 분야가 바뀌면 전에 고른 조합이 맞지 않으므로 다시 고르게 한다. 2학년부터는 트랙을 지킨다.
+  ...(yearOf(state) === 1 ? { track: "auto", secondaryTrack: "auto" } : {}),
 });
 const PAIRS = {
   data: [
@@ -109,9 +147,28 @@ const PAIRS = {
     ["mobile", "분석한 결과를 모바일 앱에 담는 법까지 배웁니다."],
   ],
 };
+/* AI·수학에는 트랙이 없어서, 다른 학과 학생에게는 AI를 배우는 두 트랙을 보여 준다. */
+const AI_PAIRS = [
+  {
+    primary: "data",
+    secondary: "robotics",
+    text: "데이터를 다루고 로봇에 적용하는 법까지 배웁니다.",
+  },
+  {
+    primary: "data",
+    secondary: "industrialdata",
+    text: "데이터와 AI로 생산 현장의 문제를 푸는 법까지 배웁니다.",
+  },
+  {
+    primary: "robotics",
+    secondary: "mechanical",
+    text: "로봇의 몸체를 설계하고 제어하는 법까지 배웁니다.",
+  },
+];
 /* 둘러볼 조합. 분야의 트랙 하나에 같은 학부, 같은 분야의 트랙을 하나씩 붙인다. */
 export function trackPairs(field, homeUnit) {
   if (!field) return [];
+  if (field === "ai" && homeUnit !== TRACKS.ai.name) return AI_PAIRS;
   const usable = Object.entries(TRACKS).filter(
       ([, t]) => t.kind === "트랙" && !t.legacy && !t.special,
     ),
@@ -131,7 +188,7 @@ export function trackPairs(field, homeUnit) {
     return (mine.length >= 3 ? mine : common).slice(0, 3).map(([id, t]) => ({
       primary: id,
       secondary: second,
-      text: `${t.keywords} 분야를 배우며 창업을 준비합니다.`,
+      text: learns(id),
     }));
   }
   const base = (own.find(
@@ -147,7 +204,7 @@ export function trackPairs(field, homeUnit) {
       .map(([id, t]) => ({
         primary: id,
         secondary: null,
-        text: `${t.keywords} 분야를 배웁니다.`,
+        text: learns(id),
       }));
   if (PAIRS[field] && base === EXAMPLE[field])
     return PAIRS[field].map(([secondary, text]) => ({
@@ -170,7 +227,7 @@ export function trackPairs(field, homeUnit) {
   return picked.map(([id, t]) => ({
     primary: base,
     secondary: id,
-    text: `${t.keywords} 분야까지 함께 배웁니다.`,
+    text: learns(id),
   }));
 }
 export const pairName = (p) =>
@@ -236,7 +293,7 @@ export function currentSuggestions(state, advice) {
       const unit = term.units?.[id];
       return {
         id,
-        name: courseOf(id)?.name || id,
+        name: courseName(courseOf(id)) || id,
         credits: courseOf(id)?.credits || 0,
         tone: unit === plan.secondary ? "secondary" : "primary",
         track: unit === plan.secondary ? "제2트랙" : "제1트랙",
@@ -345,6 +402,10 @@ const toneOf = (unit, plan) =>
       ? "secondary"
       : "general";
 const credit = (n) => `${n}학점`;
+const kindOf = ({ record, course, unit }) => {
+  const m = courseOf(course) && membership(courseOf(course), unit);
+  return record?.category || (m && majorCategory(m));
+};
 function recordItem(r, plan) {
   const c = courseOf(r.course),
     major = !r.category || MAJOR.includes(r.category),
@@ -363,7 +424,7 @@ function recordItem(r, plan) {
     record: r,
     course: r.course,
     unit,
-    name: c?.name || r.course,
+    name: courseName(c) || r.course,
     credits: c?.credits || 0,
     tone: toneOf(unit, plan),
     state: passed ? "passed" : "failed",
@@ -381,7 +442,7 @@ function suggestedItem(id, term, plan, state) {
     kind: "course",
     course: id,
     unit,
-    name: c?.name || id,
+    name: courseName(c) || id,
     credits: c?.credits || 0,
     tone: toneOf(unit, plan),
     state: "recommended",
@@ -461,16 +522,40 @@ export function creditText(items) {
     .join(" · ")
     .concat(done || next ? "학점" : "");
 }
+/* 조합을 고르기 전에는 목표도 트랙도 없다. 고른 분야의 트랙에서 처음 듣는 전공기초만 놓는다. */
+function firstTerm(state, semester) {
+  const units = {},
+    names = new Set(
+      state.records
+        .filter((r) => passedGrade(r.grade))
+        .map((r) => courseName(courseOf(r.course))),
+    );
+  for (const { primary } of trackPairs(fieldOf(state), state.homeUnit)) {
+    const course = firstCourse(primary),
+      open = course?.seasons.find((n) => n >= state.semester);
+    if (!course || open !== semester || names.has(course.name)) continue;
+    names.add(course.name);
+    units[course.id] = primary;
+  }
+  return { semester, units, courses: Object.keys(units) };
+}
 /* 여덟 학기 표. 1학년이 조합을 고르면 2학년부터는 학년별 전공필수로 묶는다. */
 export function roadmapTable(state, advice) {
   const plan = advice.roadmap,
     pair = chosenPair(state),
     first = studentContext(state).firstYear,
+    open = first && !pair,
     goals = planning(state).semesterGoals,
-    basis = pair ? { ...pair, trial: true } : plan;
+    basis = pair
+      ? { ...pair, trial: true }
+      : open
+        ? { primary: "", secondary: "" }
+        : plan;
   const columns = Array.from({ length: first ? 2 : 8 }, (_, i) => {
     const semester = i + 1,
-      term = plan.terms.find((t) => t.semester === semester);
+      term = open
+        ? firstTerm(state, semester)
+        : plan.terms.find((t) => t.semester === semester);
     const courses = [
       ...state.records
         .filter((r) => r.semester === semester)
@@ -478,7 +563,7 @@ export function roadmapTable(state, advice) {
       ...(term?.courses || []).map((id) =>
         suggestedItem(id, term, basis, state),
       ),
-    ];
+    ].map((x) => (open && x.unit ? { ...x, tone: "primary" } : x));
     return {
       id: semester,
       semester,
@@ -520,7 +605,19 @@ export function roadmapTable(state, advice) {
           })),
         ),
       });
-  return { columns, plan: basis, pair, first };
+  const major = columns.flatMap((x) => x.courses).filter((x) => x.unit);
+  return {
+    columns,
+    plan: basis,
+    pair,
+    first,
+    // 조합을 고르기 전에는 전공이 한 줄이다. 전공기초만 있을 때만 전공기초라고 부른다.
+    major: major.every((x) => kindOf(x) === "전기") ? "전공기초" : "전공",
+    guide:
+      open && !fieldOf(state)
+        ? "관심 분야를 고르면 처음 듣는 전공 과목을 보여 드릴게요."
+        : "",
+  };
 }
 export const FIRST_YEAR_TODO = [
   "입문 과목 듣기",
@@ -529,6 +626,13 @@ export const FIRST_YEAR_TODO = [
   "전공필수 채우기",
   "졸업인증 준비하기",
 ];
+/* 로드맵을 그린 두 트랙. 재학 트랙을 등록하기 전이면 '예상 트랙'이라고 밝힌다. */
+export function trackLine(state, plan) {
+  const names = [...new Set([plan.primary, plan.secondary])].map(
+    (id) => TRACKS[id].name,
+  );
+  return `${studentContext(state).enrolled ? "" : "예상 트랙 "}${names.join(" + ")}`;
+}
 export const jobName = (state) => JOBS[state.job].name;
 /* 받침에 따라 '으로'와 '로'를 고른다. */
 export function withRo(word) {

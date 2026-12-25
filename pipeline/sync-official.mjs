@@ -46,12 +46,24 @@ async function links(file, key) {
 }
 const pathways = await links("pathways.csv", "id");
 const legacyRoles = await links("legacy.csv", "oldId");
+// 관심 분야마다 이어지는 직무. families는 분류 전체, jobs는 다른 분류에서 가져온 직무다.
+const { fields } = JSON.parse(await read("data/analysis/field-jobs.json"));
+const fieldRoles = Object.fromEntries(
+  Object.entries(fields).map(([id, field]) => [
+    id,
+    roles
+      .filter(
+        (r) => field.families.includes(r.family) || field.jobs.includes(r.id),
+      )
+      .map((r) => r.id),
+  ]),
+);
 
 await writeFile(
   new URL("../frontend/src/data/official-data.js", import.meta.url),
   `export const OFFICIAL = ${JSON.stringify(data)};\n` +
     `export const COURSE_AREAS = ${JSON.stringify(courseAreas)};\n` +
     `export const PENDING_AREAS = ${JSON.stringify(pendingAreas)};\n` +
-    `export const CAREER_DATA = ${JSON.stringify({ roles, pathways, legacyRoles })};\n`,
+    `export const CAREER_DATA = ${JSON.stringify({ roles, pathways, legacyRoles, fieldRoles })};\n`,
 );
 console.log("Updated the generated official catalogue module.");

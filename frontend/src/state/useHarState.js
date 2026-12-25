@@ -7,7 +7,12 @@ import {
   recommend,
   projected,
 } from "../domain/engine.js";
-import { graduationStats, pointStats, pointPlan } from "../domain/academic/academic.js";
+import {
+  graduationStats,
+  pointStats,
+  pointPlan,
+} from "../domain/academic/academic.js";
+import { withAdded } from "../view/added-courses.js";
 import { api } from "../api/client.js";
 export const STORAGE_KEY = "har-academic-replay-v2";
 function load() {
@@ -168,7 +173,8 @@ export function useHarState() {
       send();
     } else setLocal(result);
   };
-  const known = status === "loading" || status === "failed" ? remembered() : null;
+  const known =
+    status === "loading" || status === "failed" ? remembered() : null;
   return {
     state: known?.semester ? { ...state, semester: known.semester } : state,
     update,
@@ -184,8 +190,7 @@ export function useHarState() {
         setProblem(null);
         send();
       },
-      reload: () =>
-        open(server.current.id || remembered()?.id).catch(() => {}),
+      reload: () => open(server.current.id || remembered()?.id).catch(() => {}),
       async login(id, password) {
         // 앞 학생의 로그아웃이 늦게 끝나 새 로그인을 끊지 않게 한다.
         await leaving.current;
@@ -258,5 +263,10 @@ export function useAdvice(state) {
       controller.abort();
     };
   }, [backend, key]);
-  return remote?.key === key ? remote.data : local;
+  const advice = remote?.key === key ? remote.data : local;
+  // 학생이 직접 넣은 과목은 추천이 끝난 뒤에 덧붙여, 어느 쪽 계산이든 같은 로드맵을 보여 준다.
+  return useMemo(() => {
+    const roadmap = withAdded(state, advice.roadmap);
+    return roadmap === advice.roadmap ? advice : { ...advice, roadmap };
+  }, [state, advice]);
 }
