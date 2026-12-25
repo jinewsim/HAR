@@ -25,6 +25,7 @@ test("AI suggestions preserve total and abstain on missing or conflicting hours"
 import { readFileSync } from "node:fs";
 import {
   analyze,
+  projected,
   recommend,
   validateState,
   JOBS,
@@ -35,21 +36,97 @@ import { learningReport } from "../src/domain/analysis/report.js";
 import { CAREER_DATA, COURSE_AREAS } from "../src/data/official-data.js";
 import {
   courseExperience,
+  detailedRole,
+  setConfirmedRole,
   explorationUnits,
   roleExperience,
   roleOptions,
 } from "../src/domain/analysis/experience.js";
 import {
   careerRecommendations,
+  careerTrackBasis,
   chooseCareer,
 } from "../src/domain/analysis/career-recommendations.js";
 import { audit } from "../../pipeline/analysis/candidates.mjs";
+import { savePlan, planSummary } from "../src/view/saved-plans.js";
+import { publicRoadmapPayload } from "../src/domain/recommendation/public-roadmaps.js";
+import { allowsSingleMajor } from "../src/domain/student-context.js";
 const load = (path) =>
   JSON.parse(
     readFileSync(new URL("../../data/" + path, import.meta.url), "utf8"),
   );
 const { state } = load("academic/student-profile.json");
 const report = (s) => learningReport(s, analyze(s));
+
+test("confirmed roles survive reload and saved snapshots independently of preview and public sharing", () => {
+  const student = { ...load("academic/demo/it.json").state, job: "ai" };
+  const roadmap = recommend(student);
+  const advice = {
+    roadmap,
+    analysis: analyze(student),
+    projection: projected(student, roadmap),
+  };
+  assert.deepEqual(roleOptions(student, explorationUnits(student)).candidates, [
+    "ml",
+    "ais",
+  ]);
+  assert.ok(
+    !Object.hasOwn(savePlan(student, advice).savedPlans.at(-1), "roleId"),
+  );
+  for (const role of CAREER_DATA.roles) {
+    const saved = JSON.parse(
+      JSON.stringify(setConfirmedRole(student, role.id)),
+    );
+    assert.equal(detailedRole(saved.roleId), role);
+    assert.equal(validateState(saved), true);
+  }
+  assert.throws(() => setConfirmedRole(student, "unknown"));
+  assert.ok(!Object.hasOwn(student, "roleId"));
+  const confirmed = setConfirmedRole(student, "ais");
+  roleExperience(advice.analysis.experience, detailedRole("ml"));
+  assert.equal(confirmed.roleId, "ais");
+  assert.deepEqual(recommend(confirmed), roadmap);
+  const first = savePlan(confirmed, advice);
+  const second = savePlan(setConfirmedRole(first, "ml"), advice);
+  const cleared = setConfirmedRole(second);
+  assert.equal(validateState(cleared), true);
+  assert.equal(cleared.job, "ai");
+  assert.ok(!Object.hasOwn(cleared, "roleId"));
+  assert.deepEqual(
+    cleared.savedPlans.slice(-2).map((p) => p.roleId),
+    ["ais", "ml"],
+  );
+  const plan = cleared.savedPlans.at(-1);
+  assert.ok(planSummary(plan).includes(detailedRole("ml").name));
+  assert.ok(
+    !Object.hasOwn(
+      publicRoadmapPayload(plan, { title: "demo", summary: "" }),
+      "roleId",
+    ),
+  );
+});
+
+test("a single major supplies only one unit to exploration, career scoring and plan summaries", () => {
+  const base = load("academic/demo/it.json").state;
+  const singles = Object.keys(TRACKS).filter(allowsSingleMajor);
+  assert.equal(singles.length, 26);
+  for (const id of singles) {
+    const s = {
+      ...base,
+      enrollment: { ...base.enrollment, primary: id, secondary: id },
+    };
+    assert.deepEqual(explorationUnits(s), [id]);
+    assert.deepEqual(careerTrackBasis(s).tracks, [id]);
+    for (const job of careerRecommendations(s))
+      assert.deepEqual(job.linked, [id]);
+    assert.equal(
+      planSummary({ job: s.job, primary: id, secondary: id }).split(
+        TRACKS[id].name,
+      ).length,
+      2,
+    );
+  }
+});
 
 test("experience uses passed courses once, separates secondary evidence and holds uncertain records", () => {
   const records = ["P", "A", "NP", "F"].map((grade, i) => ({

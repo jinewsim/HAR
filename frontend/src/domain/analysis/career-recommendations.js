@@ -3,13 +3,13 @@ import { studentContext } from "../student-context.js";
 import { explorationUnits } from "./experience.js";
 export function careerTrackBasis(state) {
   const context = studentContext(state);
+  const units = explorationUnits(state);
   if (context.enrolled)
     return {
-      tracks: [context.primary, context.secondary],
-      label: "재학 트랙",
+      tracks: units,
+      label: units.length === 1 ? "소속 학과·전공" : "재학 트랙",
       stage: "enrolled",
     };
-  const units = explorationUnits(state);
   if (units.length === 1 && TRACKS[units[0]].name === state.homeUnit?.trim())
     return { tracks: units, label: "소속 학과·전공", stage: "exploration" };
   if (!context.firstYear)
