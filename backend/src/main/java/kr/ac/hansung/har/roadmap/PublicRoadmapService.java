@@ -157,7 +157,10 @@ public class PublicRoadmapService {
     ObjectNode item=mapper.createObjectNode().put("id",id).put("title",text(input,"title",80,true))
       .put("summary",text(input,"summary",500,false)).put("job",text(input,"job",100,true))
       .put("primary",text(input,"primary",100,true)).put("secondary",text(input,"secondary",100,true));
-    if(!catalog.path("jobs").has(item.path("job").asText()) || !catalog.path("tracks").has(item.path("primary").asText()) || !catalog.path("tracks").has(item.path("secondary").asText()) || item.path("primary").equals(item.path("secondary"))) invalid();
+    if(!catalog.path("jobs").has(item.path("job").asText()) || !catalog.path("tracks").has(item.path("primary").asText()) || !catalog.path("tracks").has(item.path("secondary").asText())) invalid();
+    JsonNode track = catalog.path("tracks").path(item.path("primary").asText());
+    if (item.path("primary").equals(item.path("secondary"))
+        && (track.path("legacy").asBoolean() || !Set.of("학과", "전공").contains(track.path("kind").asText()))) invalid();
     if(!input.path("creditLimit").isIntegralNumber() || !Set.of(6,9,12,15,18).contains(input.path("creditLimit").intValue())) invalid();
     item.set("creditLimit",input.get("creditLimit"));
     JsonNode terms=input.path("terms");

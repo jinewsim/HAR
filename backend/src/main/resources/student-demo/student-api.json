@@ -371,6 +371,26 @@
               }
             }
           },
+          "413": {
+            "description": "요청 본문 2 MiB 초과 (BODY_TOO_LARGE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json 필요 (UNSUPPORTED_MEDIA_TYPE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "학생 상태 오류",
             "content": {
@@ -420,7 +440,7 @@
             }
           }
         },
-        "description": "로그인 후 학업 프로필(semester, enrollment 등)은 보기 전용입니다. 변경 시 422 INVALID_STATE를 반환합니다. 1학년은 enrollment가 없습니다. GET의 revision과 전체 state를 보냅니다. records, pointEntries, interests, job, track, secondaryTrack, trackScenario, checked, planning, activities, savedPlans만 변경할 수 있습니다. interests는 생략하거나 빈 배열로 보낼 수 있으며, 공백만으로 구성되지 않은 1~100자 문자열을 중복 없이 최대 50개까지 허용합니다. 배열에서 빠진 행은 삭제됩니다. 활동과 계획은 배열별 고유한 문자열 id(1~128자)가 필요합니다. 활동은 name, hours, skills(5개), date(YYYY-MM-DD), track이 필요합니다. 계획의 primary와 secondary는 트랙 ID 문자열이며 label은 표시 이름입니다. planning.activePlanId는 대표 계획의 id입니다. 지정하지 않거나 빈 문자열이면 대표 지정이 해제됩니다. 저장된 state는 그대로 advice 요청에 사용할 수 있습니다."
+        "description": "로그인 후 학업 프로필(semester, enrollment 등)은 보기 전용입니다. 변경 시 422 INVALID_STATE를 반환합니다. 1학년은 enrollment가 없습니다. GET의 revision과 전체 state를 보냅니다. records, schoolCourses, pointEntries, interests, job, roleId, track, secondaryTrack, trackScenario, checked, planning, activities, savedPlans만 변경할 수 있습니다. state.roleId와 savedPlans[].roleId는 확정한 세부 직무 ID 87개 중 하나(예: ais). 미선택·해제 시 키를 생략합니다. POST /api/v1/advice와 브라우저 validateState()는 roleId의 형식([a-z0-9_-]{1,64})만 검사합니다. POST /api/v1/students/{student}/records는 87개 세부 직무 카탈로그에 등록된 ID인지도 검사합니다. 저장 시 null, 빈 문자열, 미등록 ID는 422 INVALID_STATE로 거부합니다. interests는 생략하거나 빈 배열로 보낼 수 있으며, 공백만으로 구성되지 않은 1~100자 문자열을 중복 없이 최대 50개까지 허용합니다. 배열에서 빠진 행은 삭제됩니다. 활동과 계획은 배열별 고유한 문자열 id(1~128자)가 필요합니다. 활동은 name, hours, skills(5개), date(YYYY-MM-DD), track이 필요합니다. 계획의 primary와 secondary는 트랙 ID 문자열이며 label은 표시 이름입니다. planning.activePlanId는 대표 계획의 id입니다. 지정하지 않거나 빈 문자열이면 대표 지정이 해제됩니다. 저장된 state는 그대로 advice 요청에 사용할 수 있습니다."
       }
     },
     "/api/v1/public-roadmaps": {
@@ -463,6 +483,16 @@
                       "type": "object"
                     }
                   }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "공개 저장소 조회 실패 (PUBLIC_STORE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -864,9 +894,70 @@
         }
       }
     },
+    "SavedPlan": {
+      "type": "object",
+      "description": "저장한 계획. id, created, label, job, track, primary, secondary, creditLimit, terms, totalCredits, readiness, forecast 필요. 상세 형식은 docs/DEVELOPMENT.md의 개인 학업 상태 절 참고.",
+      "properties": {
+        "plannedActivities": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/components/schemas/PlannedActivity"
+          }
+        },
+        "semesterGoals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "careerGoal": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "roleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,64}$",
+          "description": "확정한 세부 직무 ID 87개 중 하나(예: ais). 미선택·해제 시 키를 생략합니다. POST /api/v1/advice와 브라우저 validateState()는 roleId의 형식([a-z0-9_-]{1,64})만 검사합니다. POST /api/v1/students/{student}/records는 87개 세부 직무 카탈로그에 등록된 ID인지도 검사합니다. 저장 시 null, 빈 문자열, 미등록 ID는 422 INVALID_STATE로 거부합니다."
+        }
+      }
+    },
+    "EnrolledTracks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "secondary",
+        "source",
+        "confirmedAt"
+      ],
+      "description": "2학년 이후 직접 확인해 입력한 재학 트랙. 희망/비교 트랙과 별개. 현재 source는 manual만 허용. 학교 로그인 연동 정보가 아님. 현행 학과·전공만 primary == secondary인 심화·단일전공(78학점)을 허용한다. 트랙 및 legacy 교육과정은 서로 다른 두 단위를 선택한다(각 39학점).",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "const": "manual"
+        },
+        "confirmedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
     "StoredState": {
       "type": "object",
       "properties": {
+        "roleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,64}$",
+          "description": "확정한 세부 직무 ID 87개 중 하나(예: ais). 미선택·해제 시 키를 생략합니다. POST /api/v1/advice와 브라우저 validateState()는 roleId의 형식([a-z0-9_-]{1,64})만 검사합니다. POST /api/v1/students/{student}/records는 87개 세부 직무 카탈로그에 등록된 ID인지도 검사합니다. 저장 시 null, 빈 문자열, 미등록 ID는 422 INVALID_STATE로 거부합니다."
+        },
         "version": {
           "enum": [
             2,
@@ -960,7 +1051,8 @@
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/PointEntry"
-          }
+          },
+          "description": "저장 시 points는 0~200 범위의 정수여야 하며 비어 있지 않은 ledgerKey는 중복될 수 없습니다."
         },
         "graduationChecks": {
           "type": "array",
@@ -982,8 +1074,50 @@
         },
         "schoolCourses": {
           "type": "array",
+          "description": "가져오거나 직접 입력한 학교 과목입니다. 참조가 없으면 생략하거나 빈 배열로 저장할 수 있습니다.",
+          "maxItems": 500,
           "items": {
-            "$ref": "#/components/schemas/SchoolCourse"
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "code",
+              "name",
+              "credits",
+              "source"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^school-[a-f0-9]{1,8}$",
+                "description": "배열 안에서 고유한 과목 ID"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "UTF-16 기준 최대 200자이며 공백과 BOM만으로 구성할 수 없습니다."
+              },
+              "credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "source": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://(info|hsportal)\\.hansung\\.ac\\.kr/[^?#]*$",
+                "description": "학교 HTTPS URL의 경로는 정규화된 ASCII만 허용합니다. 퍼센트 인코딩과 . 또는 .. 경로 구간은 허용하지 않습니다."
+              },
+              "manual": {
+                "type": "boolean",
+                "description": "직접 입력한 교양 과목은 true"
+              }
+            }
           }
         },
         "schoolPointCarry": {
@@ -1036,6 +1170,7 @@
         "creditLimit",
         "generalCredits",
         "records",
+        "pointEntries",
         "activities",
         "savedPlans",
         "checked"

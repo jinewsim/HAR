@@ -14,7 +14,8 @@ export function recommend(s) {
     job = JOBS[s.job],
     keywords = jobKeywords(job);
   const { primary, secondary } = recommendationTracks(s, job);
-  const preferred = [primary, secondary],
+  const singleMajor = primary === secondary;
+  const preferred = singleMajor ? [primary] : [primary, secondary],
     done = new Set(a.completed),
     terms = [];
   const earned = Object.fromEntries(
@@ -24,6 +25,7 @@ export function recommend(s) {
         .filter(
           (r) =>
             passedGrade(r.grade) &&
+            courseMap.get(r.course)?.official &&
             (!r.category || ["전기", "전필", "전선"].includes(r.category)) &&
             (r.unit || courseMap.get(r.course)?.unit) === u &&
             !courseMap.get(r.course)?.legacy,
@@ -32,7 +34,7 @@ export function recommend(s) {
     ]),
   );
   const targets = Object.fromEntries(
-      preferred.map((u) => [u, Math.max(39, earned[u])]),
+      preferred.map((u) => [u, Math.max(singleMajor ? 78 : 39, earned[u])]),
     ),
     allocation = {};
   const candidates = OFFICIAL.courses.filter(
@@ -55,6 +57,7 @@ export function recommend(s) {
       s.records.some(
         (r) =>
           passedGrade(r.grade) &&
+          courseMap.get(r.course)?.official &&
           (r.unit || courseMap.get(r.course)?.unit) === u &&
           gradRequired(courseMap.get(r.course), u),
       ),

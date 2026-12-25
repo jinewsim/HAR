@@ -2589,6 +2589,10 @@
         "type": "object",
         "description": "저장한 계획. id, created, label, job, track, primary, secondary, creditLimit, terms, totalCredits, readiness, forecast 필요. 상세 형식은 docs/DEVELOPMENT.md의 개인 학업 상태 절 참고.",
         "properties": {
+          "roleId": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,64}$"
+          },
           "plannedActivities": {
             "type": "array",
             "maxItems": 200,
@@ -3107,6 +3111,10 @@
       "StudentState": {
         "type": "object",
         "properties": {
+          "roleId": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,64}$"
+          },
           "version": {
             "enum": [2, 3]
           },
@@ -3581,7 +3589,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["primary", "secondary", "source", "confirmedAt"],
-        "description": "2학년 이후 직접 확인해 입력한 재학 트랙. 희망/비교 트랙과 별개. 현재 source는 manual만 허용. 학교 로그인 연동 정보가 아님. 동일전공·단일트랙 예외는 현재 모델에서 지원하지 않음.",
+        "description": "2학년 이후 직접 확인해 입력한 재학 트랙. 희망/비교 트랙과 별개. 현재 source는 manual만 허용. 학교 로그인 연동 정보가 아님. 현행 학과·전공은 primary == secondary 심화·단일전공(78학점)을 지원함.",
         "properties": {
           "primary": {
             "type": "string"

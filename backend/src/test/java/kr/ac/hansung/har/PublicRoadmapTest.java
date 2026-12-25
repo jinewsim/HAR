@@ -27,13 +27,18 @@ class PublicRoadmapTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper mapper;
   @Autowired CatalogService catalog;
-  ObjectNode body() {
+  @Test void onlyDepartmentCanPublishSingleMajor() throws Exception {
+    postBody("/api/v1/public-roadmaps", body("ai").put("secondary","ai"), 200);
+    postBody("/api/v1/public-roadmaps", body().put("secondary","web"), 422);
+  }
+  ObjectNode body() { return body("web"); }
+  ObjectNode body(String primary) {
     ObjectNode b=mapper.createObjectNode().put("id",UUID.randomUUID().toString()).put("manageToken",UUID.randomUUID().toString()+UUID.randomUUID())
-      .put("title","합성 공개 검증").put("summary","테스트 전용 자료").put("job","frontend").put("primary","web").put("secondary","mobile").put("creditLimit",18);
+      .put("title","합성 공개 검증").put("summary","테스트 전용 자료").put("job","frontend").put("primary",primary).put("secondary","mobile").put("creditLimit",18);
     ArrayNode terms=b.putArray("terms");
     for(JsonNode c:catalog.snapshot().path("courses")) {
-      boolean web=false; for(JsonNode u:c.path("units")) if(u.asText().equals("web")) web=true;
-      if(web) { terms.addObject().put("semester",1).putArray("courses").add(c.path("id").asText()); break; }
+      boolean matches=false; for(JsonNode u:c.path("units")) if(u.asText().equals(primary)) matches=true;
+      if(matches) { terms.addObject().put("semester",1).putArray("courses").add(c.path("id").asText()); break; }
     }
     b.putArray("activities").addObject().put("semester",2).put("type","교외").put("name","합성 프로젝트");
     return b;

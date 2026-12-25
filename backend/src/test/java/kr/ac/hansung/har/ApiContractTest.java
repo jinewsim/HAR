@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +62,36 @@ class ApiContractTest {
                 .content("{\"state\":{}}"))
         .andExpect(status().isUnprocessableEntity())
         .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+  }
+
+  @Test
+  void malformedSchoolCoursesReturnInvalidState() throws Exception {
+    ObjectNode request = (ObjectNode) mapper.readTree(body());
+    for (JsonNode bad : java.util.List.of(mapper.valueToTree("bad"), mapper.readTree("[123]"))) {
+      ((ObjectNode) request.get("state")).set("schoolCourses", bad);
+      mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+          .andExpect(status().isUnprocessableEntity())
+          .andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+  }
+
+  @Test
+  void invalidPreviewTermAndOversizedSourceReturnInvalidInput() throws Exception {
+    ObjectNode request = (ObjectNode) mapper.readTree(body());
+    ObjectNode capture = (ObjectNode) mapper.readTree(
+        Files.readString(Path.of("../docs/api/examples/school-capture.json")));
+    request.set("capture", capture);
+    var invalidTerm = request.deepCopy().put("defaultTerm", "2026");
+    var numericTerm = request.deepCopy().put("defaultTerm", 20261);
+    var objectTerm = request.deepCopy();
+    objectTerm.putObject("defaultTerm");
+    String prefix = "https://info.hansung.ac.kr/";
+    capture.put("source", prefix + "a".repeat(1001 - prefix.length()));
+    for (var bad : java.util.List.of(invalidTerm, numericTerm, objectTerm, request)) {
+      mvc.perform(post("/api/v1/imports/preview").contentType(MediaType.APPLICATION_JSON).content(bad.toString()))
+          .andExpect(status().isUnprocessableEntity())
+          .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
   }
 
   @Test

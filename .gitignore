@@ -22,3 +22,4 @@ __pycache__/
 frontend/src/data/official-data.js
 
 backend/.local/
+.local/

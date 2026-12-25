@@ -59,6 +59,9 @@ export function roadmapExamples(state) {
   });
 }
 export function rankPublicRoadmaps(items, state, advice) {
+  const context = studentContext(state);
+  const { primary, secondary } = context.enrolled ? context : advice.roadmap;
+  const selected = new Set([primary, secondary]);
   const careerIds =
     state.semester > 2
       ? new Set(careerRecommendations(state, advice.analysis).map((j) => j.id))
@@ -80,12 +83,8 @@ export function rankPublicRoadmaps(items, state, advice) {
         score += 50;
         reasons.unshift("희망 직무 일치");
       }
-      const context = studentContext(state);
-      const selected = context.enrolled
-        ? [context.primary, context.secondary]
-        : [advice.roadmap.primary, advice.roadmap.secondary];
-      const overlap = [item.primary, item.secondary].filter((id) =>
-        selected.includes(id),
+      const overlap = [...new Set([item.primary, item.secondary])].filter((id) =>
+        selected.has(id),
       );
       if (overlap.length) {
         score += overlap.length * 15;

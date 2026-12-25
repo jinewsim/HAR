@@ -92,8 +92,10 @@ class DemoStudentTest {
     assertEquals(14, saved.advice().at("/analysis/credits").asInt());
   }
 
+  @Autowired kr.ac.hansung.har.analysis.AnalysisData analysisData;
+
   private DemoStudentStore open(Path dir) throws Exception {
-    return new DemoStudentStore(mapper, advisor, calculator, TestStudentDatabase.open(dir), dir.toString());
+    return new DemoStudentStore(mapper, advisor, calculator, analysisData, TestStudentDatabase.open(dir), dir.toString());
   }
 
   private Map<String, String> form(DemoStudentStore store, String id, Map<String,String> changes) {
@@ -224,7 +226,12 @@ class DemoStudentTest {
   @Test void documentationAndAssets() throws Exception {
     for (var path : List.of("/login","/erd","/swagger-ui.html","/swagger-assets/swagger-ui.css","/swagger-assets/swagger-ui-bundle.js"))
       mvc.perform(get(path)).andExpect(status().isOk());
+    String courses = "$.components.schemas.StoredState.properties.schoolCourses";
     mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+        .andExpect(jsonPath("$.components.schemas.StoredState.properties.roleId.type").value("string"))
+        .andExpect(jsonPath(courses + ".maxItems").value(500))
+        .andExpect(jsonPath(courses + ".items.properties.manual.type").value("boolean"))
+        .andExpect(jsonPath(courses + ".items.properties.credits.type").value("integer"))
         .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post").exists())
         .andExpect(jsonPath("$.paths['/api/v1/students/{student}/records'].get.security").isArray())
         .andExpect(jsonPath("$.paths['/api/v1/advice'].post").exists());
@@ -340,6 +347,142 @@ class DemoStudentTest {
     assertEquals("A", afterForm.at("/records/0/grade").asText());
     assertEquals(atLimit, afterForm.required("interests"));
     assertFalse(afterForm.has("enrollment"));
+  }
+
+  private ObjectNode manualCourse() {
+    return mapper.createObjectNode().put("id", "school-a1b2c3d4").put("code", "")
+        .put("name", "글로벌 커뮤니케이션").put("credits", 2)
+        .put("source", "https://info.hansung.ac.kr/").put("manual", true);
+  }
+
+  private ObjectNode saveFreshman(ObjectNode data, Integer credits) throws Exception {
+    var request = mapper.createObjectNode();
+    request.set("revision", data.required("revision"));
+    request.set("state", data.required("state"));
+    var response = mvc.perform(post("/api/v1/students/freshman/records").session(login("freshman"))
+        .contentType(MediaType.APPLICATION_JSON).content(request.toString()));
+    if (credits == null) {
+      response.andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+      return data;
+    }
+    response.andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.graduation.requirements[0].value").value(credits));
+    return fetch("freshman");
+  }
+
+  @Test void manualSchoolCourseRoundTrip(@Autowired DemoStudentStore store) throws Exception {
+    var before = fetch("freshman");
+    assertEquals(17, before.at("/graduation/requirements/0/value").asInt());
+    var data = before.deepCopy();
+    var state = (ObjectNode) data.required("state");
+    var courses = state.withArray("schoolCourses");
+    int index = courses.size();
+    courses.add(manualCourse());
+    state.withArray("records").addObject().put("id", "manual-1").put("course", "school-a1b2c3d4")
+        .put("grade", "A").put("semester", 1).put("hours", 0).put("category", "자율");
+    data = saveFreshman(data, 19);
+    assertEquals(state, data.required("state"));
+    assertEquals(state, open(webDir).load("freshman").state());
+    var advice = mapper.createObjectNode();
+    advice.set("state", data.required("state"));
+    mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON).content(advice.toString()))
+        .andExpect(status().isOk());
+
+    String path = "/state/schoolCourses/" + index;
+    var edited = ((ObjectNode) data.at(path)).put("name", "글로벌 소통").put("credits", 3);
+    data = saveFreshman(data, 20);
+    assertEquals(edited, data.at(path));
+    var session = login("freshman");
+    submitFreshmanForm(store, session, "B+", before.at("/state/pointEntries/0/points").asText());
+    data = fetch("freshman");
+    assertEquals("B+", data.at("/state/records/0/grade").asText());
+    assertEquals(edited, data.at(path));
+    var html = mvc.perform(get("/student-demo").session(session)).andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    assertTrue(html.contains("글로벌 소통"));
+
+    ((ObjectNode) data.required("state")).withArray("schoolCourses").remove(index);
+    saveFreshman(data, null);
+    data.set("state", before.required("state"));
+    assertEquals(before.required("state"), saveFreshman(data, 17).required("state"));
+  }
+
+  @Test void importedCourseReferencesAndEmptyLists() throws Exception {
+    var before = fetch("freshman");
+    var data = before.deepCopy();
+    var state = (ObjectNode) data.required("state");
+    state.putArray("records");
+    var imported = manualCourse().put("code", "GEN0999");
+    imported.remove("manual");
+    String id = imported.required("id").asText();
+    state.putArray("schoolCourses").add(imported);
+    state.putArray("checked").add(id);
+    data = saveFreshman(data, 0);
+    assertEquals(imported, data.at("/state/schoolCourses/0"));
+    state = (ObjectNode) data.required("state");
+    state.putArray("schoolCourses");
+    saveFreshman(data, null);
+
+    state.putArray("checked");
+    state.putArray("schoolCourses").add(imported);
+    var plan = state.putArray("savedPlans").addObject().put("id", "school-plan").put("label", "교양")
+        .put("job", "frontend").put("primary", "web").put("secondary", "mobile").put("track", "web")
+        .put("creditLimit", 18).put("created", "2026-12-01T00:00:00Z").put("readiness", 40)
+        .put("forecast", 60).put("totalCredits", 2);
+    plan.putArray("terms").addObject().put("semester", 2).put("credits", 2).putArray("courses").add(id);
+    data = saveFreshman(data, 0);
+    state = (ObjectNode) data.required("state");
+    state.putArray("schoolCourses");
+    saveFreshman(data, null);
+
+    state.putArray("savedPlans");
+    data = saveFreshman(data, 0);
+    assertEquals(mapper.createArrayNode(), data.at("/state/schoolCourses"));
+    ((ObjectNode) data.required("state")).remove("schoolCourses");
+    data = saveFreshman(data, 0);
+    assertFalse(data.required("state").has("schoolCourses"));
+    data.set("state", before.required("state"));
+    saveFreshman(data, 17);
+  }
+
+  @Test void schoolCourseCountLimit() throws Exception {
+    var before = fetch("freshman");
+    var data = before.deepCopy();
+    var courses = ((ObjectNode) data.required("state")).withArray("schoolCourses");
+    while (courses.size() < 500)
+      courses.add(manualCourse().put("id", "school-" + Integer.toHexString(courses.size())));
+    data = saveFreshman(data, 17);
+    assertEquals(courses, data.at("/state/schoolCourses"));
+    ((ObjectNode) data.required("state")).withArray("schoolCourses").add(manualCourse());
+    saveFreshman(data, null);
+    data.set("state", before.required("state"));
+    saveFreshman(data, 17);
+  }
+
+  @Test void invalidSchoolCoursesCannotBeSaved() throws Exception {
+    var data = fetch("freshman");
+    var state = (ObjectNode) data.required("state");
+    var original = state.withArray("schoolCourses");
+    for (var bad : List.of(mapper.nullNode(), mapper.getNodeFactory().textNode("x"))) {
+      state.set("schoolCourses", bad);
+      saveFreshman(data, null);
+    }
+    for (var bad : List.of(mapper.nullNode(), manualCourse().put("id", "school-Z"),
+        manualCourse().put("id", original.get(0).path("id").asText()),
+        manualCourse().put("name", "  "), manualCourse().put("name", "\u00a0"),
+        manualCourse().put("name", "가".repeat(201)), manualCourse().put("code", "x".repeat(33)),
+        manualCourse().put("name", "\uFEFF"), manualCourse().put("name", "🚀".repeat(101)),
+        manualCourse().put("code", "🚀".repeat(17)), manualCourse().put("credits", 0.5),
+        manualCourse().put("credits", -1), manualCourse().put("credits", 11),
+        manualCourse().put("source", "https://example.org/"),
+        manualCourse().put("source", "https://info.hansung.ac.kr/a/../b"),
+        manualCourse().put("source", "https://info.hansung.ac.kr/가"),
+        manualCourse().put("source", "https://info.hansung.ac.kr/%EA%B0%80"),
+        manualCourse().put("source", "https://info.hansung.ac.kr/?q=1"),
+        manualCourse().put("manual", "true"), manualCourse().put("extra", true))) {
+      state.set("schoolCourses", original.deepCopy().add(bad));
+      saveFreshman(data, null);
+    }
   }
 
   private Map<String, String> accountHashes(javax.sql.DataSource source) throws Exception {
@@ -496,6 +639,118 @@ class DemoStudentTest {
     state.putObject("planning").put("activePlanId","p").put("goal","웹 개발").putArray("tasks");
   }
 
+  @Test void roleSelectionIsPrivateOptionalAndCatalogValidated() throws Exception {
+    String url = "/api/v1/students/it/records";
+    var before = fetch("it");
+    var request = mapper.createObjectNode();
+    request.set("revision", before.required("revision"));
+    ObjectNode state = before.required("state").deepCopy();
+    request.set("state", state);
+    state.put("job", "ai").put("roleId", "ais");
+    var session = login("it");
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk());
+    assertFalse(fetch("business").required("state").has("roleId"));
+    var saved = fetch("it");
+    assertEquals(state, saved.required("state"));
+    assertEquals(state, open(webDir).load("it").state());
+    var advice = mapper.createObjectNode();
+    advice.set("state", saved.required("state"));
+    mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON).content(advice.toString()))
+        .andExpect(status().isOk());
+
+    request.set("revision", saved.required("revision"));
+    extend(state);
+    state.put("job", "ai");
+    ObjectNode plan = (ObjectNode) state.at("/savedPlans/0");
+    plan.put("roleId", "ml").put("primary","web").put("secondary","web");
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    plan.put("primary","ai").put("secondary","ai");
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk());
+    saved = fetch("it");
+    assertEquals(state, saved.required("state"));
+    assertEquals(state, open(webDir).load("it").state());
+    request.set("revision", saved.required("revision"));
+    state.remove("roleId");
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk());
+    saved = fetch("it");
+    assertEquals(state, saved.required("state"));
+    assertEquals(before.at("/state/records"), saved.at("/state/records"));
+    request.set("revision", saved.required("revision"));
+    for (var bad : mapper.createArrayNode().addNull().add("").add("   ").add("unknown-role").add(123)) {
+      state.set("roleId", bad);
+      mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+          .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    }
+    state.remove("roleId");
+    plan.put("roleId", "unknown");
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+    request.set("state", before.required("state"));
+    mvc.perform(post(url).session(session).contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk());
+  }
+
+  @Test void duplicateLedgerKeysAreRejected() throws Exception {
+    var session = login("it");
+    var request = mapper.createObjectNode();
+    var before = fetch("it");
+    request.set("revision", before.get("revision"));
+    var state = (ObjectNode) before.get("state");
+    request.set("state", state);
+    var entries = state.putArray("pointEntries");
+    for (String id : List.of("a", "b"))
+      entries.addObject().put("id", id).put("name", id).put("points", 10)
+          .put("term", "20262").put("approved", true).put("ledgerKey", "123");
+    mvc.perform(post("/api/v1/students/it/records").session(session)
+        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+  }
+
+  @Test void legacyDuplicateLedgerKeysRemainReadable(@TempDir Path dir) throws Exception {
+    var store = open(dir);
+    var view = store.load("it");
+    var entries = ((ObjectNode) view.state()).putArray("pointEntries");
+    for (String id : List.of("a", "b"))
+      entries.addObject().put("id", id).put("name", id).put("points", 10)
+          .put("term", "20262").put("approved", true).put("ledgerKey", "123");
+    var db = new StudentDatabase(mapper, TestStudentDatabase.open(dir));
+    db.transaction(c -> {
+      db.replace(c, "it", view.state(), view.revision());
+      return null;
+    });
+    assertEquals(entries, store.load("it").state().get("pointEntries"));
+  }
+
+  @Test void approvedFractionsAreSummedBeforeBaseline() throws Exception {
+    var state = (ObjectNode) fetch("freshman").get("state");
+    var entries = state.put("semester", 7).put("pointBaseline", 600).putArray("pointEntries");
+    for (double points : new double[] {0.3, 0.8, 0.9})
+      entries.addObject().put("id", "p" + points).put("name", "activity").put("points", points)
+          .put("term", "20251").put("approved", true);
+    var request = mapper.createObjectNode();
+    request.set("state", state);
+    mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.points.total").value(602))
+        .andExpect(jsonPath("$.data.pointPlan.terms[0].target").value(99));
+  }
+
+  @Test void fractionalBalanceDoesNotOverallocate() throws Exception {
+    var state = (ObjectNode) fetch("freshman").get("state");
+    state.put("pointBaseline", 799.5).putArray("pointEntries");
+    var request = mapper.createObjectNode();
+    request.set("state", state);
+    mvc.perform(post("/api/v1/advice").contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.points.remaining").value(0.5))
+        .andExpect(jsonPath("$.data.pointPlan.terms[0].target").value(0.5))
+        .andExpect(jsonPath("$.data.pointPlan.unplanned").value(0));
+  }
+
   @Test void extendedStateSurvivesLoginReopenDeletionAndAdvice(@Autowired javax.sql.DataSource source) throws Exception {
     var session = login("it");
     var url = "/api/v1/students/it/records";
@@ -575,7 +830,8 @@ class DemoStudentTest {
   }
 
   @Test void formUsesSameOriginReferrerAndRejectsNullOrigin() throws Exception {
-    mvc.perform(get("/login")).andExpect(header().string("Referrer-Policy","same-origin"));
+    mvc.perform(get("/login")).andExpect(header().string("Referrer-Policy","same-origin"))
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("<form id=\"login\" method=\"post\">")));
     mvc.perform(post("/student-demo/it").session(login("it")).header("Origin","null")
         .contentType(MediaType.APPLICATION_FORM_URLENCODED)).andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("ORIGIN_DENIED"));

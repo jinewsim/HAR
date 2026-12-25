@@ -1,14 +1,14 @@
 {
   "_contract": {
     "contract": "api-responses",
-    "version": "0.3.0",
+    "version": "0.5.0",
     "status": "draft",
     "owner": "서현",
     "consumers": [
       "상언"
     ],
-    "updated": "2026-12-24",
-    "description": "PR #7의 세션 로그인·학생 기록·로드맵 저장에 PR #9의 전 학년 관심 분야(interests) 저장을 반영한 API 초안. 상언님 검토·승인 후 confirmed로 확정한다."
+    "updated": "2026-12-25",
+    "description": "PR #7의 세션 로그인·학생 기록·로드맵 저장에 PR #9의 전 학년 관심 분야(interests) 및 학교 과목(schoolCourses, 직접 입력 교양 manual: true 포함) 저장과 세부 직무 및 단일전공을 반영한 API 초안. 상언님 검토·승인 후 confirmed로 확정한다."
   },
   "conventions": {
     "baseUrl": "http://127.0.0.1:8094/api/v1",
@@ -402,7 +402,7 @@
       "method": "POST",
       "path": "/students/{student}/records",
       "auth": true,
-      "note": "PR #9부터 1학년을 포함한 전 학년이 interests를 저장할 수 있다. 최대 50개, 항목당 1~100 유니코드 코드 포인트를 허용한다. 공백 전용 항목과 공백 정규화 후 중복은 거부하고 원문을 저장한다. 기존 records, pointEntries, activities, savedPlans, planning(activePlanId로 대표 로드맵 지정), job, track, secondaryTrack, trackScenario, checked도 저장·복원한다. 반환된 data.state는 POST /api/v1/advice 및 프론트 validateState()와 호환된다.",
+      "note": "PR #9부터 1학년을 포함한 전 학년이 interests를 저장할 수 있다. 최대 50개, 항목당 1~100 유니코드 코드 포인트를 허용한다. 공백 전용 항목과 공백 정규화 후 중복은 거부하고 원문을 저장한다. 전 학년이 가져온 학교 과목과 직접 입력한 교양(manual: true)을 schoolCourses에 최대 500개까지 저장·수정·삭제할 수 있다. 참조가 남은 과목을 삭제하면 422 INVALID_STATE를 반환한다. 기존 records, pointEntries, activities, savedPlans, planning(activePlanId로 대표 로드맵 지정), job, roleId, track, secondaryTrack, trackScenario, checked도 저장·복원한다. 반환된 data.state는 POST /api/v1/advice 및 프론트 validateState()와 호환된다.",
       "request": {
         "revision": 1,
         "state": "<GET 응답의 state v3 객체에 허용된 변경 사항을 반영한 전체 객체>"
@@ -461,8 +461,12 @@
   ],
   "statePersistenceSpec": {
     "status": "implemented-in-pr7",
-    "summary": "PR #7의 MySQL 7테이블 기반 state v3 저장 규격에 PR #9에서 interests 수정을 허용했다. 전 학년의 관심 분야를 기존 students.profile JSON에 저장하며 React validateState() 계약을 유지한다.",
+    "summary": "PR #7의 MySQL 7테이블 기반 state v3 저장 규격에 PR #9에서 interests 수정을 허용했다. 전 학년의 관심 분야와 schoolCourses(학교 가져오기 및 직접 입력 교양 manual: true 포함)를 기존 students.profile JSON에 저장하며 React validateState() 계약을 유지한다.",
+    "roleIdRule": "state.roleId 및 savedPlans[].roleId는 확정한 세부 직무 ID 87개 중 하나(예: ais). 미선택·해제 시 키를 생략합니다. POST /api/v1/advice와 브라우저 validateState()는 roleId의 형식([a-z0-9_-]{1,64})만 검사합니다. POST /api/v1/students/{student}/records는 87개 세부 직무 카탈로그에 등록된 ID인지도 검사합니다. 저장 시 null, 빈 문자열, 미등록 ID는 422 INVALID_STATE로 거부합니다.",
+    "enrollmentRule": "현행 학과·전공만 primary == secondary인 심화·단일전공(78학점)을 허용한다. 트랙 및 legacy 교육과정은 서로 다른 두 단위를 선택한다(각 39학점).",
     "mutableFields": [
+      "roleId",
+      "schoolCourses",
       "interests",
       "records",
       "pointEntries",
@@ -490,8 +494,22 @@
       "generalBreakdown",
       "pointBaseline",
       "graduationChecks",
-      "schoolCourses"
+      "schoolImports",
+      "schoolPointCarry"
     ],
+    "frontendFixedNote": "프론트 FIXED는 위 필드에 schoolCourses를 추가해 저장된 값을 유지한다. 서버는 schoolCourses 수정을 허용한다.",
+    "schoolCourseConstraints": {
+      "credits": { "type": "integer", "minimum": 0, "maximum": 10 },
+      "source": "info.hansung.ac.kr 또는 hsportal.hansung.ac.kr의 HTTPS URL로 정규화된 ASCII 경로만 허용한다. 퍼센트 인코딩, . 또는 .. 경로 구간, 쿼리와 프래그먼트는 허용하지 않는다."
+    },
+    "exampleManualSchoolCourse": {
+      "id": "school-a1b2c3d4",
+      "code": "",
+      "name": "글로벌 커뮤니케이션",
+      "credits": 2,
+      "source": "https://info.hansung.ac.kr/",
+      "manual": true
+    },
     "activityTypes": [
       "비교과",
       "교외",
@@ -534,6 +552,7 @@
       ]
     },
     "exampleSavedPlan": {
+      "roleId": "ml",
       "id": "plan-data-01",
       "label": "데이터 분석가 · 빅데이터",
       "job": "data",
@@ -543,9 +562,17 @@
       "creditLimit": 18,
       "readiness": 62,
       "forecast": 88,
-      "totalCredits": 18,
+      "totalCredits": 3,
       "created": "2026-12-19T16:00:00Z",
-      "terms": "<POST /api/v1/advice 응답의 roadmap.terms 형식>"
+      "terms": [
+        {
+          "semester": 5,
+          "calendarTerm": "20271",
+          "credits": 3,
+          "courses": ["hsu-CTE0001"],
+          "units": { "hsu-CTE0001": "data" }
+        }
+      ]
     },
     "primaryPlanRule": "savedPlans[].primary는 v3 계약대로 1트랙 ID 문자열(예: 'data')을 유지하며, 대표 로드맵 여부는 state.planning.activePlanId와 일치하는지(DB saved_roadmaps.is_primary)로 관리한다. activePlanId가 비어 있지 않으면 반드시 savedPlans[].id 중 하나여야 한다."
   },

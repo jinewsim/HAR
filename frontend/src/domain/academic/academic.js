@@ -1,3 +1,4 @@
+import { majorCategory } from "../recommendation/restrictions.js";
 import { studentContext } from "../student-context.js";
 import {
   COURSES,
@@ -68,7 +69,7 @@ export function pointPlan(s, plan = recommend(s)) {
         : t.semester === 8
           ? 400
           : 200;
-    const target = Math.min(cap, Math.ceil(remain / (plan.terms.length - i)));
+    const target = Math.min(remain, Math.min(cap, Math.ceil(remain / (plan.terms.length - i))));
     remain -= target;
     return { semester: t.semester, term: t.calendarTerm, target, cap };
   });
@@ -94,18 +95,17 @@ export function graduationStats(s, plan = recommend(s)) {
     if (key) general[key] += courseMap.get(record.course)?.credits || 0;
   }
   const context = studentContext(s);
-  const major = (
-    context.enrolled
-      ? [context.primary, context.secondary]
-      : [plan.primary, plan.secondary]
-  ).map((unit) => {
+  const { primary, secondary } = context.enrolled ? context : plan;
+  const singleMajor = primary === secondary;
+  const graduationTracks = singleMajor ? [primary] : [primary, secondary];
+  const major = graduationTracks.map((unit) => {
     const counts = { basic: 0, required: 0, elective: 0, total: 0 };
     const recorded = [];
     for (const r of s.records) {
       const c = courseMap.get(r.course);
       if (!c?.official || !passedGrade(r.grade) || (r.unit || c.unit) !== unit)
         continue;
-      const cat = r.category || membership(c, unit)?.category || "전선";
+      const cat = r.category || majorCategory(membership(c, unit)) || "전선";
       if (!["전기", "전필", "전선"].includes(cat)) continue;
       counts.total += c.credits;
       if (cat === "전기") counts.basic += c.credits;
@@ -117,7 +117,7 @@ export function graduationStats(s, plan = recommend(s)) {
       unit,
       ...counts,
       recorded,
-      goal: 39,
+      goal: singleMajor ? 78 : 39,
       source:
         OFFICIAL.units[unit]?.sources.graduation?.[0]?.url ||
         OFFICIAL.meta.rules.graduation,

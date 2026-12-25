@@ -43,15 +43,6 @@ public final class RoadmapPlanner {
   static final String RESTRICTED_EXCLUDED =
       "별도 신청·선발이 필요한 과목이라 자동 배치에서 뺐어요. 원하면 직접 추가해 주세요.";
 
-  // 학과 홈페이지 원본의 "전공필수" 등은 줄임말로 맞춰 읽는다(restrictions.js majorCategory와 같음).
-  static final Map<String, String> CATEGORY_ALIASES =
-      Map.of("전공필수", "전필", "전공기초", "전기", "전공선택", "전선", "전선(상호)", "전선");
-
-  static String majorCategory(JsonNode membership) {
-    String category = t(membership, "category");
-    return CATEGORY_ALIASES.getOrDefault(category, category);
-  }
-
   static boolean restricted(JsonNode course) {
     return RESTRICTED.matcher(t(course, "name")).find();
   }
@@ -120,9 +111,10 @@ public final class RoadmapPlanner {
         requested = state.path("secondaryTrack").asText("auto"),
         secondary = requested;
     if(t(state,"track").equals("auto"))for(JsonNode track:job.path("tracks"))if(data.path("tracks").path(track.asText()).path("faculty").asText().equals(t(state,"homeUnit"))){primary=track.asText();break;}
-    if(requested.equals("auto") || requested.equals(primary))secondary=automaticSecondary(primary,job);
+    if(requested.equals("auto") || (requested.equals(primary) && !context.allowsSingleMajor(primary)))secondary=automaticSecondary(primary,job);
     if(context.hasEnrollment() && !t(state,"trackScenario").equals("compare")) { primary=t(state.path("enrollment"),"primary"); secondary=t(state.path("enrollment"),"secondary"); }
-    List<String> preferred = List.of(primary, secondary);
+    boolean singleMajor = primary.equals(secondary);
+    List<String> preferred = singleMajor ? List.of(primary) : List.of(primary, secondary);
     Set<String> done = new HashSet<>(), satisfied = new HashSet<>(), usedPrograms = new HashSet<>();
     a.path("completed").forEach(x -> done.add(x.asText()));
     List<Keyword> keywords = jobKeywords(job);
@@ -137,12 +129,15 @@ public final class RoadmapPlanner {
         if (passed(r)
             && (!r.has("category") || MAJOR.contains(t(r, "category")))
             && context.unit(r).equals(u)
+            && courses.get(t(r, "course")).path("official").asBoolean()
             && !courses.get(t(r, "course")).path("legacy").asBoolean())
           sum += n(courses.get(t(r, "course")), "credits");
       earned.put(u, sum);
-      targets.put(u, Math.max(39, sum));
+      targets.put(u, Math.max(singleMajor ? 78 : 39, sum));
       for (JsonNode r : state.path("records"))
-        if (passed(r) && context.unit(r).equals(u) && grad(courses.get(t(r, "course")), u))
+        if (passed(r) && context.unit(r).equals(u)
+            && courses.get(t(r, "course")).path("official").asBoolean()
+            && grad(courses.get(t(r, "course")), u))
           satisfied.add(u);
     }
     List<JsonNode> candidates =
