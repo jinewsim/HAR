@@ -51,7 +51,7 @@ public final class GeneralEducation {
     for (var major : graduation.required("major")) {
       double gap = Math.max(0, n(major, "goal") - n(major, "total"));
       ObjectNode m = majors.addObject().put("unit", t(major, "unit")).put("gap", gap);
-      if (year >= 2017) {
+      if (year >= 2017 && n(major, "goal") == 39) {
         m.put("basicGap", Math.max(0, 3 - n(major, "basic")));
         m.put("requiredGap", Math.max(0, 15 - n(major, "required")));
         m.put("electiveGap", Math.max(0, 21 - n(major, "elective")));

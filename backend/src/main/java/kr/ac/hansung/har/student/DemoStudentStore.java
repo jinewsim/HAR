@@ -8,7 +8,9 @@ import javax.sql.DataSource;
 import java.nio.file.*;
 import java.util.*;
 import kr.ac.hansung.har.academic.AcademicCalculator;
+import kr.ac.hansung.har.advisor.AdvisorContext;
 import kr.ac.hansung.har.advisor.AdvisorService;
+import kr.ac.hansung.har.analysis.AnalysisData;
 import kr.ac.hansung.har.api.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -24,14 +26,16 @@ final class DemoStudentStore {
     boolean saved() { return revision > 0; }
   }
 
+  private final Set<String> roleIds = new HashSet<>();
   private final ObjectMapper mapper;
   private final AdvisorService advisor;
   private final StudentDatabase db;
   private final AcademicCalculator calculator;
   private final Map<String, String> labels = new LinkedHashMap<>();
 
-  DemoStudentStore(ObjectMapper mapper, AdvisorService advisor, AcademicCalculator calculator, DataSource source,
+  DemoStudentStore(ObjectMapper mapper, AdvisorService advisor, AcademicCalculator calculator, AnalysisData analysisData, DataSource source,
       @Value("${har.demo.directory:.local/academic-demo-v1}") String directory) throws IOException {
+    for (JsonNode job : (JsonNode) analysisData.jobs("")) roleIds.add(job.required("id").asText());
     this.mapper = mapper;
     this.calculator = calculator;
     this.advisor = advisor;
@@ -85,7 +89,7 @@ final class DemoStudentStore {
 
   private static ObjectNode immutableProfile(JsonNode state) {
     var profile = StudentDatabase.profile(state);
-    profile.remove(List.of("job", "track", "secondaryTrack", "trackScenario", "checked", "planning", "interests"));
+    profile.remove(List.of("job", "roleId", "track", "secondaryTrack", "trackScenario", "checked", "planning", "interests", "schoolCourses"));
     return profile;
   }
 
@@ -146,7 +150,47 @@ final class DemoStudentStore {
     }
   }
 
+  private static void validateSchoolCourses(JsonNode courses) {
+    if (!courses.isArray() || courses.size() > 500) throw invalid();
+    var fields = Set.of("id", "code", "name", "credits", "source", "manual");
+    var ids = new HashSet<String>();
+    for (var c : courses) {
+      if (!c.isObject()) throw invalid();
+      for (var keys = c.fieldNames(); keys.hasNext(); ) {
+        if (!fields.contains(keys.next())) throw invalid();
+      }
+      String id = c.path("id").textValue();
+      String name = c.path("name").textValue();
+      String code = c.path("code").textValue();
+      var credits = c.path("credits");
+      String source = c.path("source").textValue();
+      if (id == null || !id.matches("school-[a-f0-9]{1,8}") || !ids.add(id)
+          || name == null || name.length() > 200
+          || name.replaceAll("[\\s\\p{Z}\\uFEFF]+", " ").trim().isEmpty()
+          || code == null || code.length() > 32
+          || !credits.isIntegralNumber() || !credits.canConvertToInt()
+          || credits.intValue() < 0 || credits.intValue() > 10
+          || source == null || (c.has("manual") && !c.get("manual").isBoolean())) throw invalid();
+      String canonical;
+      try {
+        canonical = AdvisorContext.schoolSource(source);
+      } catch (ApiException e) {
+        throw invalid();
+      }
+      var uri = java.net.URI.create(source);
+      if (!canonical.equals(source) || !uri.normalize().equals(uri)
+          || !uri.toASCIIString().equals(source) || !uri.getRawPath().equals(uri.getPath())) throw invalid();
+    }
+  }
+
+  private void validateRole(JsonNode node) {
+    if (node.has("roleId") && (!node.path("roleId").isTextual() || !roleIds.contains(node.get("roleId").textValue())))
+      throw invalid();
+  }
+
   private View validate(JsonNode state, long revision) {
+    validateRole(state);
+    if (state.has("schoolCourses")) validateSchoolCourses(state.get("schoolCourses"));
     if (state.has("interests")) {
       var interests = state.get("interests");
       if (!interests.isArray() || interests.size() > 50) throw invalid();
@@ -174,7 +218,9 @@ final class DemoStudentStore {
         if (id == null || id.isBlank() || id.length() > 128 || !ids.add(id)) throw invalid();
         if (key.equals("activities")) validateActivity(row, state.path("semester").intValue());
         if (key.equals("savedPlans")) {
-          if (!row.path("primary").isTextual() || !row.path("creditLimit").isIntegralNumber()
+          validateRole(row);
+          if (!row.path("primary").isTextual() || !row.path("secondary").isTextual()
+              || !row.path("creditLimit").isIntegralNumber()
               || !row.path("creditLimit").canConvertToInt()) throw invalid();
           optionalText(row, "careerGoal", 2000);
           validatePlanning(row, "plannedActivities");
@@ -185,6 +231,7 @@ final class DemoStudentStore {
     }
     var body = mapper.createObjectNode();
     body.set("state", state);
+    // AdvisorContext validates saved plan pairs against the same catalog as enrollment.
     var advice = advisor.compute("advice", body);
     var academic = calculator.calculate(state, advice.required("graduation"), state.path("evidence"));
     return new View(state, advice, academic, revision);
@@ -202,6 +249,11 @@ final class DemoStudentStore {
       var current = db.find(c, id);
       if (!state.isObject() || !immutableProfile(current.state()).equals(immutableProfile(state)))
         throw invalid();
+      var seenLedgerKeys = new HashSet<String>();
+      for (var row : state.path("pointEntries")) {
+        String ledgerKey = row.path("ledgerKey").asText("");
+        if (!ledgerKey.isEmpty() && !seenLedgerKeys.add(ledgerKey)) throw invalid();
+      }
       var view = validate(state, revision + 1);
       db.replace(c, id, state, revision);
       return view;

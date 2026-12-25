@@ -13,7 +13,7 @@
 
 | 테이블 | 역할 | 관계 |
 | --- | --- | --- |
-| `students` | 학생 프로필·설정(`job`, `track`, `secondaryTrack`, `trackScenario`, `checked`, `planning`, `interests`) 및 낙관적 잠금 `revision` | 기준 테이블 (PK `student_id`) |
+| `students` | 학생 프로필·설정(`job`, `roleId`, `track`, `secondaryTrack`, `trackScenario`, `checked`, `planning`, `interests`), 학교 과목 목록(`schoolCourses`) 및 낙관적 잠금 `revision` | 기준 테이블 (PK `student_id`) |
 | `student_accounts` | PBKDF2-HMAC-SHA256 비밀번호 해시, 로그인 실패 횟수·잠금 시각 | `students`와 1:0..1 |
 | `course_records` | 교과목 이수 기록·성적·이수 학기 | `students`와 1:N |
 | `point_entries` | 비교과 포인트(승인/대기) | `students`와 1:N |
@@ -29,7 +29,9 @@
 - **가상 학생 6명(1~4학년)**을 `data/academic/demo/*.json`에 구성했습니다. 1학년은 `freshman`(D, 트랙 탐색), 2학년은 `it`(A)·`business`(B)·`design`(C), 3학년은 `junior`(E), 4학년은 `senior`(F)입니다.
 - **세션 인증**: HttpOnly 세션 쿠키(30분 미사용 시 만료), 5회 연속 로그인 실패 시 60초 `429 LOGIN_THROTTLED`, 타 학생 경로 접근 시 `403 NOT_OWNER`.
 - **v3 완전 호환 저장**:
-  - **수정 허용 필드**: `records`, `pointEntries`, `activities`, `savedPlans`, `planning`(`activePlanId`로 대표 로드맵 지정), `interests`, `job`, `track`, `secondaryTrack`, `trackScenario`, `checked`
+  - **수정 허용 필드**: `records`, `schoolCourses`(직접 입력 교양 `manual: true` 포함), `pointEntries`, `activities`, `savedPlans`, `planning`(`activePlanId`로 대표 로드맵 지정), `interests`, `job`, `roleId`, `track`, `secondaryTrack`, `trackScenario`, `checked`
+  - 기존 로드맵 목표 `job`(21개)을 유지하며 `state.roleId`와 `savedPlans[].roleId`에 확정한 세부 직무 ID(87개)를 저장합니다. 미선택·해제 시 키를 생략합니다. POST /api/v1/advice와 브라우저 validateState()는 roleId의 형식([a-z0-9_-]{1,64})만 검사합니다. POST /api/v1/students/{student}/records는 87개 세부 직무 카탈로그에 등록된 ID인지도 검사합니다. null, 공백, 미등록 ID 등은 `422 INVALID_STATE`로 거부합니다.
+  - 현행 학과·전공에서만 `primary == secondary`인 심화·단일전공(78학점)을 허용합니다. 트랙 및 기존 교육과정(`legacy: true`)은 서로 다른 두 단위를 선택합니다(각 39학점). 단일전공은 전공 총학점만 점검하며 세부 영역별 부족 학점은 산정하지 않습니다.
   - **불변 프로필 보호**: `version`, `demo`, `name`, `semester`, `entryYear`, `entryType`, `expectedGraduation`, `homeUnit`, `enrollment`, `creditLimit`, `generalCredits`, `generalBreakdown`, `pointBaseline`, `graduationChecks` 변조 시 `422 INVALID_STATE`
   - **무결성 검증**: 배열별 중복 `id` 차단, `planning.activePlanId`가 존재하지 않는 `savedPlans[].id`를 가리키면 `422 INVALID_STATE`, `savedPlans[].primary`는 v3 1트랙 ID 문자열 유지
   - **왕복 호환**: 저장 후 `GET /api/v1/students/{student}/records`로 복원한 `data.state`를 그대로 `POST /api/v1/advice`와 프론트 `validateState()`에 전달해도 정상 통과합니다.
@@ -70,7 +72,7 @@
 | Method | 경로 | 설명 | 인증 | 주요 오류 코드 |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/students/{student}/records` | `studentId`, `revision`, `state`, `graduation`, `points`, `policy`, `academicAudit` 조회 | 본인 세션 | `401 LOGIN_REQUIRED`, `403 NOT_OWNER`, `503 STUDENT_DB_ERROR` |
-| `POST` | `/api/v1/students/{student}/records` | `{"revision", "state"}` 저장 후 `revision + 1` 및 재계산 결과 반환 | 본인 세션 | `400 MALFORMED_JSON`, `401 LOGIN_REQUIRED`, `403 NOT_OWNER`, `409 STALE_RECORD`, `422 INVALID_STATE`, `503 STUDENT_DB_ERROR` |
+| `POST` | `/api/v1/students/{student}/records` | `{"revision", "state"}` 저장 후 `revision + 1` 및 재계산 결과 반환 | 본인 세션 | `400 MALFORMED_JSON`, `401 LOGIN_REQUIRED`, `403 NOT_OWNER`, `409 STALE_RECORD`, `413 BODY_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 INVALID_STATE`, `503 STUDENT_DB_ERROR` |
 
 ### ③ 공개 로드맵 API (`student-demo`에서 MySQL + 세션 연동)
 
@@ -100,15 +102,29 @@
 
 ## 3. 실행 및 검증 방법
 
-사전 요구사항: Windows PowerShell 7.2+, JDK 21, MySQL Server (기본 경로 다르면 `-MySqlHome` 지정).
+사전 요구사항: Windows용 PowerShell 7.2+, Node 22.12+, JDK 21, MySQL Server (기본 경로 다르면 `-MySqlHome` 지정).
 
 ```powershell
-# 1. 테스트 및 JAR 빌드 (프로젝트 루트 또는 backend 폴더)
+# 1. 프로젝트 루트에서 최초 설치 후 테스트 및 JAR 빌드
+npm.cmd --prefix frontend ci
+npm.cmd run prepare:data
 .\backend\gradlew.bat -p backend test bootJar
 
 # 2. 전용 로컬 MySQL(13306) + student-demo Spring 서버(8094) 실행
 .\backend\start-student-demo.ps1
 
+```
+
+다른 PowerShell 창에서 프로젝트 루트로 이동해 일반 API도 시연 서버로 연결합니다. 인증·학생 API는 기본적으로 8094를 사용합니다. 브라우저에서 `http://127.0.0.1:5173`을 엽니다.
+
+5173에서 공개 로드맵 등록(`POST /api/v1/public-roadmaps`)과 철회도 사용하려면 `frontend/vite.config.js`의 일반 `/api` 규칙 앞에 `"/api/v1/public-roadmaps": student` 프록시를 추가해야 합니다. 현재 `HAR_API`만 설정하면 이 경로의 Origin이 변환되지 않아 `403 ORIGIN_DENIED`가 발생합니다.
+
+```powershell
+$env:HAR_API = "http://127.0.0.1:8094"
+npm.cmd --prefix frontend run dev
+```
+
+```powershell
 # (선택) MySQL만 시작 / 실제 MySQL 통합 검증 / 기존 H2 데이터 마이그레이션
 .\backend\start-student-demo.ps1 -DatabaseOnly
 .\backend\start-student-demo.ps1 -VerifyMySql
@@ -124,15 +140,16 @@
 
 ---
 
-## 4. 검증 결과
+## 4. 검증 범위
 
-- **백엔드 전체 테스트 (격리 MySQL 포함)**: 46/46 통과 (`DemoStudentTest`, `PublicRoadmapTest`, `ApiContractTest`, `AcademicHandoffTest`, `CreditPolicyTest`, `GeneralEducationTest`, `MySqlStudentTest` 등)
-- **프론트엔드 검증**: 브라우저 테스트 59/59 통과, `npm.cmd run build` 성공, 저장·복원 `state`의 React `validateState()` 및 `POST /api/v1/advice` 왕복 호환 확인
+- 루트의 `npm.cmd test`는 Node 테스트 14개 파일(116건)과 Gradle 테스트를 실행합니다. Spring API 계약, 학사 계산, H2 기반 학생 저장·복원과 공개 로드맵을 검증합니다.
+- 실제 MySQL 연결 테스트는 기본 실행에서 건너뜁니다. 최초 1회 시연 서버를 기동해 전용 DB의 학생과 계정을 초기화한 뒤 `.\backend\start-student-demo.ps1 -VerifyMySql`로 별도 실행합니다.
+- `npm.cmd run test:core`는 Node 테스트만 실행합니다. `npm.cmd run build`는 데이터를 생성하고 Vite로 프론트엔드를 빌드합니다. 서버 JAR은 위의 `bootJar`로 생성합니다.
 
 ---
 
 ## 5. 팀 연동 예정 사항 (12/24 회의 · 12/27 통합)
 
 1. **추천 모듈 연동 (김민주)**: `CreditPolicy`·`GeneralEducation`에서 산출한 학점 상한(`maximumCredits`, `availableMajorCredits`)을 `RoadmapPlanner` 추천 입력에 반영하는 계약 합의
-2. **프론트엔드 정식 연동 (이상언)**: `docs/contracts/drafts/api-responses.json` 확정 후 React `useHarState` 및 Vite 개발 프록시에 세션 쿠키 기반 로그인·저장·공개 로드맵 API 정식 연결
+2. **프론트엔드 통합 점검 (이상언)** 로그인·저장·공개 로드맵의 세션 유지와 계정 전환 확인
 3. **12/31 보고서 정리**: 학번별 졸업요건·비교과 포인트 규정 출처 및 실제 학교 SSO/포털 연동 한계·확장 방안 정리

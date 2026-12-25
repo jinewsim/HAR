@@ -1,4 +1,4 @@
-import { validEnrollment } from "./student-context.js";
+import { allowsSingleMajor, validEnrollment } from "./student-context.js";
 import { validPlanning, validActivityDetails } from "./academic/academic-plan.js";
 import { schoolSourceUrl } from "./academic/school-parser.js";
 import { TRACKS, FIELDS } from "../data/catalog.js";
@@ -163,6 +163,9 @@ export function defaultState() {
     checked: [],
   };
 }
+function validRoleId(id) {
+  return id === undefined || (typeof id === "string" && /^[a-z0-9_-]{1,64}$/.test(id));
+}
 export function validateState(s) {
   if (!s || !validPlanning(s) || !validEnrollment(s)) return false;
   if (
@@ -181,6 +184,7 @@ export function validateState(s) {
     s.generalCredits > 200 ||
     !Array.isArray(s.records) ||
     !Array.isArray(s.activities) ||
+    !validRoleId(s.roleId) ||
     !Array.isArray(s.savedPlans) ||
     !Array.isArray(s.checked)
   )
@@ -268,9 +272,11 @@ export function validateState(s) {
     s.savedPlans.some(
       (p) =>
         typeof p.id !== "string" ||
+        !validRoleId(p.roleId) ||
         !JOBS[p.job] ||
         !TRACKS[p.primary] ||
         !TRACKS[p.secondary] ||
+        (p.primary === p.secondary && !allowsSingleMajor(p.primary)) ||
         !["auto", ...Object.keys(TRACKS)].includes(p.track) ||
         ![6, 9, 12, 15, 18].includes(p.creditLimit) ||
         typeof p.created !== "string" ||

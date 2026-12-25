@@ -21,13 +21,16 @@ public final class AdvisorContext {
     Map<String, JsonNode> courses = new LinkedHashMap<>();
     for (JsonNode c : data.path("courses")) courses.put(t(c, "id"), c);
     for (JsonNode c : data.path("legacyCourses")) courses.put(t(c, "id"), c);
-    for (JsonNode c : state.path("schoolCourses")) {
-      ObjectNode copy = c.deepCopy();
-      copy.put("official", false);
-      copy.put("legacy", false);
-      copy.put("track", "all");
-      copy.set("skills", M.valueToTree(List.of(0, 0, 0, 0, 0)));
-      courses.put(t(c, "id"), copy);
+    if (state.path("schoolCourses").isArray()) {
+      for (JsonNode c : state.path("schoolCourses")) {
+        if (!c.isObject()) continue;
+        ObjectNode copy = c.deepCopy();
+        copy.put("official", false);
+        copy.put("legacy", false);
+        copy.put("track", "all");
+        copy.set("skills", M.valueToTree(List.of(0, 0, 0, 0, 0)));
+        courses.put(t(c, "id"), copy);
+      }
     }
     this.courses = Collections.unmodifiableMap(courses);
     validate();
@@ -150,11 +153,12 @@ public final class AdvisorContext {
               && (t(a, "track").equals("all") || data.path("fields").has(t(a, "track"))));
       for (JsonNode skill : a.path("skills")) require(bounded(skill, 0, 40));
     }
+    validateRoleFormat(state);
     if (state.has("secondaryTrack")) require(validTrack(t(state, "secondaryTrack")));
     if(state.has("trackScenario")) require(Set.of("enrolled","compare").contains(t(state,"trackScenario")));
     if(state.has("enrollment")) {
       JsonNode e=state.path("enrollment");
-      require(e.isObject() && data.path("tracks").has(t(e,"primary")) && data.path("tracks").has(t(e,"secondary")) && !t(e,"primary").equals(t(e,"secondary")) && t(e,"source").equals("manual"));
+      require(e.isObject() && data.path("tracks").has(t(e,"primary")) && data.path("tracks").has(t(e,"secondary")) && (!t(e,"primary").equals(t(e,"secondary")) || allowsSingleMajor(t(e,"primary"))) && t(e,"source").equals("manual"));
       try { Instant.parse(t(e,"confirmedAt")); } catch(Exception ex) { require(false); }
     }
 
@@ -198,11 +202,13 @@ public final class AdvisorContext {
       for (JsonNode c : state.path("graduationChecks")) require(text(c, 200));
     }
     for (JsonNode p : state.path("savedPlans")) {
+      validateRoleFormat(p);
       require(
           p.path("id").isTextual()
               && data.path("jobs").has(t(p, "job"))
               && data.path("tracks").has(t(p, "primary"))
               && data.path("tracks").has(t(p, "secondary"))
+              && (!t(p, "primary").equals(t(p, "secondary")) || allowsSingleMajor(t(p, "primary")))
               && validTrack(t(p, "track"))
               && Set.of(6, 9, 12, 15, 18).contains(p.path("creditLimit").asInt())
               && text(p.path("label"), 100)
@@ -228,12 +234,23 @@ public final class AdvisorContext {
     }
   }
 
+  public boolean allowsSingleMajor(String id) {
+    JsonNode track = data.path("tracks").path(id);
+    return track.isObject() && !track.path("legacy").asBoolean() && Set.of("학과", "전공").contains(t(track, "kind"));
+  }
+
+  private void validateRoleFormat(JsonNode node) {
+    if (node.has("roleId"))
+      require(node.path("roleId").isTextual() && t(node, "roleId").matches("[a-z0-9_-]{1,64}"));
+  }
+
   boolean validTrack(String id) {
     return id.equals("auto") || data.path("tracks").has(id);
   }
 
   public static String schoolSource(String source) {
     try {
+      if (source.length() > 1000) throw new IllegalArgumentException();
       java.net.URI u = java.net.URI.create(source);
       if (!"https".equals(u.getScheme())
           || !Set.of("info.hansung.ac.kr", "hsportal.hansung.ac.kr").contains(u.getHost())
@@ -249,6 +266,15 @@ public final class AdvisorContext {
     return r.hasNonNull("unit") && !t(r, "unit").isEmpty()
         ? t(r, "unit")
         : t(courses.get(t(r, "course")), "unit");
+  }
+
+  // 학과 홈페이지 원본의 "전공필수" 등은 줄임말로 맞춰 읽는다(restrictions.js majorCategory와 같음).
+  private static final Map<String, String> CATEGORY_ALIASES =
+      Map.of("전공필수", "전필", "전공기초", "전기", "전공선택", "전선", "전선(상호)", "전선");
+
+  public static String majorCategory(JsonNode membership) {
+    String category = t(membership, "category");
+    return CATEGORY_ALIASES.getOrDefault(category, category);
   }
 
   public JsonNode membership(JsonNode c, String u) {

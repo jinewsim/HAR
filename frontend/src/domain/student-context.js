@@ -1,6 +1,10 @@
 import { TRACKS } from "../data/catalog.js";
 export const TRACK_POLICY_SOURCE =
   "https://www.hansung.ac.kr/bbs/hansung/2127/225681/artclView.do";
+export function allowsSingleMajor(id) {
+  const t = TRACKS[id];
+  return !!t && !t.legacy && (t.kind === "학과" || t.kind === "전공");
+}
 export function validEnrollment(state) {
   if (
     state.trackScenario !== undefined &&
@@ -15,7 +19,7 @@ export function validEnrollment(state) {
     !Array.isArray(e) &&
     !!TRACKS[e.primary] &&
     !!TRACKS[e.secondary] &&
-    e.primary !== e.secondary &&
+    (e.primary !== e.secondary || allowsSingleMajor(e.primary)) &&
     e.source === "manual" &&
     typeof e.confirmedAt === "string" &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(
@@ -80,7 +84,7 @@ export function recommendationTracks(state, job) {
       : state.track;
   const requested = state.secondaryTrack || "auto";
   const secondary =
-    requested !== "auto" && requested !== primary
+    requested !== "auto" && (requested !== primary || allowsSingleMajor(primary))
       ? requested
       : automaticSecondaryTrack(primary, job);
   return { primary, secondary };
@@ -89,6 +93,8 @@ export function roadmapWithinEnrollment(item, state) {
   const c = studentContext(state);
   if (c.firstYear) return true;
   if (!c.enrolled) return false;
+  if (c.primary === c.secondary)
+    return item.primary === c.primary && item.secondary === c.secondary;
   return (
     item.primary !== item.secondary &&
     [item.primary, item.secondary].every((id) =>

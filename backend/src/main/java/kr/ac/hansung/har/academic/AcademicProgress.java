@@ -42,14 +42,16 @@ public final class AcademicProgress {
         state.path("entryYear").asInt(2025) < 2016
             ? 0
             : t(state, "entryType").equals("transfer") ? 400 : 800;
-    double total = n(state, "pointBaseline"), pending = 0;
+    double approved = 0;
+    double pending = 0;
     Map<String, Double> byTerm = new LinkedHashMap<>();
     for (JsonNode p : state.path("pointEntries")) {
       if (p.path("approved").asBoolean()) {
-        total += n(p, "points");
+        approved += n(p, "points");
         byTerm.merge(t(p, "term"), n(p, "points"), Double::sum);
       } else pending += n(p, "points");
     }
+    double total = n(state, "pointBaseline") + approved;
     double current = byTerm.getOrDefault(term, 0.0),
         carry =
             t(state.path("schoolPointCarry"), "term").equals(term)
@@ -88,7 +90,7 @@ public final class AcademicProgress {
               t(t, "calendarTerm").equals(t(p, "currentTerm"))
                   ? n(p, "currentAvailable")
                   : t.path("semester").asInt() == 8 ? 400 : 200,
-          target = Math.min(cap, Math.ceil(remain / (plan.path("terms").size() - i)));
+          target = Math.min(remain, Math.min(cap, Math.ceil(remain / (plan.path("terms").size() - i))));
       remain -= target;
       terms.add(
           M.valueToTree(
@@ -124,7 +126,10 @@ public final class AcademicProgress {
     int legacy = 0;
     for (JsonNode r : state.path("records"))
       if (courses.get(t(r, "course")).path("legacy").asBoolean()) legacy++;
-    List<String> graduationTracks=context.hasEnrollment()?List.of(t(state.path("enrollment"),"primary"),t(state.path("enrollment"),"secondary")):List.of(t(plan,"primary"),t(plan,"secondary"));
+    JsonNode basis = context.hasEnrollment() ? state.path("enrollment") : plan;
+    String primary = t(basis, "primary"), secondary = t(basis, "secondary");
+    boolean singleMajor = primary.equals(secondary);
+    List<String> graduationTracks = singleMajor ? List.of(primary) : List.of(primary, secondary);
     for (String u : graduationTracks) {
       ObjectNode counts =
           M.createObjectNode()
@@ -133,12 +138,13 @@ public final class AcademicProgress {
               .put("required", 0)
               .put("elective", 0)
               .put("total", 0)
-              .put("goal", 39);
+              .put("goal", singleMajor ? 78 : 39);
       ArrayNode ids = M.createArrayNode();
       for (JsonNode r : state.path("records")) {
         JsonNode c = courses.get(t(r, "course"));
         if (!c.path("official").asBoolean() || !passed(r) || !context.unit(r).equals(u)) continue;
-        String cat = r.path("category").asText(context.membership(c, u).path("category").asText("전선"));
+        String cat = r.path("category").asText(majorCategory(context.membership(c, u)));
+        if (cat.isEmpty()) cat = "전선";
         if (!MAJOR.contains(cat)) continue;
         String key = cat.equals("전기") ? "basic" : cat.equals("전필") ? "required" : "elective";
         counts.put("total", n(counts, "total") + n(c, "credits"));

@@ -79,6 +79,7 @@ final class SchoolImportPreview {
   }
 
   static JsonNode prepare(JsonNode raw, JsonNode state, JsonNode data, String defaultTerm) {
+    check(defaultTerm.isEmpty() || defaultTerm.matches("20\\d{2}[12]"));
     check(
         raw.isObject()
             && t(raw, "schema").equals("har.school.capture")

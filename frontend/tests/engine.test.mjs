@@ -304,6 +304,18 @@ test("points aggregate approved entries only, apply transfer target, and do not 
   s.entryYear = 2015;
   assert.equal(pointStats(s, "20262").required, 0);
 });
+test("seventh semester sums approved fractions before adding the baseline", () => {
+  const s = {
+    ...empty(),
+    semester: 7,
+    pointBaseline: 600,
+    pointEntries: [0.3, 0.8, 0.9].map((points) => ({
+      id: "p" + points, name: "activity", points, term: "20251", approved: true,
+    })),
+  };
+  assert.equal(pointStats(s).total, 602);
+  assert.equal(pointPlan(s).terms[0].target, 99);
+});
 test("eighth semester allows 400-point reference cap and excess demand remains visible", () => {
   const s = { ...empty(), semester: 8 },
     p = pointStats(s, "20262");
@@ -311,6 +323,9 @@ test("eighth semester allows 400-point reference cap and excess demand remains v
   const pp = pointPlan(s);
   assert.equal(pp.terms[0].target, 400);
   assert.equal(pp.unplanned, 400);
+  const fractional = pointPlan({ ...s, pointBaseline: 799.5 });
+  assert.equal(fractional.terms[0].target, 0.5);
+  assert.equal(fractional.unplanned, 0);
 });
 test("CSV/TSV imports handle quotes, BOM, Korean headers, status and deduplication", () => {
   const rows = parsePointImport(

@@ -6,10 +6,10 @@ if (!args.length) args.push("test");
 if (args.some((arg) => !/^[a-zA-Z0-9:._=/\-]+$/.test(arg)))
   throw Error("Unsupported Gradle argument");
 const windows = process.platform === "win32";
-const command = windows ? process.env.ComSpec : "./gradlew";
+const command = windows ? process.env.ComSpec : "sh";
 const invocation = windows
-  ? ["/d", "/c", "gradlew.bat", ...args]
-  : args;
+  ? ["/d", "/c", ".\\gradlew.bat", ...args]
+  : ["./gradlew", ...args];
 const result = spawnSync(command, invocation, {
   cwd: backend,
   stdio: "inherit",

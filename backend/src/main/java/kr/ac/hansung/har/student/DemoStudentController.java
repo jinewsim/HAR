@@ -49,7 +49,9 @@ final class DemoStudentController {
       JsonNode first = tracks.required(enrollment.required("primary").asText());
       JsonNode second = tracks.required(enrollment.required("secondary").asText());
       college = first.required("college").asText();
-      trackNames = first.required("name").asText() + " + " + second.required("name").asText();
+      trackNames = first.required("name").asText()
+          + (enrollment.get("primary").equals(enrollment.get("secondary"))
+              ? " (심화·단일전공)" : " + " + second.required("name").asText());
     }
     int semester = state.required("semester").asInt();
     StringBuilder nav = new StringBuilder();
