@@ -1,6 +1,7 @@
 // 저장한 로드맵: 저장한 때의 계획을 그대로 남기고, 하나를 대표로 정한다.
 import { JOBS, TRACKS, semesterName } from "../domain/engine.js";
 import { planning } from "../domain/academic/academic-plan.js";
+import { detailedRole } from "../domain/analysis/experience.js";
 
 export const MAX_PLANS = 10;
 /* 이름이 겹치면 뒤에 번호를 붙인다. */
@@ -21,6 +22,7 @@ export function savePlan(state, advice) {
       created: new Date().toISOString(),
       label: planLabel(state),
       job: state.job,
+      ...(state.roleId ? { roleId: state.roleId } : {}),
       track: state.track,
       creditLimit: state.creditLimit,
       readiness: advice.analysis.readiness,
@@ -38,11 +40,14 @@ export function savePlan(state, advice) {
 export const planSummary = (plan) =>
   [
     JOBS[plan.job]?.name || "직무를 정하기 전",
-    [plan.primary, plan.secondary]
+    detailedRole(plan.roleId)?.name,
+    [...new Set([plan.primary, plan.secondary])]
       .map((id) => TRACKS[id]?.name)
       .filter(Boolean)
       .join(" + "),
-  ].join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 export const savedDate = (plan) => {
   const d = new Date(plan.created);
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일에 저장했습니다.`;

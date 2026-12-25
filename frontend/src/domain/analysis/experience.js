@@ -78,9 +78,25 @@ export function roleExperience(experience, role, terms = []) {
   };
 }
 
+export function detailedRole(id) {
+  return CAREER_DATA.roles.find((role) => role.id === id);
+}
+
+// The student's confirmed role is independent of the roadmap job and preview.
+export function setConfirmedRole(state, roleId) {
+  const next = { ...state };
+  if (roleId === undefined) delete next.roleId;
+  else {
+    if (!detailedRole(roleId)) throw Error("세부 직무를 다시 선택해 주세요.");
+    next.roleId = roleId;
+  }
+  return next;
+}
+
 export function explorationUnits(state) {
   const context = studentContext(state);
-  if (context.enrolled) return [context.primary, context.secondary];
+  if (context.enrolled)
+    return [...new Set([context.primary, context.secondary])];
   const home = state.homeUnit?.trim();
   const available = Object.entries(TRACKS).filter(
     ([, unit]) => !unit.legacy && !unit.special,

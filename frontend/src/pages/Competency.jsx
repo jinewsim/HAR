@@ -4,9 +4,11 @@ import CareerRecommendations from "../components/CareerRecommendations.jsx";
 import { chooseCareer } from "../domain/analysis/career-recommendations.js";
 import {
   courseExperience,
+  detailedRole,
   explorationUnits,
   roleExperience,
   roleOptions,
+  setConfirmedRole,
 } from "../domain/analysis/experience.js";
 import {
   COURSES,
@@ -17,20 +19,21 @@ import {
 } from "../domain/engine.js";
 import { COURSE_AREAS } from "../data/official-data.js";
 
-function ExperiencePanel({ state, analysis, units, navigate, terms }) {
+function ExperiencePanel({ state, analysis, units, navigate, terms, update }) {
   const [unit, setUnit] = useState("");
   const { related, other, candidates } = roleOptions(
     state,
     unit ? [unit] : units,
   );
+  const confirmed = detailedRole(state.roleId);
   const [selected, setSelected] = useState(
-    candidates.length === 1 ? candidates[0] : "",
+    confirmed?.id ?? (candidates.length === 1 ? candidates[0] : ""),
   );
   const goalRoles = [...related, ...other].filter((item) =>
     candidates.includes(item.id),
   );
   const [tab, setTab] = useState("교과");
-  const role = [...related, ...other].find((item) => item.id === selected);
+  const role = detailedRole(selected);
   const experience =
     analysis.experience ?? courseExperience(analysis.completed);
   const report = roleExperience(experience, role, terms);
@@ -50,8 +53,11 @@ function ExperiencePanel({ state, analysis, units, navigate, terms }) {
     <section className="card" id="competency-gap">
       <h2>세부 직무별 학습 경험</h2>
       <p>
-        로드맵 목표는 {JOBS[state.job].name}입니다. 여기서는 세부 직무를 바꿔
-        가며 수업 경험을 비교할 수 있어요.
+        로드맵 목표는 {JOBS[state.job].name}입니다. 세부 직무를 확정해도 로드맵
+        목표와 추천 순서는 유지돼요.
+      </p>
+      <p aria-live="polite">
+        확정한 세부 직무 · <b>{confirmed?.name ?? "미선택"}</b>
       </p>
       {units.length > 1 && (
         <label className="field">
@@ -101,6 +107,35 @@ function ExperiencePanel({ state, analysis, units, navigate, terms }) {
           <b>{role.name}</b> · {role.task}
         </p>
       )}
+      <div className="actions">
+        {role && role.id !== confirmed?.id && (
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => update((s) => setConfirmedRole(s, role.id))}
+          >
+            {role.name} 직무로 확정
+          </button>
+        )}
+        {confirmed && confirmed.id !== selected && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setSelected(confirmed.id)}
+          >
+            확정한 직무 보기
+          </button>
+        )}
+        {confirmed && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => update((s) => setConfirmedRole(s))}
+          >
+            {confirmed.name} 확정 해제
+          </button>
+        )}
+      </div>
       <div className="actions" role="group" aria-label="경험 종류">
         {["교과", "비교과", "교외"].map((name) => (
           <button
@@ -263,7 +298,8 @@ export default function Competency({
         description="관심 직무에서 중요하게 다루는 지식과 나의 수업 경험을 비교하세요."
       />
       <ExperiencePanel
-        key={[state.job, ...units].join("/")}
+        key={[state.job, state.roleId, ...units].join("/")}
+        update={update}
         state={state}
         units={units}
         analysis={advice.analysis}
