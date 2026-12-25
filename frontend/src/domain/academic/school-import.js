@@ -8,6 +8,7 @@ import {
 } from "../engine.js";
 import { validateSchoolCapture, schoolClean } from "./school-parser.js";
 import { mergePointEntries } from "./academic.js";
+import { majorCategory } from "../recommendation/restrictions.js";
 const schoolNameKey = (s) =>
   schoolClean(s)
     .toLowerCase()
@@ -107,7 +108,7 @@ export function prepareSchoolImport(raw, state, defaultTerm = "") {
             source: packet.source,
           },
       category:
-        r.category || membership(official || {}, unit)?.category || "일선",
+        r.category || majorCategory(membership(official || {}, unit)) || "일선",
     };
   });
   // Repeated attempts require one explicit choice; preselect only the latest calendar term.

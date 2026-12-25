@@ -6,7 +6,6 @@ import { Button, Hero, Row } from "../components/ui.jsx";
 import {
   TRACKS,
   courseMap,
-  membership,
   passedGrade,
   semesterName,
 } from "../domain/engine.js";
@@ -14,6 +13,7 @@ import { studentContext } from "../domain/student-context.js";
 import {
   CATEGORY,
   GRADES,
+  categoryIn,
   courseRow,
   courseUnit,
   gradeText,
@@ -45,12 +45,11 @@ function filled(course, state) {
       major && studentContext(state).enrolled && mine.length === 1
         ? mine[0]
         : "",
-    category: major ? membership(course, unit)?.category || "전선" : "",
+    category: major ? categoryIn(course, unit) || "전선" : "",
   };
 }
-function Form({ state, update, advice, navigate, notify, session, record }) {
+function Form({ state, update, advice, navigate, notify, record }) {
   const known = record && courseMap.get(record.course),
-    student = session.kind === "student",
     c = studentContext(state),
     [form, setForm] = useState(() =>
       record
@@ -58,7 +57,7 @@ function Form({ state, update, advice, navigate, notify, session, record }) {
             ...BLANK,
             course: known,
             query: known?.name || "",
-            direct: !!known?.manual && !student,
+            direct: !!known?.manual,
             name: known?.name || "",
             credits: known?.credits || 0,
             grade: record.grade,
@@ -300,17 +299,14 @@ function Form({ state, update, advice, navigate, notify, session, record }) {
             }
             onPick={(x) => set(filled(x, state))}
             onRecorded={(r) => navigate("course", { record: r.id })}
-            onDirect={
-              student
-                ? null
-                : (name) =>
-                    set({
-                      ...BLANK,
-                      direct: true,
-                      name,
-                      grade: form.grade,
-                      semester: form.semester,
-                    })
+            onDirect={(name) =>
+              set({
+                ...BLANK,
+                direct: true,
+                name,
+                grade: form.grade,
+                semester: form.semester,
+              })
             }
           />
         )}
@@ -355,7 +351,7 @@ function Form({ state, update, advice, navigate, notify, session, record }) {
               onChange={(unit) =>
                 set({
                   unit,
-                  category: membership(course, unit)?.category || form.category,
+                  category: categoryIn(course, unit) || form.category,
                 })
               }
               options={[

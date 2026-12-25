@@ -86,7 +86,13 @@ export default function App() {
         ? { text: message, bad: !/[했었았왔겼웠]어요/.test(message) }
         : message,
     );
-  const shown = useRef(null);
+  const shown = useRef(null),
+    who = session.student?.id;
+  // 다른 학생으로 바뀌면 앞 학생의 되돌리기와 열어 둔 항목을 남기지 않는다.
+  useEffect(() => {
+    setToast(null);
+    setIntent(null);
+  }, [who]);
   useEffect(() => {
     if (session.status === "expired") navigate("login");
   }, [session.status]);

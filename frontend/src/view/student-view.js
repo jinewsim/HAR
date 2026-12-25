@@ -11,6 +11,7 @@ import {
   semesterName,
 } from "../domain/engine.js";
 import { activePlan, planning } from "../domain/academic/academic-plan.js";
+import { majorCategory } from "../domain/recommendation/restrictions.js";
 import {
   TRACK_POLICY_SOURCE,
   studentContext,
@@ -189,7 +190,7 @@ export const chosenPair = (state) =>
 export function requiredByYear(unit, year) {
   return COURSES.filter((c) => {
     const m = c.units?.includes(unit) && membership(c, unit);
-    return m && m.category === "전필" && m.year === year;
+    return m && majorCategory(m) === "전필" && m.year === year;
   })
     .map((course) => ({ course, semester: membership(course, unit).semester }))
     .sort((a, b) => (a.semester || 3) - (b.semester || 3));
@@ -202,11 +203,12 @@ export function courseReason(id, unit, plan) {
   const course = courseOf(id),
     m = course && TRACKS[unit] && membership(course, unit);
   if (!m) return "";
-  const kind = CATEGORY[m.category] || "전공",
+  const kind = CATEGORY[majorCategory(m)] || "전공",
     shared =
       course.units.includes(plan.primary) &&
       course.units.includes(plan.secondary);
-  if (m.category === "전필") return `${TRACKS[unit].name} ${kind} 과목입니다.`;
+  if (majorCategory(m) === "전필")
+    return `${TRACKS[unit].name} ${kind} 과목입니다.`;
   const when = [m.year && `${m.year}학년`, m.semester && `${m.semester}학기`]
     .filter(Boolean)
     .join(" ");

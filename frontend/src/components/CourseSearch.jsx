@@ -124,20 +124,14 @@ export default function CourseSearch({
             </p>
           )}
           <p className="h-found-foot">
-            {onDirect ? (
-              <>
-                찾는 과목이 없나요?{" "}
-                <button
-                  type="button"
-                  className="h-text-link"
-                  onClick={() => onDirect(query.trim())}
-                >
-                  직접 적기
-                </button>
-              </>
-            ) : (
-              "목록에 없는 교양 과목은 로그인한 기록에 아직 저장할 수 없습니다."
-            )}
+            찾는 과목이 없나요?{" "}
+            <button
+              type="button"
+              className="h-text-link"
+              onClick={() => onDirect(query.trim())}
+            >
+              직접 적기
+            </button>
           </p>
         </div>
       )}

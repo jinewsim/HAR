@@ -6,7 +6,8 @@ import Select from "../components/Select.jsx";
 import TaskDialog from "../components/TaskDialog.jsx";
 import { BigField } from "../components/Form.jsx";
 import { Button, Hero, Progress, useCount } from "../components/ui.jsx";
-import { FIELDS, TRACKS, membership, semesterName } from "../domain/engine.js";
+import { FIELDS, TRACKS, semesterName } from "../domain/engine.js";
+import { categoryIn } from "../view/records.js";
 import { planning } from "../domain/academic/academic-plan.js";
 import { studentContext } from "../domain/student-context.js";
 import {
@@ -191,8 +192,7 @@ export default function Roadmap({
             ? {
                 unit: item.unit,
                 category:
-                  membership(courseOf(item.course), item.unit)?.category ||
-                  "전선",
+                  categoryIn(courseOf(item.course), item.unit) || "전선",
               }
             : {}),
         },

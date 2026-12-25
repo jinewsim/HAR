@@ -32,7 +32,7 @@ const CHANGED = [
   "schoolPointCarry",
 ];
 
-function Paste({ text, setText, onRead, error, navigate, student }) {
+function Paste({ text, setText, onRead, error, navigate }) {
   const input = useRef(null);
   return (
     <Hero
@@ -62,12 +62,6 @@ function Paste({ text, setText, onRead, error, navigate, student }) {
                 title="학번과 비밀번호"
                 text="학교 로그인은 학교 사이트에서만 합니다."
               />
-              {student && (
-                <Row
-                  title="목록에 없는 교양 과목"
-                  text="로그인한 기록에는 아직 저장할 수 없습니다."
-                />
-              )}
             </div>
           </section>
         </>
@@ -385,11 +379,9 @@ function Review({ review, state, advice, update, navigate, notify, onBack }) {
         )}
         {blocked.length > 0 && (
           <section>
-            <h2 className="h-heading">
-              아직 저장할 수 없는 과목 {blocked.length}
-            </h2>
+            <h2 className="h-heading">저장할 수 없는 과목 {blocked.length}</h2>
             <p className="h-aside-text">
-              학교 과목 목록에 없어 로그인한 기록에는 담지 못합니다.
+              학점이 1.5처럼 정수가 아니어서 로그인한 기록에는 담지 못합니다.
             </p>
             <div className="h-lined h-under">
               {blocked.map((x) => (
@@ -479,7 +471,6 @@ export default function Connect(props) {
       onRead={read}
       error={error}
       navigate={props.navigate}
-      student={student}
     />
   );
 }

@@ -44,7 +44,6 @@ const FIXED = [
   "generalBreakdown",
   "pointBaseline",
   "graduationChecks",
-  "schoolCourses",
   "schoolImports",
   "schoolPointCarry",
 ];
@@ -82,6 +81,7 @@ export function useHarState() {
     [storageError, setStorageError] = useState(false),
     server = useRef({}),
     last = useRef(null),
+    leaving = useRef(null),
     state = student?.state || local,
     current = useRef(state);
   current.current = state;
@@ -122,34 +122,41 @@ export function useHarState() {
       throw error;
     }
   }
-  /* 한 번에 하나씩 보낸다. 보내는 동안 바뀐 내용은 마지막 것만 이어서 보낸다. */
-  async function send() {
-    const s = server.current;
-    if (s.busy || !s.next) return;
-    const sending = s.next;
-    s.busy = true;
-    s.next = null;
-    try {
-      const data = await api.saveRecords(s.id, s.revision, sending);
-      s.revision = data.revision;
-      s.saved = sending;
-      s.busy = false;
-      if (s === server.current) send();
-    } catch (error) {
-      s.busy = false;
-      if (s !== server.current) return;
-      if (error.status === 401) close("expired");
-      else if (error.status === 422) {
-        s.next = null;
-        setStudent({ id: s.id, state: s.saved });
-        setProblem({ kind: "rejected" });
-      } else {
-        s.next ||= sending;
-        setProblem({ kind: error.status === 409 ? "conflict" : "unsaved" });
+  /* 한 번에 하나씩 보낸다. 보내는 동안 바뀐 내용은 마지막 것만 이어서 보낸다.
+     로그아웃한 뒤에도 남은 내용은 그 학생의 기록으로 끝까지 보낸다. */
+  function send(s = server.current) {
+    if (!s.work && s.next) s.work = run(s);
+    return s.work;
+  }
+  async function run(s) {
+    while (s.next) {
+      const sending = s.next;
+      s.next = null;
+      try {
+        const data = await api.saveRecords(s.id, s.revision, sending);
+        s.revision = data.revision;
+        s.saved = sending;
+      } catch (error) {
+        s.work = null;
+        if (s !== server.current) return;
+        if (error.status === 401) close("expired");
+        else if (error.status === 422) {
+          s.next = null;
+          setStudent({ id: s.id, state: s.saved });
+          setProblem({ kind: "rejected" });
+        } else {
+          s.next ||= sending;
+          setProblem({ kind: error.status === 409 ? "conflict" : "unsaved" });
+        }
+        return;
       }
     }
+    s.work = null;
   }
+  /* 되돌리기처럼 늦게 불린 저장은 그때 보던 기록에만 쓴다. 그 사이 다른 학생으로 바뀌었으면 버린다. */
+  const owner = server.current;
   const update = (next) => {
+    if (owner !== server.current) return;
     let result = typeof next === "function" ? next(current.current) : next;
     if (student) result = keepProfile(result, server.current.saved);
     if (!validateState(result))
@@ -180,15 +187,23 @@ export function useHarState() {
       reload: () =>
         open(server.current.id || remembered()?.id).catch(() => {}),
       async login(id, password) {
+        // 앞 학생의 로그아웃이 늦게 끝나 새 로그인을 끊지 않게 한다.
+        await leaving.current;
         await api.login(id, password);
         remember({ id });
         await open(id);
       },
-      // 만료 안내를 보고 로그인하지 않기로 하면 이 브라우저의 기록으로 돌아간다.
-      dismiss: () => close("local"),
+      // 만료 안내를 보고 로그인하지 않기로 하면 이 브라우저의 기록으로 돌아간다. 다시 로그인했으면 그대로 둔다.
+      dismiss: () => {
+        if (!server.current.id) close("local");
+      },
       logout() {
-        api.logout().catch(() => {});
+        const s = server.current;
         close("local");
+        leaving.current = (async () => {
+          await send(s);
+          await api.logout().catch(() => {});
+        })();
       },
     },
   };
