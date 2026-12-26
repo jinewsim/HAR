@@ -48,6 +48,11 @@ import {
   chooseCareer,
 } from "../src/domain/analysis/career-recommendations.js";
 import { audit } from "../../pipeline/analysis/candidates.mjs";
+import {
+  checkPathways,
+  sourceIndex,
+} from "../../pipeline/analysis/integration-review.mjs";
+import { topAreas } from "../../pipeline/analysis/role-ranking.mjs";
 import { savePlan, planSummary } from "../src/view/saved-plans.js";
 import { publicRoadmapPayload } from "../src/domain/recommendation/public-roadmaps.js";
 import { allowsSingleMajor } from "../src/domain/student-context.js";
@@ -57,6 +62,61 @@ const load = (path) =>
   );
 const { state } = load("academic/student-profile.json");
 const report = (s) => learningReport(s, analyze(s));
+
+test("work24 ranks by equal occupation weight, breaking ties in catalogue order", () => {
+  const areas = load("analysis/course-areas.json").areas;
+  const row = (a, b) =>
+    new Map(areas.map((name, i) => [name, i === 31 ? a : i === 32 ? b : 0]));
+  const rows = [row(100, 60), row(0, 60)];
+  const expected = [areas[32], areas[31], ...areas.slice(0, 6)];
+  assert.deepEqual(topAreas(areas, rows), expected);
+  assert.deepEqual(topAreas(areas, rows.reverse()), expected);
+  assert.throws(() => topAreas(areas, []));
+  assert.throws(() => topAreas(areas, [new Map()]));
+  for (const invalid of [NaN, 101, -1, null])
+    assert.throws(() => topAreas(areas, [row(invalid, 10)]));
+});
+
+test("source review checks term, code and title and omits syllabus text", () => {
+  const c = { id: "sample", code: "X", name: "자료 구조" };
+  const matching = { ...c, name: "자료구조(상상더학기)", term: "20261" };
+  const plans = [
+    matching,
+    matching,
+    { ...matching, term: "20252" },
+    { ...matching, name: "다른 과목", term: "20262" },
+    { ...matching, code: "Y", term: "20262" },
+  ];
+  const index = (comments) => sourceIndex([c], plans, comments).get(c.id);
+  assert.deepEqual(index([{ ...c, text: "자료구조" }]), {
+    terms: ["20261"],
+    comment: false,
+  });
+  assert.deepEqual(index([{ ...c, text: "", en: "sample content" }]), {
+    terms: ["20261"],
+    comment: true,
+  });
+});
+
+test("all indirect curricula are traceable and self-designed majors have no fixed role", () => {
+  const { unlinked } = audit({
+    ...load("hansung-official.json"),
+    tracks: TRACKS,
+    jobs: JOBS,
+  });
+  const rows = checkPathways(unlinked);
+  assert.equal(rows.length, 29);
+  assert.deepEqual(
+    rows.filter((x) => !x.roles.length).map((x) => x.track),
+    ["selfdesigned"],
+  );
+  for (const row of rows) {
+    assert.ok(row.source && row.basis && row.goals.length, row.track);
+    assert.ok(["faculty", "field"].includes(row.level));
+    assert.ok(row.roles.every((id) => detailedRole(id)));
+    assert.ok(row.overlap.every((id) => row.roles.includes(id)));
+  }
+});
 
 test("confirmed roles survive reload and saved snapshots independently of preview and public sharing", () => {
   const student = { ...load("academic/demo/it.json").state, job: "ai" };
