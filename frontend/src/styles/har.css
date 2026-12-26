@@ -585,12 +585,15 @@ textarea:focus-visible,
   width: fit-content;
   margin-top: 24px;
 }
+/* 흐름은 페이지 바깥에 하나만 두고, 페이지가 바뀌면 그 화면의 자리로 길을 옮긴다. */
+.h-flow-page {
+  position: relative;
+}
 .h-flow {
   position: absolute;
   top: -16px;
   left: 0;
   width: 100%;
-  height: calc(100% + 32px);
   pointer-events: none;
 }
 .h-pause {

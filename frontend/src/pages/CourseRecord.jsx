@@ -213,6 +213,7 @@ function Form({ state, update, advice, navigate, leave, notify, record }) {
             ? "검색되지 않는 교양 과목은 직접 적어 주세요."
             : "과목 이름만 고르면 학점과 이수 구분을 채워 드릴게요."
       }
+      grey="keep"
       pulse={pulse}
       watch={direct}
       aside={
