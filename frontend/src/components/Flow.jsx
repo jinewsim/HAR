@@ -1,5 +1,13 @@
-import React, { useEffect, useRef, useSyncExternalStore } from "react";
-import { Spring, clamp, reduceMotion } from "../view/spring.js";
+import React, {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import { Route } from "../state/useRoute.js";
+import { mix, reduceMotion } from "../view/spring.js";
+import { Stream } from "../view/stream.js";
 import Icon from "./Icon.jsx";
 
 // 흐름을 멈췄는지는 모든 화면이 함께 쓴다.
@@ -40,10 +48,6 @@ export function FlowPause({ className = "" }) {
   );
 }
 
-const smooth = (a, b, x) => {
-  const v = clamp((x - a) / (b - a));
-  return v * v * (3 - 2 * v);
-};
 /* 큰 숫자는 작은 단위와 함께 놓여 글상자가 아래로 길어진다. 상자가 아니라 숫자의 가운데를 잰다. */
 const ink = document.createElement("canvas").getContext("2d");
 function middle(target) {
@@ -61,238 +65,272 @@ function middle(target) {
     (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
   );
 }
-const LAP = 16, // 점 하나가 지나가는 시간(초)
-  RUN = 0.95; // 이수로 바뀔 때 물결이 닿는 시간(초)
+// 회색에서 파란색까지의 색. 점마다 두 가지 색 가운데 하나를 쓴다.
+const SHADES = 16,
+  COLORS = [
+    ["#a9b3c9", "#8fb2ff"],
+    ["#8f9bb5", "#5c8dff"],
+  ].map((pair) => {
+    const [from, to] = pair.map((hex) =>
+      [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
+    );
+    return Array.from(
+      { length: SHADES + 1 },
+      (_, n) =>
+        `rgb(${from.map((v, i) => Math.round(mix(v, to[i], n / SHADES)))})`,
+    );
+  });
 
-/* 작은 흐름. 부모 안의 [data-flow-from] 오른쪽 끝에서 시작해 [data-flow-to]의 가운데에 닿는다.
-   pulse 값이 커지면 밝은 물결이 한 번 지나가고, 작아지면 되돌린다. */
+/* 흐름은 앱에 하나뿐이다. 화면마다 시작과 끝, 색만 알려 주고(Flow) 그리는 곳은 Layout에 둔다(FlowLayer). */
+function createStage() {
+  const stream = new Stream();
+  let cv = null,
+    g = null,
+    host = null, // 지금 화면의 머리
+    look = {},
+    W = 0,
+    H = 0,
+    raf = 0,
+    last = 0,
+    seen = true,
+    on = true,
+    sizes = null;
+  /* 화면 머리에서 길의 시작과 끝을 잰다. 놓을 자리가 없으면 null. */
+  function path() {
+    const from = host
+        ?.querySelector("[data-flow-from]")
+        ?.getBoundingClientRect(),
+      to = host ? [...host.querySelectorAll("[data-flow-to]")] : [],
+      box = cv.getBoundingClientRect();
+    if (!from || !to.length) return null;
+    const ends = to.map((el) => ({
+      x: el.getBoundingClientRect().left - box.left - 14,
+      y: middle(el) - box.top,
+    }));
+    if (ends[0].x + box.left + 14 - from.right < 140) return null;
+    const x = from.right - box.left + 16,
+      // 설명 글이 버튼보다 길면 글을 다 지난 뒤에 올라간다.
+      text = host.querySelector("[data-flow-under]")?.getBoundingClientRect();
+    let bend = ends.length > 1 ? 0.22 : 0.05;
+    if (text)
+      bend = Math.min(
+        0.6,
+        Math.max(bend, (text.right - box.left - x) / (ends[0].x - x) - 0.1),
+      );
+    // 옮겨 가는 점이 글과 버튼 위로 지나가지 않게, 왼쪽 내용이 끝나는 자리를 함께 알려 준다.
+    const words = document.createRange(),
+      clear = Math.max(
+        x,
+        ...[
+          ...host.querySelectorAll(
+            "h1, [data-flow-under], .h-hero-actions > *",
+          ),
+        ].map((el) => {
+          words.selectNode(el);
+          if (!el.closest(".h-hero-actions")) words.selectNodeContents(el);
+          return words.getBoundingClientRect().right - box.left + 16;
+        }),
+      );
+    return {
+      x,
+      width: box.width,
+      clear,
+      y: from.top - box.top + from.height / 2,
+      bend,
+      ends,
+      wide: look.wide,
+      broken: look.broken,
+    };
+  }
+  function measure() {
+    if (!cv) return;
+    const next = path(),
+      width = cv.clientWidth,
+      resized = width !== W;
+    if (next) stream.aim(next, resized);
+    else stream.hide();
+    // 앞 화면의 길에서 옮겨 오는 점도 잘리지 않게 한번 늘린 높이는 줄이지 않는다.
+    const height = Math.max(
+      H,
+      next
+        ? Math.ceil(Math.max(120, next.y, ...next.ends.map((e) => e.y)) + 48)
+        : 0,
+    );
+    if (width !== W || height !== H) {
+      const d = Math.min(2, devicePixelRatio || 1);
+      W = width;
+      H = height;
+      cv.style.height = `${H}px`;
+      cv.width = W * d;
+      cv.height = H * d;
+      g.setTransform(d, 0, 0, d, 0, 0);
+    }
+    if (reduceMotion()) stream.settle();
+    draw();
+    kick();
+  }
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    if (!stream.path || !stream.presence) return;
+    stream.points.forEach((p) => {
+      const at = stream.place(p);
+      if (!at) return;
+      const { x, y, r, a, q } = at;
+      g.globalAlpha = Math.min(1, a * (1 + 0.25 * stream.glow));
+      g.fillStyle = COLORS[p.c][Math.round(p.hue * SHADES)];
+      g.beginPath();
+      g.arc(x, y, r, 0, 6.283);
+      g.fill();
+      if (q > 0.02) {
+        g.fillStyle = "#2b66f6";
+        g.globalAlpha = a * q * 0.045;
+        g.beginPath();
+        g.arc(x, y, r * 3.6, 0, 6.283);
+        g.fill();
+        g.globalAlpha = Math.min(1, a * q * 1.1);
+        g.beginPath();
+        g.arc(x, y, r, 0, 6.283);
+        g.fill();
+      }
+    });
+    g.globalAlpha = 1;
+  }
+  function loop(now) {
+    raf = 0;
+    if (!cv) return;
+    const dt = Math.min(0.032, Math.max(0, now - last) / 1000),
+      moving = on && seen && !document.hidden && !reduceMotion();
+    last = now;
+    stream.step(dt, moving);
+    if (seen) draw();
+    if ((moving && stream.shown) || stream.busy()) kick();
+  }
+  function kick() {
+    if (raf || !cv || reduceMotion()) return;
+    last = last && performance.now() - last < 100 ? last : performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+  const watch = () => {
+    sizes?.disconnect();
+    if (!cv) return;
+    sizes = new ResizeObserver(measure);
+    sizes.observe(cv.parentElement);
+    if (!host) return;
+    sizes.observe(host);
+    host
+      .querySelectorAll("[data-flow-from],[data-flow-to]")
+      .forEach((el) => sizes.observe(el));
+  };
+  return {
+    attach(canvas) {
+      cv = canvas;
+      g = canvas.getContext("2d");
+      W = H = 0;
+      stream.reset();
+      const view = new IntersectionObserver(([e]) => {
+          seen = e.isIntersecting;
+          if (seen) kick();
+        }),
+        visible = () => !document.hidden && kick();
+      view.observe(cv);
+      document.addEventListener("visibilitychange", visible);
+      document.fonts?.ready.then(measure);
+      if (host) {
+        stream.tone(!!look.grey, look.place);
+        watch();
+        measure();
+      }
+      return () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        cv = null;
+        sizes?.disconnect();
+        view.disconnect();
+        document.removeEventListener("visibilitychange", visible);
+      };
+    },
+    /* 새 화면이나 바뀐 색을 알린다. grey가 "keep"이면 들어온 색을 그대로 이어 간다. */
+    show(next, { grey, ...rest }) {
+      const moved = next !== host;
+      host = next;
+      look = { ...rest, grey: grey === "keep" ? !!stream.grey : !!grey };
+      // 이수로 기록해 늘어난 점은 그 화면에만 남긴다.
+      if (moved) stream.unpulse(true);
+      if (cv) {
+        stream.tone(look.grey, look.place);
+        watch();
+        measure();
+      }
+      return () => {
+        if (host !== next) return;
+        host = null;
+        // 이어서 새 화면이 자리를 알려 주지 않으면 사라진다.
+        queueMicrotask(() => {
+          if (host) return;
+          watch();
+          measure();
+        });
+      };
+    },
+    run(value) {
+      on = value;
+      kick();
+    },
+    pulse() {
+      stream.pulse(reduceMotion());
+      if (reduceMotion()) measure();
+      kick();
+    },
+    unpulse() {
+      stream.unpulse();
+      if (reduceMotion()) measure();
+      kick();
+    },
+  };
+}
+const stage = createStage();
+
+/* 흐름을 그리는 곳. 페이지 바깥에 있어 페이지가 바뀌어도 남는다. */
+export function FlowLayer() {
+  const canvas = useRef(null),
+    [stopped] = useFlowPaused();
+  useLayoutEffect(() => stage.attach(canvas.current), []);
+  useEffect(() => stage.run(!stopped), [stopped]);
+  return <canvas ref={canvas} className="h-flow" aria-hidden="true" />;
+}
+
+/* 이 화면의 흐름. 부모 안의 [data-flow-from] 오른쪽 끝에서 시작해 [data-flow-to]의 가운데에 닿는다.
+   pulse 값이 커지면 밝은 물결이 한 번 지나가고, 작아지면 되돌린다.
+   waiting은 기록을 불러오는 중이라 아직 학생의 색이 아니라는 뜻이다. */
 export default function Flow({
   grey = false,
   wide = false,
   broken = false,
+  waiting = false,
   pulse = 0,
   watch,
 }) {
-  const canvas = useRef(null),
-    engine = useRef(null),
-    [stopped] = useFlowPaused();
-  useEffect(() => {
-    const cv = canvas.current,
-      host = cv.parentElement,
-      g = cv.getContext("2d");
-    if (!g) return;
-    let seed = 7,
-      points = [],
-      waves = [],
-      ends = [],
-      W = 0,
-      H = 0,
-      x0 = 0,
-      y0 = 0,
-      bend = 0.05,
-      raf = 0,
-      last = 0,
-      seen = true,
-      on = true,
-      small = false;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
-      gauss = () => (rnd() + rnd() + rnd() - 1.5) / 0.75;
-    const colors = grey ? ["#a9b3c9", "#8f9bb5"] : ["#8fb2ff", "#5c8dff"];
-    const make = () => ({
-      t: rnd(),
-      o: gauss(),
-      r: rnd() > 0.985 ? 2 + rnd() * 0.8 : 0.5 + Math.pow(rnd(), 1.6) * 1.1,
-      k: 0.85 + rnd() * 0.3,
-      b: 0.6 + rnd() * 0.4,
-      c: colors[rnd() < 0.55 ? 0 : 1],
-      e: Math.floor(rnd() * 12),
-    });
-    for (let i = 0; i < (grey ? 420 : 950); i++) points.push(make());
-    const reveal = new Spring(0, () => {}, { response: 1.8 }),
-      glow = new Spring(0, () => {}, { response: 0.5 });
-    function measure() {
-      const box = host.getBoundingClientRect(),
-        from = host.querySelector("[data-flow-from]")?.getBoundingClientRect(),
-        to = [...host.querySelectorAll("[data-flow-to]")].map((x) => ({
-          left: x.getBoundingClientRect().left,
-          middle: middle(x),
-        }));
-      const d = Math.min(2, devicePixelRatio || 1);
-      W = cv.clientWidth;
-      H = cv.clientHeight;
-      cv.width = W * d;
-      cv.height = H * d;
-      g.setTransform(d, 0, 0, d, 0, 0);
-      small = !from || !to.length || to[0].left - from.right < 140;
-      if (!small) {
-        x0 = from.right - box.left + 16;
-        y0 = from.top - box.top + from.height / 2 + 16;
-        ends = to.map((r) => ({
-          x: r.left - box.left - 14,
-          y: r.middle - box.top + 16,
-        }));
-        // 설명 글이 버튼보다 길면 글을 다 지난 뒤에 올라간다.
-        const text = host
-          .querySelector("[data-flow-under]")
-          ?.getBoundingClientRect();
-        bend = to.length > 1 ? 0.22 : 0.05;
-        if (text)
-          bend = Math.min(
-            0.6,
-            Math.max(
-              bend,
-              (text.right - box.left - x0) / (ends[0].x - x0) - 0.1,
-            ),
-          );
-      }
-      draw();
-    }
-    const near = (t) => {
-      let q = 0;
-      for (const w of waves)
-        q = Math.max(
-          q,
-          Math.exp(-Math.pow((t - w.t) / (t < w.t ? 0.2 : 0.1), 2)) * w.a,
-        );
-      return q;
-    };
-    function draw() {
-      g.clearRect(0, 0, W, H);
-      if (small) return;
-      const rv = reveal.value * 1.2,
-        spread = wide ? 1.35 : 1;
-      for (const p of points) {
-        const t = p.t;
-        // 연결하지 못했을 때는 길이 중간에서 끊긴다.
-        if (t > rv || (broken && t > 0.42 + p.b * 0.2)) continue;
-        const end = ends[p.e % ends.length],
-          q = near(t);
-        const y =
-            y0 +
-            (end.y - y0) * smooth(bend, 1, t) +
-            p.o *
-              spread *
-              (1.5 +
-                4.5 *
-                  Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 1.2) *
-                  (1 - 0.3 * t)) *
-              (1 - 0.3 * q),
-          x = x0 + (end.x - x0) * t,
-          r = p.r * (1 + 0.6 * q);
-        const a =
-          p.b *
-          smooth(0, 0.03, t) *
-          clamp((1 - t) / 0.03) *
-          clamp((rv - t) / 0.15);
-        g.globalAlpha = Math.min(1, a * (1 + 0.25 * glow.value));
-        g.fillStyle = p.c;
-        g.beginPath();
-        g.arc(x, y, r, 0, 6.283);
-        g.fill();
-        if (q > 0.02) {
-          g.fillStyle = "#2b66f6";
-          g.globalAlpha = a * q * 0.045;
-          g.beginPath();
-          g.arc(x, y, r * 3.6, 0, 6.283);
-          g.fill();
-          g.globalAlpha = Math.min(1, a * q * 1.1);
-          g.beginPath();
-          g.arc(x, y, r, 0, 6.283);
-          g.fill();
-        }
-      }
-      g.globalAlpha = 1;
-    }
-    function loop(now) {
-      raf = 0;
-      const dt = Math.min(0.032, Math.max(0, now - last) / 1000);
-      last = now;
-      const moving = on && seen && !document.hidden && !reduceMotion();
-      if (waves.length) {
-        for (const w of waves) {
-          w.t += dt / RUN;
-          w.a = clamp((1.45 - w.t) / 0.4);
-        }
-        waves = waves.filter((w) => w.t < 1.45);
-        if (!waves.length) glow.set(0);
-      }
-      if (moving || waves.length)
-        for (const p of points) {
-          p.t += (dt * ((moving ? p.k : 0) + 1.6 * near(p.t))) / LAP;
-          if (p.t > 1) p.t -= 1;
-        }
-      if (seen) draw();
-      if (moving || waves.length || reveal.value !== reveal.to) kick();
-    }
-    function kick() {
-      if (raf) return;
-      last = last && performance.now() - last < 100 ? last : performance.now();
-      raf = requestAnimationFrame(loop);
-    }
-    const sizes = new ResizeObserver(measure);
-    sizes.observe(host);
-    host
-      .querySelectorAll("[data-flow-from],[data-flow-to]")
-      .forEach((x) => sizes.observe(x));
-    const view = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen) kick();
-    });
-    view.observe(cv);
-    const visible = () => !document.hidden && kick();
-    document.addEventListener("visibilitychange", visible);
-    document.fonts?.ready.then(() => cv.isConnected && measure());
-    measure();
-    reveal.set(1);
-    kick();
-    engine.current = {
-      run(value) {
-        on = value;
-        kick();
-      },
-      pulse() {
-        if (!reduceMotion()) {
-          waves.push({ t: -0.12, a: 1 });
-          glow.set(1);
-        }
-        for (let n = 0; n < 110; n++) points.push({ ...make(), extra: true });
-        kick();
-      },
-      unpulse() {
-        waves = [];
-        glow.set(0);
-        let n = 110;
-        for (let i = points.length - 1; i >= 0 && n; i--)
-          if (points[i].extra) {
-            points.splice(i, 1);
-            n--;
-          }
-        kick();
-      },
-    };
-    return () => {
-      cancelAnimationFrame(raf);
-      sizes.disconnect();
-      view.disconnect();
-      reveal.stop();
-      glow.stop();
-      document.removeEventListener("visibilitychange", visible);
-      engine.current = null;
-    };
-  }, [grey, wide, broken, watch]);
-  useEffect(
-    () => engine.current?.run(!stopped),
-    [stopped, grey, wide, broken, watch],
+  const mark = useRef(null),
+    view = useContext(Route)?.entry.view;
+  useLayoutEffect(
+    () =>
+      stage.show(mark.current.parentElement, {
+        grey,
+        wide,
+        broken,
+        place: waiting ? undefined : view,
+      }),
+    [grey, wide, broken, waiting, watch, view],
   );
   const before = useRef(pulse);
   useEffect(() => {
-    if (pulse > before.current) engine.current?.pulse();
-    if (pulse < before.current) engine.current?.unpulse();
+    if (pulse > before.current) stage.pulse();
+    if (pulse < before.current) stage.unpulse();
     before.current = pulse;
   }, [pulse]);
   return (
     <>
-      <canvas ref={canvas} className="h-flow" aria-hidden="true" />
+      <i ref={mark} hidden />
       <FlowPause className="h-pause-quiet" />
     </>
   );

@@ -154,6 +154,7 @@ function Form({ state, update, leave, notify, activity, task, draft, back }) {
     <Hero
       title={activity ? "활동 수정하기" : "활동 추가하기"}
       description="공모전, 상담, 교외 활동에서 배운 점을 남겨 주세요."
+      grey="keep"
       aside={
         <>
           <h2 className="h-heading h-target" data-flow-to="">

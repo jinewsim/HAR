@@ -11,6 +11,7 @@ import {
   submenuOf,
   withRo,
 } from "../view/student-view.js";
+import { FlowLayer } from "./Flow.jsx";
 import Icon, { Logo } from "./Icon.jsx";
 
 /* 스크롤을 내렸을 때 화면이 상단 바 아래에 이어 붙일 자리. 로드맵의 학기 줄이 쓴다. */
@@ -312,7 +313,12 @@ export default function Layout({
             </p>
           )}
           <LeadSlot.Provider value={lead}>
-            <TopSlot.Provider value={slot}>{children}</TopSlot.Provider>
+            <TopSlot.Provider value={slot}>
+              <div className="h-flow-page">
+                <FlowLayer />
+                {children}
+              </div>
+            </TopSlot.Provider>
           </LeadSlot.Provider>
         </div>
       </main>

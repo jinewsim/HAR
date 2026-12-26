@@ -25,6 +25,7 @@ export function Hero({
   watch,
   home = false,
   broken = false,
+  waiting = false,
   children,
 }) {
   return (
@@ -36,6 +37,7 @@ export function Hero({
           grey={grey}
           wide={home}
           broken={broken}
+          waiting={waiting}
           pulse={pulse}
           watch={watch}
         />

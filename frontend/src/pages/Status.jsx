@@ -14,6 +14,7 @@ export function Loading() {
       <Hero
         home
         grey
+        waiting
         title={
           <>
             지나온 학기를
@@ -41,6 +42,7 @@ export function LoadFailed({ onRetry, onLeave }) {
       <Hero
         home
         grey
+        waiting
         broken
         title={
           <>

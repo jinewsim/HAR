@@ -237,9 +237,14 @@ function Options({ items, options, setOptions, email }) {
               onChange={(e) => email.onChange(e.target.value)}
               onBlur={email.onBlur}
             />
-            {email.wrong && (
+            {email.wrong ? (
               <small className="h-bad" role="alert">
                 이메일 주소를 확인해 주세요.
+              </small>
+            ) : (
+              <small>
+                주소는 내 기록에 남고, 이메일을 고른 문서에만 들어갑니다.
+                지우려면 칸을 비워 주세요.
               </small>
             )}
           </div>
@@ -275,7 +280,13 @@ export default function Portfolio({ state, update, advice, navigate, notify }) {
       action: {
         label: "되돌리기",
         run: () =>
-          update((s) => restore(s, before, ["planning", "savedPlans"])),
+          // 그사이 고치거나 지운 이메일은 되돌리지 않는다.
+          update((s) =>
+            withEmail(
+              restore(s, before, ["planning", "savedPlans"]),
+              planning(s).email,
+            ),
+          ),
       },
     });
   }

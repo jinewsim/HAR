@@ -585,12 +585,15 @@ textarea:focus-visible,
   width: fit-content;
   margin-top: 24px;
 }
+/* 흐름은 페이지 바깥에 하나만 두고, 페이지가 바뀌면 그 화면의 자리로 길을 옮긴다. */
+.h-flow-page {
+  position: relative;
+}
 .h-flow {
   position: absolute;
   top: -16px;
   left: 0;
   width: 100%;
-  height: calc(100% + 32px);
   pointer-events: none;
 }
 .h-pause {
@@ -2654,9 +2657,13 @@ textarea.h-input {
 .h-mail small {
   display: block;
   margin-top: 6px;
-  color: var(--danger);
+  color: var(--text-3);
   font-size: 13px;
   line-height: 18px;
+  word-break: keep-all;
+}
+.h-mail .h-bad {
+  color: var(--danger);
 }
 
 /* ---------- 상세 메뉴와 눌러서 바꾸는 이름 ---------- */

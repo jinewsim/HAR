@@ -39,7 +39,7 @@ function Paste({ text, setText, onRead, error, leave }) {
     <Hero
       title="학교 기록 가져오기"
       description="표를 붙여넣으면 지나온 학기를 한 번에 정리해 드릴게요."
-      grey={!!error}
+      grey={error ? true : "keep"}
       broken={!!error}
       aside={
         <>

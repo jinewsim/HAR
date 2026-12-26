@@ -15,6 +15,7 @@
 - `scores`, `target`, `gaps`는 숫자 5개 배열이다. 순서는 전공 기초 → 분석·문제해결 → 실무·도구 → 기획·창의 → 협업·소통이다. 부족분은 `max(0, target - scores)`다. `completed`는 JSON에서 배열이고 UI 계산 시 Set으로 변환한다.
 - `semester`는 1~8, `calendarTerm`은 문자열(예 `"20262"`)이다. `terms`는 현재 학기부터 8학기까지다. `units`는 과목 ID별 인정 트랙이다. 추천할 비교과가 없으면 `program`을 생략한다.
 - (v1.1 추가) `roadmap.restricted[]`는 IPP·인턴십·현장실습·상상더학기처럼 별도 신청·선발이 필요한 과목이다. `{ course, semester, placed, text }`이며, 전공필수·졸업필수라 계획에 넣었으면 `placed: true`와 배치 학기, 선택 과목이라 자동 배치에서 뺐으면 `placed: false`, `semester: null`이다. 이 필드를 쓰지 않는 소비자는 무시해도 된다. 신청·운영이 끝난 비교과(`deadline` 또는 `end`가 오늘 이전)는 `program`으로 추천하지 않는다.
+- `state.planning.email`은 포트폴리오에 적는 이메일이다. 선택 필드인 문자열이며 최대 254자다. 키가 없으면 빈 문자열로 읽고, 지울 때는 키를 빼지 않고 `""`를 보낸다. 이메일을 문서에 넣을지는 화면에서 고르며 학생 기록에 저장하지 않는다. 예를 들어 `student-a@example.com`을 적은 뒤 '이메일'을 해제하면 학생 기록에는 `{ "planning": { "email": "student-a@example.com" } }`이 그대로 남고 PDF와 웹 문서에는 주소가 들어가지 않는다.
 - 예제는 2026-12-01 고정 시점, 4학기 가상 학생이다. `analysis.tracks`는 id·fit·priority만 발췌했다. 실제 날짜에 따라 비교과와 학기 코드가 바뀔 수 있다. 오류 시 HTTP 상태와 `code`, `message`를 확인한다.
 
 ### 데이터 편집
