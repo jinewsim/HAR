@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useKept } from "../state/useRoute.js";
 import Icon from "../components/Icon.jsx";
 import Select from "../components/Select.jsx";
 import { Group, RecordRow, SearchField, Term } from "../components/Terms.jsx";
@@ -149,11 +150,11 @@ function Activities({ terms, navigate }) {
     </Term>
   ));
 }
-export default function Records({ state, advice, navigate, intent }) {
-  const [tab, setTab] = useState(intent?.tab || last.tab),
-    [open, setOpen] = useState(last.open),
-    [query, setQuery] = useState(""),
-    [semester, setSemester] = useState(0),
+export default function Records({ state, advice, navigate, intent, news }) {
+  const [tab, setTab] = useKept("tab", intent?.tab || last.tab),
+    [open, setOpen] = useKept("open", last.open),
+    [query, setQuery] = useKept("query", ""),
+    [semester, setSemester] = useKept("semester", 0),
     [pulse, setPulse] = useState(0),
     earned = useCount(creditsOf(advice).earned),
     activities = activityRows(state).length,
@@ -168,7 +169,7 @@ export default function Records({ state, advice, navigate, intent }) {
   last = { tab, open };
   /* 저장하고 돌아오면 물결이 한 번 지나간다. */
   useEffect(() => {
-    if (!intent?.saved) return;
+    if (!news?.saved) return;
     const timer = setTimeout(() => setPulse(1), 500);
     return () => clearTimeout(timer);
   }, []);

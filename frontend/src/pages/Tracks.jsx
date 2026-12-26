@@ -1,14 +1,15 @@
 import React, { useState } from "react";
+import { useKept } from "../state/useRoute.js";
 import { TRACKS } from "../domain/engine.js";
 import { COLLEGES, CATALOG } from "../data/catalog.js";
 import { OFFICIAL } from "../data/official-data.js";
 import { Heading, Modal } from "../components/Common.jsx";
-export default function Tracks({ state, update }) {
-  const [q, setQ] = useState(""),
-    [college, setCollege] = useState("all"),
-    [kind, setKind] = useState("트랙"),
-    [limit, setLimit] = useState(18),
-    [detail, setDetail] = useState(null);
+export default function Tracks({ state, update, intent }) {
+  const [q, setQ] = useKept("q", ""),
+    [college, setCollege] = useKept("college", "all"),
+    [kind, setKind] = useKept("kind", "트랙"),
+    [limit, setLimit] = useKept("limit", 18),
+    [detail, setDetail] = useState(intent?.track ?? null);
   const rows = Object.entries(TRACKS).filter(
     ([, t]) =>
       (college === "all" || t.college === college) &&

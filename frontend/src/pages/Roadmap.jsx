@@ -5,8 +5,15 @@ import RoadmapPlan from "../components/RoadmapPlan.jsx";
 import Select from "../components/Select.jsx";
 import TaskDialog from "../components/TaskDialog.jsx";
 import { BigField } from "../components/Form.jsx";
-import { Button, Hero, Progress, useCount } from "../components/ui.jsx";
-import { FIELDS, TRACKS, membership, semesterName } from "../domain/engine.js";
+import {
+  AsideLink,
+  Button,
+  Hero,
+  Progress,
+  useCount,
+} from "../components/ui.jsx";
+import { FIELDS, TRACKS, semesterName } from "../domain/engine.js";
+import { categoryIn } from "../view/records.js";
 import { planning } from "../domain/academic/academic-plan.js";
 import { studentContext } from "../domain/student-context.js";
 import {
@@ -16,8 +23,11 @@ import {
   fieldOf,
   jobName,
   roadmapTable,
+  trackLine,
   trackPairs,
 } from "../view/student-view.js";
+import { isAdded, removeCourse } from "../view/added-courses.js";
+import { generalLeft } from "../view/graduation-view.js";
 import { savePlan } from "../view/saved-plans.js";
 
 const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F", "P", "NP"];
@@ -86,7 +96,7 @@ function GoalForm({ column, before, onSave, onCancel }) {
   );
 }
 
-function FirstYearAside({ field, pair }) {
+function FirstYearAside({ field, pair, onField }) {
   if (pair)
     return (
       <>
@@ -104,9 +114,18 @@ function FirstYearAside({ field, pair }) {
   return (
     <>
       <p className="h-aside-label">관심 분야</p>
-      <h2 className="h-aside-title h-xl" data-flow-to="">
-        {field ? FIELDS[field].name : "아직 비어 있어요"}
-      </h2>
+      {field ? (
+        <AsideLink
+          label={`관심 분야 ${FIELDS[field].name}, 바꾸러 가기`}
+          onClick={onField}
+        >
+          {FIELDS[field].name}
+        </AsideLink>
+      ) : (
+        <h2 className="h-aside-title h-xl" data-flow-to="">
+          아직 비어 있어요
+        </h2>
+      )}
       <p className="h-aside-text">
         {field
           ? "조합을 고르면 4년의 계획으로 그려 드릴게요."
@@ -115,7 +134,7 @@ function FirstYearAside({ field, pair }) {
     </>
   );
 }
-function GoalAside({ state, plan, credits }) {
+function GoalAside({ state, plan, credits, onGoal }) {
   /* 이수로 기록하면 흐름의 물결이 닿은 뒤에 학점이 오른다. */
   const seen = useRef({ value: credits.earned, delay: 0 });
   if (seen.current.value !== credits.earned)
@@ -127,12 +146,14 @@ function GoalAside({ state, plan, credits }) {
   return (
     <>
       <p className="h-aside-label">목표 직무</p>
-      <h2 className="h-aside-title" data-flow-to="">
+      <AsideLink
+        size=""
+        label={`목표 직무 ${jobName(state)}, 바꾸러 가기`}
+        onClick={onGoal}
+      >
         {jobName(state)}
-      </h2>
-      <p className="h-aside-text">
-        {TRACKS[plan.primary].name} + {TRACKS[plan.secondary].name}
-      </p>
+      </AsideLink>
+      <p className="h-aside-text">{trackLine(state, plan)}</p>
       <p className="h-meta">
         <span>졸업까지 {Math.max(0, credits.target - earned)}학점</span>
         <span>
@@ -150,7 +171,7 @@ export default function Roadmap({
   advice,
   navigate,
   notify,
-  intent,
+  news,
 }) {
   const table = useMemo(() => roadmapTable(state, advice), [state, advice]),
     { plan, pair, first } = table,
@@ -191,8 +212,7 @@ export default function Roadmap({
             ? {
                 unit: item.unit,
                 category:
-                  membership(courseOf(item.course), item.unit)?.category ||
-                  "전선",
+                  categoryIn(courseOf(item.course), item.unit) || "전선",
               }
             : {}),
         },
@@ -249,6 +269,19 @@ export default function Roadmap({
       },
     });
   }
+  /* 직접 넣은 과목만 뺄 수 있다. 추천 과목은 목표와 트랙을 바꾸면 다시 짜인다. */
+  function takeOut(item) {
+    const before = state.planning;
+    update((s) => removeCourse(s, item.course));
+    close(false);
+    notify({
+      text: `${item.name}, 로드맵에서 뺐어요.`,
+      action: {
+        label: "되돌리기",
+        run: () => update((s) => ({ ...s, planning: before })),
+      },
+    });
+  }
   function saveTask(next) {
     const isNew = !planning(state).tasks.some((t) => t.id === next.id);
     setPlanning((p) => ({
@@ -292,6 +325,17 @@ export default function Roadmap({
             )}
           </p>
           {now && <RecordForm item={item} onRecord={record} />}
+          {isAdded(state, item.course) && (
+            <div className="rd-pair">
+              <button
+                type="button"
+                className="h-plain"
+                onClick={() => takeOut(item)}
+              >
+                로드맵에서 빼기
+              </button>
+            </div>
+          )}
         </>
       );
     if (item.kind === "required")
@@ -454,27 +498,27 @@ export default function Roadmap({
     setOpen({ key: `goal-${column.id}`, column, target, below: true });
   /* 활동을 기록하고 돌아오면 물결이 한 번 지나간다. */
   useEffect(() => {
-    if (!intent?.saved) return;
+    if (!news?.saved) return;
     const timer = setTimeout(() => setPulse(1), 500);
     return () => clearTimeout(timer);
   }, []);
   /* 다른 화면에서 과목이나 활동 계획을 누르고 왔으면 그 창을 연다. */
   useEffect(() => {
-    if (!intent?.course && !intent?.task) return;
+    if (!news?.course && !news?.task) return;
     const timer = setTimeout(() => {
       const item = table.columns
           .flatMap((x) => [...x.courses, ...x.activities])
           .find((x) =>
-            intent.task
-              ? x.task?.id === intent.task
-              : x.course === intent.course && x.semester === state.semester,
+            news.task
+              ? x.task?.id === news.task
+              : x.course === news.course && x.semester === state.semester,
           ),
         target =
           item &&
           page.current?.querySelector(`[data-key="${CSS.escape(item.key)}"]`);
       if (!target) return;
-      if (intent.task) target.scrollIntoView({ block: "center" });
-      setTimeout(() => openItem(item, target), intent.task ? 80 : 0);
+      if (news.task) target.scrollIntoView({ block: "center" });
+      setTimeout(() => openItem(item, target), news.task ? 80 : 0);
     }, 420);
     return () => clearTimeout(timer);
   }, []);
@@ -574,9 +618,18 @@ export default function Roadmap({
         }
         aside={
           first ? (
-            <FirstYearAside field={field} pair={pair} />
+            <FirstYearAside
+              field={field}
+              pair={pair}
+              onField={() => navigate("tracks")}
+            />
           ) : (
-            <GoalAside state={state} plan={plan} credits={credits} />
+            <GoalAside
+              state={state}
+              plan={plan}
+              credits={credits}
+              onGoal={() => navigate("goal")}
+            />
           )
         }
       />
@@ -584,11 +637,13 @@ export default function Roadmap({
         key={first ? (pair ? "pair" : "branches") : "plan"}
         table={table}
         branches={branches}
+        general={generalLeft(state, advice)}
         onItem={openItem}
+        onGeneral={() => navigate("graduation")}
         onGoal={openGoal}
         onAdd={setTask}
         onPair={pickPair}
-        showActivities={!!intent?.task}
+        showActivities={!!news?.task}
         onMove={() => setOpen((x) => (x ? null : x))}
       />
       {first && (pair || branches.length > 0) && (
@@ -617,7 +672,7 @@ export default function Roadmap({
       )}
       {!first && !c.enrolled && (
         <p className="h-foot">
-          재학 트랙을 등록하기 전이라 목표 직무에 맞춘 트랙으로 그렸습니다.{" "}
+          재학 트랙을 등록하기 전이라 목표 직무에 맞춘 예상 트랙으로 그렸습니다.{" "}
           <button
             type="button"
             className="h-link"

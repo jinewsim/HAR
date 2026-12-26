@@ -9,6 +9,7 @@ import {
   semesterName,
 } from "../domain/engine.js";
 import { currentAcademicTerm } from "../domain/academic/academic.js";
+import { majorCategory } from "../domain/recommendation/restrictions.js";
 import { schoolStableId } from "../domain/academic/school-import.js";
 import { studentContext } from "../domain/student-context.js";
 import { OFFICIAL } from "../data/official-data.js";
@@ -68,6 +69,9 @@ export const CATEGORY = {
   자율: "자율선택",
   일선: "일반선택",
 };
+/* 그 트랙에서의 이수 구분. 학교 자료가 '전공필수'처럼 풀어 쓴 곳(AI응용학과)도 저장하는 말인 '전필'로 맞춘다. */
+export const categoryIn = (course, unit) =>
+  majorCategory(membership(course || {}, unit));
 /* 1학년은 트랙이 없어서 이수 구분으로, 2학년부터는 재학 트랙으로 묶는다. */
 export function courseLabel(r, state, plan) {
   const c = studentContext(state);
@@ -169,7 +173,7 @@ export function courseNote(course, state) {
       .filter(Boolean)
       .join(" · ");
   const { unit } = courseUnit(course, state),
-    kind = membership(course, unit)?.category,
+    kind = categoryIn(course, unit),
     track = TRACKS[unit]?.name;
   return [
     course.code,

@@ -11,6 +11,7 @@ import { keepProfile } from "../src/state/useHarState.js";
 import {
   activityRows,
   activityTerms,
+  categoryIn,
   courseTerms,
   gradeText,
   manualCourse,
@@ -336,10 +337,11 @@ test("학기가 없는 과목은 학기를 고르면 저장된다", () => {
     3,
   );
 });
-test("로그인한 기록에는 목록에 없는 과목을 담지 않고 미리 알린다", () => {
+test("로그인한 기록에도 목록에 없는 과목을 담고, 학점이 정수가 아니면 미리 알린다", () => {
   const s = enrolled(first, second),
     text = table(
       [2024, 1, "교필", "ZZZ9999", "목록에 없는 교양", 2, "A0"],
+      [2024, 1, "교필", "ZZZ9998", "반 학점 교양", 1.5, "A0"],
       rowOf(major, 2024, 1, "A0"),
     );
   const local = reviewImport(readTable(text), s),
@@ -347,14 +349,81 @@ test("로그인한 기록에는 목록에 없는 과목을 담지 않고 미리 
   assert.ok(local.courses.every((c) => !c.blocked));
   assert.deepEqual(
     student.courses.map((c) => c.blocked),
-    [true, false],
+    [false, true, false],
   );
   const next = applyImport(student, resolveImport(student, {}, s), {}, s).state,
     sent = keepProfile(next, s);
-  assert.deepEqual(sent.schoolCourses, s.schoolCourses);
+  assert.deepEqual(
+    sent.schoolCourses.map((c) => c.name),
+    ["목록에 없는 교양"],
+  );
   assert.equal(sent.schoolImports, s.schoolImports);
   assert.equal(validateState(sent), true);
-  assert.equal(sent.records.length, 1);
+  assert.equal(sent.records.length, 2);
+  registerSchoolCourses([]);
+});
+test("이름이 같아도 학수번호가 다르면 다른 교양으로 담는다", () => {
+  const typed = manualCourse("글쓰기", 3),
+    record = (course) => ({
+      id: course,
+      course,
+      grade: "A",
+      semester: 1,
+      hours: 0,
+      category: "교필",
+    }),
+    review = (known, credits) => {
+      registerSchoolCourses([known]);
+      const s = enrolled(first, second, {
+        schoolCourses: [known],
+        records: [record(known.id)],
+      });
+      return {
+        s,
+        r: reviewImport(
+          readTable(
+            table([2024, 1, "교필", "ZZZ9999", "글쓰기", credits, "A0"]),
+          ),
+          s,
+        ),
+      };
+    };
+  // 직접 적은 과목은 학수번호가 없으므로 이름으로 잇는다.
+  assert.equal(review(typed, 3).r.courses[0].same, true);
+  // 학점이 다르면 물어보고, 바꾸면 표의 학점을 따른다.
+  const { s, r } = review(typed, 2),
+    item = r.courses[0],
+    answers = { [item.key]: { exist: "replace" } };
+  assert.match(item.checks[0].text, /기록은 3학점 A0, 표는 2학점 A0/);
+  const next = applyImport(r, resolveImport(r, answers, s), answers, s).state;
+  assert.deepEqual(
+    next.schoolCourses.map((c) => [c.id, c.credits]),
+    [[typed.id, 2]],
+  );
+  assert.equal(next.records.length, 1);
+  const other = { ...typed, id: "school-abc", code: "YYY1111", manual: false };
+  assert.equal(review(other, 3).r.courses[0].before, undefined);
+  registerSchoolCourses([]);
+});
+test("이수 구분을 풀어 쓴 학과의 과목도 저장할 수 있다", () => {
+  const list = COURSES.filter((c) => c.official && c.units.includes("ai"));
+  assert.ok(list.some((c) => categoryIn(c, "ai") === "전필"));
+  for (const c of list) {
+    const s = enrolled("data", "ai", {
+      records: [
+        {
+          id: "a",
+          course: c.id,
+          grade: "A",
+          semester: 3,
+          hours: 0,
+          unit: "ai",
+          category: categoryIn(c, "ai") || "전선",
+        },
+      ],
+    });
+    assert.equal(validateState(s), true, c.name);
+  }
 });
 test("합계로 적어 둔 학점은 겹치는지 묻는다", () => {
   const s = enrolled(first, second, { generalCredits: 12 }),

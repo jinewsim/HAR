@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { useKept } from "../state/useRoute.js";
+import { Fold } from "../components/parts.jsx";
 import { SearchField, capText } from "../components/Terms.jsx";
 import { Button, Hero, Progress, Row, useCount } from "../components/ui.jsx";
 import { OFFICIAL } from "../data/official-data.js";
@@ -20,13 +22,17 @@ function useNarrow() {
 }
 
 export default function Programs({ state, update, advice, navigate, notify }) {
-  const [query, setQuery] = useState(""),
-    [picked, setPicked] = useState(null),
+  const [query, setQuery] = useKept("query", ""),
+    [picked, setPicked] = useKept("picked", null),
+    // 신청할 수 있는 것부터 보여 주고 마감된 것은 아래에 접어 둔다.
+    [past, setPast] = useKept("past", false),
     [pulse, setPulse] = useState(0),
     p = advice.points,
     first = studentContext(state).firstYear,
     total = useCount(p.total),
     list = programs(query),
+    open = list.filter((x) => x.open),
+    closed = list.filter((x) => !x.open),
     narrow = useNarrow(),
     now = list.find((x) => x.id === picked) || (narrow ? null : list[0]),
     tasks = planning(state).tasks,
@@ -114,6 +120,28 @@ export default function Programs({ state, update, advice, navigate, notify }) {
       </p>
     </section>
   );
+  const line = (x) => (
+    <React.Fragment key={x.id}>
+      <Row
+        chosen={x === now}
+        title={x.name}
+        text={x.open ? x.place : `${x.place} · ${x.date}에 마감되었습니다.`}
+        end={
+          <span className={x.open ? "h-due" : "h-due h-due-over"}>
+            {x.open && x.date && (
+              <span>
+                <b>{x.date}까지</b>
+                <em>{x.left}</em>
+              </span>
+            )}
+            <strong>{x.points}pt</strong>
+          </span>
+        }
+        onClick={() => setPicked(narrow && x === now ? null : x.id)}
+      />
+      {narrow && x === now && detail}
+    </React.Fragment>
+  );
   return (
     <Hero
       title="비교과 프로그램 찾기"
@@ -148,30 +176,21 @@ export default function Programs({ state, update, advice, navigate, notify }) {
           onChange={setQuery}
         />
         <div className="h-lined">
-          {list.map((x) => (
-            <React.Fragment key={x.id}>
-              <Row
-                chosen={x === now}
-                title={x.name}
-                text={
-                  x.open ? x.place : `${x.place} · ${x.date}에 마감되었습니다.`
-                }
-                end={
-                  <span className={x.open ? "h-due" : "h-due h-due-over"}>
-                    {x.open && x.date && (
-                      <span>
-                        <b>{x.date}까지</b>
-                        <em>{x.left}</em>
-                      </span>
-                    )}
-                    <strong>{x.points}pt</strong>
-                  </span>
-                }
-                onClick={() => setPicked(narrow && x === now ? null : x.id)}
-              />
-              {narrow && x === now && detail}
-            </React.Fragment>
-          ))}
+          {open.map(line)}
+          {/* 찾은 것이 모두 마감됐으면 접지 않고 바로 보여 준다. */}
+          {open.length
+            ? closed.length > 0 && (
+                <Fold
+                  title="마감된 프로그램"
+                  count={`${closed.length}개`}
+                  text="다음에 열릴 활동을 미리 살펴볼 때."
+                  open={past}
+                  onToggle={() => setPast(!past)}
+                >
+                  <div className="h-inside">{closed.map(line)}</div>
+                </Fold>
+              )
+            : closed.map(line)}
         </div>
         {!list.length && (
           <p className="h-nothing">

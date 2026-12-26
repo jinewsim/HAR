@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useKept } from "../state/useRoute.js";
 import { BigField } from "../components/Form.jsx";
 import { Button, Hero, Row } from "../components/ui.jsx";
 import { passedGrade, semesterName } from "../domain/engine.js";
@@ -88,7 +89,7 @@ function Detail({ plan, state, main, onMain, onRename, onRemove }) {
 export default function SavedRoadmaps({ state, update, advice, notify }) {
   const plans = [...state.savedPlans].reverse(),
     main = activePlan(state),
-    [open, setOpen] = useState(main?.id),
+    [open, setOpen] = useKept("open", main?.id),
     shown = plans.find((p) => p.id === open) || main;
   const keep = {
     savedPlans: state.savedPlans,
@@ -116,7 +117,7 @@ export default function SavedRoadmaps({ state, update, advice, notify }) {
             <>
               <p className="h-aside-label">대표 로드맵</p>
               <h2 className="h-aside-title" data-flow-to="">
-                아직 없습니다
+                아직 비어 있어요
               </h2>
               <p className="h-aside-text">포트폴리오에 담길 계획입니다.</p>
             </>

@@ -20,6 +20,7 @@ import {
   resolveView,
   roadmapTable,
   stepsFor,
+  trackLine,
   trackPairs,
   withField,
   withRo,
@@ -86,6 +87,43 @@ test("first year starts from a field, never from an assumed track", () => {
     ["1학년 1학기", "1학년 2학기", "2학년", "3학년", "4학년"],
   );
   assert.ok(table.columns[3].courses.length > 0);
+});
+test("조합을 고르기 전에는 고른 분야의 전공기초만 보여 준다", () => {
+  const blank = year(1, { records: [], interests: [] }),
+    names = (s) =>
+      roadmapTable(s, advice(s)).columns.flatMap((c) =>
+        c.courses.map((x) => x.name),
+      );
+  assert.deepEqual(names(blank), []);
+  assert.ok(roadmapTable(blank, advice(blank)).guide);
+  for (const field of Object.keys(FIELDS)) {
+    const s = withField(blank, field),
+      table = roadmapTable(s, advice(s)),
+      courses = table.columns.flatMap((c) => c.courses);
+    assert.ok(courses.length >= 1 && courses.length <= 3, field);
+    assert.equal(table.major, "전공기초", field);
+    assert.equal(table.guide, "");
+    for (const x of courses) assert.match(x.why, /전공기초 과목입니다/, field);
+  }
+  assert.deepEqual(names(withField(blank, "design")), ["기초시각디자인"]);
+  const mixed = {
+      ...withField(blank, "design"),
+      records: year(1).records.map((r) => ({ ...r, category: "전선" })),
+    },
+    table = roadmapTable(mixed, advice(mixed));
+  assert.equal(table.major, "전공");
+});
+test("재학 트랙을 등록하기 전에는 예상 트랙이라고 밝힌다", () => {
+  const plan = { primary: "data", secondary: "web" };
+  assert.equal(trackLine(year(3), plan), "빅데이터트랙 + 웹공학트랙");
+  assert.equal(
+    trackLine(year(3, { enrollment: undefined }), plan),
+    "예상 트랙 빅데이터트랙 + 웹공학트랙",
+  );
+  assert.equal(
+    trackLine(year(3), { primary: "ai", secondary: "ai" }),
+    TRACKS.ai.name,
+  );
 });
 test("every field offers combinations that really exist", () => {
   for (const field of Object.keys(FIELDS))

@@ -65,6 +65,28 @@
       format("woff2");
   unicode-range: U+0020-007E;
 }
+@font-face {
+  font-family: "HAR";
+  font-weight: 800;
+  font-display: swap;
+  src:
+    local("SUIT ExtraBold"),
+    local("SUIT-ExtraBold"),
+    url("https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT-ExtraBold.woff2")
+      format("woff2");
+  unicode-range: U+00B7, U+1100-11FF, U+3000-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: "HAR";
+  font-weight: 800;
+  font-display: swap;
+  src:
+    local("Pretendard Bold"),
+    local("Pretendard-Bold"),
+    url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-std/dist/web/static/woff2/PretendardStd-Bold.woff2")
+      format("woff2");
+  unicode-range: U+0020-007E;
+}
 
 :root {
   --font: "HAR", SUIT, Pretendard, system-ui, sans-serif;
@@ -165,17 +187,27 @@ textarea:focus-visible,
   position: fixed;
   z-index: 30;
   inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
   width: 232px;
-  padding: 24px 16px;
-  overflow-y: auto;
+  padding: 24px 0 0;
   border-right: 1px solid var(--line);
   background: var(--canvas);
 }
 .h-side > a {
   display: block;
   width: max-content;
-  margin: 8px 0 40px 11px;
+  flex: none;
+  margin: 8px 0 24px 27px;
   border-radius: 4px;
+}
+/* 메뉴를 많이 펼쳐도 로고는 남고 메뉴만 움직인다. */
+.h-side > nav {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 16px 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .h-logo {
   display: block;
@@ -255,8 +287,15 @@ textarea:focus-visible,
   padding: 0 23px;
 }
 .h-bar strong {
+  min-width: 0;
+  overflow: hidden;
   font-size: 17px;
   line-height: 26px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-lead {
+  display: contents;
 }
 .h-back {
   display: grid;
@@ -271,10 +310,12 @@ textarea:focus-visible,
   align-items: center;
   gap: 10px;
   height: 44px;
+  flex: none;
   margin: 0 -10px 0 auto;
   padding: 0 10px;
   border-radius: 6px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .h-me small {
   color: var(--text-2);
@@ -285,6 +326,15 @@ textarea:focus-visible,
 .h-me svg {
   width: 18px;
   stroke-width: 2;
+}
+.h-top-logo {
+  display: none;
+  flex: none;
+  padding: 10px 6px;
+  border-radius: 6px;
+}
+.h-top-logo .h-logo {
+  height: 22px;
 }
 .h-menu-button {
   display: none;
@@ -300,8 +350,20 @@ textarea:focus-visible,
   right: 0;
   width: min(320px, 100%);
   padding: 24px 12px 12px;
-  animation: h-open 0.16s var(--ease);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
   transform-origin: 90% 0;
+  /* 열린 길 그대로 되돌아가며 닫힌다. */
+  transition:
+    opacity 0.16s var(--ease),
+    transform 0.16s var(--ease),
+    visibility 0.16s;
+}
+.h-account.h-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
 }
 @keyframes h-open {
   from {
@@ -492,7 +554,7 @@ textarea:focus-visible,
 }
 .h-hero h1 {
   font-size: 48px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 60px;
   letter-spacing: -0.03em;
 }
@@ -638,6 +700,20 @@ textarea:focus-visible,
     #2b66f6
   );
   transition: width 0.7s var(--ease);
+}
+.h-progress u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: #b9cdfc;
+  transition: width 0.7s var(--ease);
+}
+.h-progress:has(u) {
+  position: relative;
+}
+.h-progress u + i {
+  position: relative;
+  background: linear-gradient(90deg, #7ba0f9, #6b95f9 60%, #2b66f6);
 }
 
 /* ---------- 두 칸 본문, 줄 목록, 순서 ---------- */
@@ -833,9 +909,6 @@ textarea:focus-visible,
 }
 .h-two .h-aside-title.h-md + .h-aside-title.h-md {
   margin: 0 0 16px;
-}
-.h-no-track {
-  margin-bottom: 24px;
 }
 .h-fields {
   display: grid;
@@ -2068,7 +2141,7 @@ textarea.h-input {
 }
 .h-login-intro h1 {
   font-size: 64px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 80px;
   letter-spacing: -0.035em;
 }
@@ -2126,6 +2199,1222 @@ textarea.h-input {
   bottom: 24px;
   left: 52px;
 }
+/* ---------- 직무 준비 ---------- */
+.h-job-field .h-big > input {
+  padding: 0 32px 0 0;
+  text-overflow: ellipsis;
+}
+/* 고르기 전의 안내 글은 큰 이름처럼 보이지 않게 줄인다. */
+.h-job-blank .h-big > input,
+.h-job-field .h-big > input::placeholder {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.h-job-field .h-big > svg {
+  right: 4px;
+  left: auto;
+}
+.h-job-field [role="listbox"] {
+  max-height: 420px;
+}
+.h-job-field .h-group > .h-track-label {
+  left: 8px;
+}
+.h-found b.h-now {
+  color: var(--text-brand);
+}
+.h-found [role="option"] > svg {
+  color: var(--text-brand);
+  stroke-width: 2;
+}
+.h-job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.h-job-actions > .h-btn {
+  margin-left: auto;
+}
+.h-job-actions .h-text-link,
+.h-job-list > header .h-text-link {
+  margin-left: 0;
+}
+.h-job-tabs {
+  margin: 16px 0 28px;
+}
+.h-job-list {
+  margin-top: 28px;
+}
+.h-job-list > header,
+.h-between {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.h-job-list > header .h-text-link,
+.h-between .h-text-link {
+  flex: none;
+  font-size: 13px;
+}
+.h-job-list > header .h-heading {
+  margin-bottom: 4px;
+}
+/* 고른 방법은 연한 파란 바탕으로 남긴다. */
+.h-ways .h-row-chosen {
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  padding: 12px 20px 12px 12px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--selected);
+}
+.h-gap-md {
+  margin-top: 24px;
+}
+.h-closed .h-row:last-child,
+.h-job-list .h-lined > .h-row:last-child,
+#h-job-panel .h-lined > .h-row:last-child,
+.h-job-list .h-lined:has(> .h-group) {
+  border-bottom: 1px solid var(--line);
+}
+.h-fold-row {
+  border-bottom: 1px solid var(--line);
+}
+.h-fold-row > .h-row {
+  border: 0;
+}
+.h-inside {
+  padding: 0 0 12px 16px;
+}
+.h-inside > .h-row {
+  border: 0;
+}
+.h-row-blank {
+  flex: none;
+  width: 18px;
+}
+.h-stage {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 96px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-stage i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--brand);
+  border-radius: 50%;
+}
+.h-stage-done i {
+  background: var(--brand);
+}
+.h-stage-touched i {
+  background: linear-gradient(90deg, var(--brand) 50%, transparent 50%);
+}
+.h-stage-none i {
+  height: 0;
+  border-width: 1.5px 0 0;
+  border-color: var(--text-2);
+  border-radius: 0;
+}
+.h-stage-held i {
+  border-color: var(--text-2);
+  border-style: dashed;
+}
+.h-stage-done,
+.h-stage-touched {
+  color: var(--text);
+}
+.h-evidence > p {
+  margin: 4px 0;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-evidence + .h-evidence {
+  margin-top: 12px;
+}
+.h-evidence > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 8px 8px 0;
+}
+.h-evidence > div > svg {
+  align-self: flex-start;
+  margin-top: 3px;
+  color: var(--brand);
+  stroke-width: 2;
+}
+.h-evidence > div > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+  word-break: keep-all;
+}
+.h-evidence b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.h-evidence .h-text-link {
+  flex: none;
+}
+.h-stages {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.h-stages div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 47px;
+  border-bottom: 1px solid var(--line);
+}
+.h-stages dt {
+  display: flex;
+}
+.h-stages dd {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---------- 졸업요건 ---------- */
+.h-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 10px 0 12px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.h-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.h-legend span::before {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--l);
+  content: "";
+}
+.h-legend-done {
+  --l: #5a8af8;
+}
+.h-legend-planned {
+  --l: #b9cdfc;
+}
+.h-legend-left {
+  --l: #d3dbe8;
+}
+.h-legend-other {
+  --l: #b4bfd3;
+}
+.h-row-text b small {
+  margin-left: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.h-gauge {
+  flex: none;
+  width: 136px;
+}
+.h-need {
+  flex: none;
+  width: 112px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: right;
+}
+.h-need.h-quiet {
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 14px;
+}
+.h-conditions .h-group {
+  padding-left: 112px;
+}
+.h-conditions .h-fold-row,
+.h-year .h-fold-row {
+  border: 0;
+}
+.h-conditions,
+.h-years {
+  border-bottom: 1px solid var(--line);
+}
+.h-courses > div {
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 0;
+}
+.h-courses small {
+  flex: none;
+  width: 48px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.h-courses .h-course-act {
+  flex: none;
+  width: 104px;
+  text-align: right;
+}
+.h-courses .h-link {
+  height: 32px;
+  font-weight: 700;
+}
+.h-more {
+  margin: 4px 0 12px;
+  font-weight: 700;
+}
+.h-check.h-check-near {
+  margin: 12px 0 8px;
+}
+.h-done-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.h-done-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 47px;
+  border-bottom: 1px solid var(--line);
+}
+.h-done-list svg {
+  color: var(--brand);
+  stroke-width: 2.4;
+}
+.h-done-list span {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.h-year {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.h-year + .h-year {
+  border-top: 1px solid var(--line);
+}
+.h-year > p {
+  padding: 12px 0;
+  line-height: 20px;
+}
+.h-year > p small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-brand);
+  font-size: 12px;
+  font-weight: 500;
+}
+.h-year-later > p {
+  color: var(--text-2);
+}
+
+/* ---------- 포트폴리오 ---------- */
+.h-portfolio {
+  margin-top: 40px;
+}
+.h-portfolio .h-year > p {
+  color: var(--text);
+}
+/* 긴 글은 두 줄까지만 보이고, 누르면 모두 보인다. */
+.h-portfolio .h-row-text > * {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.h-portfolio .h-row-end,
+.h-taken small {
+  font-size: 15px;
+  font-weight: 400;
+}
+.h-portfolio .h-fold-row {
+  border: 0;
+}
+.h-portfolio .h-row {
+  border: 0;
+}
+.h-portfolio .h-text-link {
+  flex: none;
+}
+.h-portfolio .h-row:has(> .h-text-link) {
+  padding-right: 0;
+}
+.h-portfolio .h-add {
+  margin: 4px 0 20px;
+  line-height: 24px;
+}
+.h-written .h-memo {
+  margin-top: 12px;
+}
+.h-written .h-form-end {
+  margin: 16px 0 20px;
+}
+.h-taken {
+  margin: 0;
+  padding: 0 0 16px 16px;
+  list-style: none;
+}
+.h-taken li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 34px 6px 0;
+}
+.h-taken span {
+  flex: 1;
+  min-width: 0;
+}
+.h-taken small {
+  color: var(--text-2);
+}
+.h-taken b {
+  width: 28px;
+  text-align: right;
+}
+.h-progress + .h-filled {
+  margin-top: 12px;
+}
+.h-filled + .h-section {
+  margin-top: 72px;
+}
+.h-options {
+  padding: 16px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+}
+.h-options .h-check {
+  margin: 0;
+}
+.h-options .h-check + .h-check {
+  margin-top: 20px;
+}
+.h-mail {
+  margin: 4px 0 0 36px;
+}
+.h-mail input {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--field);
+  background: none;
+  color: var(--text);
+}
+.h-mail input:focus {
+  border-color: var(--brand);
+  box-shadow: inset 0 -1px 0 var(--brand);
+  outline: 0;
+}
+.h-mail input[aria-invalid] {
+  border-color: var(--danger-fill);
+}
+.h-mail input::placeholder {
+  color: var(--text-3);
+}
+.h-mail small {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- 상세 메뉴와 눌러서 바꾸는 이름 ---------- */
+.h-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.h-side .h-has-sub {
+  position: relative;
+}
+.h-has-sub > .h-nav {
+  padding-right: 44px;
+}
+.h-sub-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--text-2);
+}
+.h-sub-toggle svg {
+  stroke-width: 2.2;
+}
+/* 높이를 재지 않고 짧게 펼친다. 화살표도 함께 돈다. */
+.h-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.2s var(--ease),
+    opacity 0.2s var(--ease),
+    visibility 0.2s;
+}
+.h-reveal.h-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+/* 초점 테두리가 잘리지 않게 바깥으로 조금 남긴다. */
+.h-reveal > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+:is(
+    .h-nav-more,
+    .h-me,
+    .h-sub-toggle,
+    .h-fold-row > .h-row,
+    .h-folded button,
+    .h-versus-shared button
+  )
+  > svg {
+  transition: transform 0.2s var(--ease);
+}
+:is(
+    .h-nav-more,
+    .h-me,
+    .h-sub-toggle,
+    .h-fold-row > .h-row,
+    .h-folded button,
+    .h-versus-shared button
+  )[aria-expanded="true"]
+  > svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-reveal,
+  :is(
+      .h-nav-more,
+      .h-me,
+      .h-sub-toggle,
+      .h-fold-row > .h-row,
+      .h-folded button,
+      .h-versus-shared button
+    )
+    > svg {
+    transition: none;
+  }
+}
+.h-side .h-sub {
+  padding: 4px 0;
+}
+/* 더보기는 화면이 아니라 펼치는 버튼이다. 선 아래에 작고 옅게 둔다. */
+.h-more-item {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.h-nav-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.h-nav-more svg {
+  stroke-width: 2.2;
+}
+.h-side .h-rest {
+  padding-top: 4px;
+}
+.h-side .h-rest > li:last-child {
+  margin: 0;
+}
+.h-side .h-sub li {
+  margin: 0;
+}
+.h-sub a {
+  display: block;
+  padding: 7px 12px 7px 44px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.h-sub a[aria-current] {
+  color: var(--text-brand);
+  font-weight: 700;
+}
+.h-title-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.h-title-link svg {
+  width: 18px;
+  color: var(--text-2);
+  stroke-width: 2;
+}
+@media (hover: hover) {
+  .h-sub a:hover,
+  .h-title-link:hover,
+  .h-title-link:hover b {
+    color: var(--text-brand);
+  }
+  .h-sub-toggle:hover {
+    background: #05163d0a;
+  }
+}
+
+/* ---------- 분야 탐색 ---------- */
+.h-heading small {
+  margin-left: 10px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.h-swap {
+  display: inline-block;
+  animation: h-swap 0.36s var(--ease);
+}
+@keyframes h-swap {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+.h-explore {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  margin: 48px 0 0 -12px;
+}
+.h-explore nav {
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+}
+.h-explore nav > button:not(.h-text-link) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 2px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-align: left;
+}
+.h-explore nav button span:not(.h-sr) {
+  flex: 1;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.h-explore nav button b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+.h-explore nav button small {
+  display: block;
+  font-size: inherit;
+}
+.h-explore nav button svg {
+  width: 18px;
+  color: var(--brand);
+  stroke-width: 2.4;
+}
+.h-explore nav [aria-current] {
+  background: var(--selected);
+}
+.h-explore nav [aria-current] b {
+  color: var(--text-brand);
+}
+.h-explore nav .h-text-link {
+  margin: 20px 12px 4px;
+  font-size: 13px;
+}
+.h-tracks + .h-tracks {
+  margin-top: 40px;
+}
+.h-tracks > header,
+.h-tracks > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px 18px;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.h-tracks > .h-with-condition {
+  grid-template-columns: minmax(0, 1fr) 184px 116px 18px;
+}
+.h-tracks > header {
+  padding: 6px 0 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.h-tracks .h-heading {
+  margin: 0;
+  color: var(--text);
+}
+.h-tracks > button {
+  min-height: 73px;
+  padding: 12px 0;
+}
+.h-tracks > button > svg {
+  width: 18px;
+  stroke-width: 2;
+}
+.h-first-course small {
+  display: none;
+}
+.h-first-course em {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--text-brand);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+.h-first-course em svg {
+  stroke-width: 2.4;
+}
+.h-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 28px;
+  color: var(--text-2);
+}
+
+/* ---------- 트랙 자세히 ---------- */
+.h-curriculum {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.h-curriculum .h-year > p {
+  padding: 24px 0;
+}
+.h-year > p,
+.h-versus > p {
+  color: var(--text-2);
+}
+.h-year > p.h-now,
+.h-years .h-year > p:has(b),
+.h-versus > p.h-now {
+  color: var(--text);
+  font-weight: 700;
+}
+.h-curriculum .h-year > div {
+  padding: 12px 0;
+}
+.h-no-course {
+  padding: 12px 0;
+  color: var(--text-2);
+}
+.h-course-group {
+  --g: var(--brand);
+  position: relative;
+  padding-left: 112px;
+}
+.h-course-group.h-optional {
+  --g: #7a8aa6;
+}
+.h-course-group h3 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  padding: 12px 0 0 12px;
+  color: var(--text-brand);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.h-course-group.h-optional h3 {
+  color: var(--text-2);
+}
+.h-course-group h3::before {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--g);
+  content: "";
+}
+.h-course-group ul,
+.h-versus ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-course-group li:not(.h-folded),
+.h-versus li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+}
+.h-course-group li > b,
+.h-versus li > b {
+  flex: 1;
+  min-width: 0;
+}
+.h-course-group li small,
+.h-versus li small {
+  flex: none;
+  width: 60px;
+  padding-right: 4px;
+  color: var(--text-2);
+  font-size: 14px;
+  text-align: right;
+}
+.h-course-group li .h-link {
+  flex: none;
+  height: 32px;
+  font-weight: 700;
+}
+.h-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.h-state.h-done {
+  color: var(--text-brand);
+  font-weight: 700;
+}
+.h-state svg {
+  stroke-width: 2.4;
+}
+.h-folded button,
+.h-versus-shared button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 6px;
+  color: var(--text-2);
+  text-align: left;
+}
+.h-folded svg,
+.h-versus-shared svg {
+  width: 18px;
+  color: var(--text);
+  stroke-width: 2;
+}
+.h-folded p {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding: 4px 34px 8px 0;
+  line-height: 24px;
+}
+.h-folded p b {
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- 트랙 비교 ---------- */
+.h-compare {
+  margin-top: 40px;
+}
+.h-compare > .h-heading {
+  margin-top: 36px;
+}
+.h-versus {
+  display: grid;
+  grid-template-columns: 112px repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.h-compare > .h-heading + .h-versus,
+.h-compare > .h-heading + .h-none {
+  border-top: 1px solid var(--line);
+}
+.h-versus > p small {
+  display: block;
+  color: var(--text-brand);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.h-versus.h-versus-top {
+  padding: 0 0 8px;
+}
+.h-versus-top > p {
+  padding-top: 15px;
+}
+.h-combo {
+  margin: 0 -12px;
+  padding: 8px 12px 12px;
+  border-radius: 6px;
+}
+.h-combo.h-mine {
+  background: var(--selected);
+}
+.h-combo > p {
+  color: var(--text-2);
+}
+.h-combo-menu {
+  position: relative;
+}
+.h-combo-menu h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+}
+.h-combo-menu h2 small {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.h-combo-menu h2 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.h-combo-menu h2 svg {
+  width: 18px;
+  stroke-width: 2.2;
+}
+.h-mine h2 button {
+  color: var(--text-brand);
+}
+.h-combo-list {
+  position: absolute;
+  z-index: 15;
+  top: 40px;
+  left: -12px;
+  width: calc(100% + 24px);
+}
+.h-combo-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  text-align: left;
+}
+.h-combo-list button span {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.h-combo-list button b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+.h-combo-list button[aria-current] {
+  background: var(--selected);
+}
+.h-combo-list button[aria-current] b {
+  color: var(--text-brand);
+}
+.h-combo-list button:disabled b {
+  color: var(--text-2);
+}
+.h-combo-list button:last-child {
+  margin-top: 4px;
+}
+.h-direct label {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
+.h-direct + p {
+  margin-top: 10px;
+}
+.h-combo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 44px;
+  margin-top: 12px;
+}
+.h-combo-actions > small {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.h-overlap-text {
+  display: flex;
+  gap: 10px;
+  line-height: 24px;
+}
+.h-overlap-text strong {
+  margin-left: auto;
+}
+.h-overlap {
+  position: relative;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: #e6eaf2;
+}
+.h-overlap > * {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: #b7c1d3;
+}
+.h-overlap u {
+  background: #bbd0ff;
+}
+.h-overlap s {
+  background: #5c8dff;
+}
+.h-versus .h-progress {
+  margin-top: 8px;
+}
+.h-versus .h-legend {
+  margin-bottom: 0;
+}
+.h-track-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.h-track-links .h-text-link {
+  margin: 0;
+}
+.h-versus-year {
+  padding: 8px 0;
+}
+.h-versus-year > p {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  padding: 12px 0;
+}
+.h-stuck .h-versus-year > p {
+  top: 144px;
+}
+.h-none {
+  color: var(--text-2);
+  font-weight: 400;
+}
+.h-versus-shared {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.h-versus-shared > p {
+  line-height: 24px;
+}
+.h-versus-shared > div > button {
+  min-height: 24px;
+}
+.h-versus-shared > div > b + span {
+  margin-left: 14px;
+  color: var(--text-2);
+}
+.h-versus-shared a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.h-versus .h-careers li {
+  display: block;
+  min-height: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+.h-careers li + li {
+  margin-top: 12px;
+}
+.h-careers :is(b, button) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.h-compare-notes {
+  margin: 24px 0 0 144px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+.h-btn.h-btn-small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.h-stick-job {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 48px;
+  padding: 0 23px 10px;
+  animation: h-open 0.16s var(--ease);
+}
+.h-stick-job b {
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 긴 직무 목록에서 지금 보고 있는 분야. 이름 옆에 붙여 읽는다. */
+.h-stick-job > span {
+  flex: 1;
+  min-width: 0;
+  margin-left: -4px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-stick-job .h-text-link {
+  flex: none;
+  margin-left: 0;
+  font-size: 13px;
+}
+.h-stick-job small {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.h-stick-pairs {
+  display: grid;
+  grid-template-columns: 88px repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  align-items: center;
+  height: 48px;
+  padding: 0 23px 10px;
+  animation: h-open 0.16s var(--ease);
+}
+.h-stick-pairs div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.h-stick-pairs b {
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-stick-pairs small {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13px;
+}
+@media (hover: hover) {
+  .h-explore nav > button:not(.h-text-link, [aria-current]):hover {
+    background: var(--subtle);
+  }
+  .h-tracks > button:hover b,
+  .h-folded button:hover,
+  .h-versus-shared button:hover,
+  .h-versus-shared a:hover,
+  .h-careers button:hover,
+  .h-combo-menu h2 button:hover {
+    color: var(--text-brand);
+  }
+  .h-combo-list button:not(:disabled, [aria-current]):hover {
+    background: #05163d0d;
+  }
+}
+
 @media (max-width: 1240px) {
   .h-login-intro h1 {
     font-size: 48px;
@@ -2167,6 +3456,7 @@ textarea.h-input {
 }
 .h-old .page-heading h1 {
   font-size: 48px;
+  font-weight: 800;
   line-height: 60px;
   letter-spacing: -0.03em;
 }
@@ -2245,6 +3535,25 @@ textarea.h-input {
     margin-left: 0;
     padding: 16px 16px 72px;
   }
+  /* 로고와 지금 화면의 이름을 얇은 선으로 나눈다. */
+  .h-top-logo {
+    position: relative;
+    display: block;
+    margin-right: 24px;
+  }
+  .h-top-logo::after {
+    position: absolute;
+    top: 13px;
+    right: -9px;
+    width: 1px;
+    height: 16px;
+    background: var(--field);
+    content: "";
+  }
+  .h-top-logo + .h-back,
+  .h-top-logo + .h-lead > .h-back {
+    margin-left: -12px;
+  }
   .h-menu-button {
     display: grid;
   }
@@ -2279,8 +3588,10 @@ textarea.h-input {
   .h-pause-quiet {
     display: none;
   }
-  .h-bar {
-    padding: 0 15px;
+  .h-bar,
+  .h-stick-job {
+    padding-right: 15px;
+    padding-left: 15px;
   }
   .h-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2325,6 +3636,174 @@ textarea.h-input {
     flex: 1;
     width: auto;
     min-width: 160px;
+  }
+  .h-conditions .h-group {
+    padding-left: 0;
+  }
+  .h-explore {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-left: 0;
+  }
+  .h-explore nav {
+    position: static;
+    display: flex;
+    gap: 4px;
+    max-height: none;
+    margin: 0 -12px;
+    overflow-x: auto;
+  }
+  .h-explore nav > button:not(.h-text-link) {
+    flex: none;
+    width: auto;
+    min-height: 44px;
+  }
+  .h-explore nav button span:not(.h-sr) {
+    white-space: nowrap;
+  }
+  .h-explore nav button small {
+    display: none;
+  }
+  .h-explore nav .h-text-link {
+    flex: none;
+    margin: 0 12px;
+  }
+  .h-tracks > header > span {
+    display: none;
+  }
+  .h-tracks > header,
+  .h-tracks > .h-with-condition,
+  .h-tracks > button {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    gap: 6px 12px;
+  }
+  .h-tracks > button > span {
+    grid-column: 1;
+    font-size: 14px;
+  }
+  .h-tracks > button > span:empty {
+    display: none;
+  }
+  .h-tracks > button > svg {
+    grid-area: 1 / 2;
+  }
+  .h-first-course small {
+    display: inline;
+    margin-right: 8px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .h-course-group {
+    padding: 36px 0 0;
+  }
+  .h-course-group h3::before {
+    bottom: auto;
+    height: 18px;
+  }
+  .h-versus,
+  .h-versus-shared {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+  .h-versus > p,
+  .h-versus-shared > div {
+    grid-column: 1 / -1;
+  }
+  .h-versus-top > p,
+  .h-versus-year > p {
+    position: static;
+    padding: 4px 0 0;
+  }
+  .h-versus li {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding: 6px 0;
+  }
+  .h-versus li > b {
+    flex: 1 1 100%;
+  }
+  .h-versus li small {
+    width: auto;
+  }
+  .h-combo-menu h2 {
+    flex-wrap: wrap;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .h-overlap-text strong {
+    margin-left: 0;
+  }
+  .h-versus li > :empty {
+    display: none;
+  }
+  .h-versus li small {
+    padding: 0;
+  }
+  .h-explore nav {
+    scrollbar-width: none;
+  }
+  .h-combo-list {
+    top: 100%;
+    width: min(320px, calc(100vw - 32px));
+  }
+  .h-versus-top > div:last-child .h-combo-list {
+    right: -12px;
+    left: auto;
+  }
+  .h-combo-actions .h-btn {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .h-overlap-text {
+    flex-wrap: wrap;
+  }
+  .h-compare-notes {
+    margin-left: 0;
+  }
+  .h-stick-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    height: auto;
+    padding: 0 15px 10px;
+  }
+  .h-stick-pairs > span {
+    display: none;
+  }
+  .h-stick-pairs div {
+    display: grid;
+    gap: 4px;
+  }
+  .h-stick-pairs b {
+    font-size: 14px;
+  }
+  .h-stick-pairs .h-btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .h-gauge {
+    display: none;
+  }
+  .h-need {
+    width: auto;
+  }
+  .h-year {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .h-courses > div {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .h-courses > div > span:first-child {
+    flex: 1 1 100%;
+  }
+  .h-courses .h-course-act {
+    width: auto;
+  }
+  .h-stage {
+    width: auto;
+  }
+  .h-stages .h-stage {
+    width: 96px;
   }
   .h-term {
     grid-template-columns: minmax(0, 1fr);
@@ -2403,5 +3882,30 @@ textarea.h-input {
   .h-main {
     margin: 0;
     padding: 0;
+  }
+}
+/* 휴대폰 폭에서는 학기를 접어 화면 이름이 한 줄에 들어가게 한다. 학기는 프로필을 열면 보인다. */
+@media (max-width: 560px) {
+  /* 항목 이름을 위로 올려 글이 화면 폭을 모두 쓰게 한다. */
+  .h-portfolio .h-year {
+    display: block;
+  }
+  .h-portfolio .h-year > p {
+    padding: 14px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .h-me small {
+    display: none;
+  }
+  /* 좁으면 목록 이름보다 지금 보고 있는 분야를 남긴다. */
+  .h-stick-job b:has(+ span) {
+    display: none;
+  }
+  .h-stick-job > span {
+    margin-left: 0;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
   }
 }

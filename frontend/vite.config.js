@@ -16,8 +16,24 @@ const student = {
         request.setHeader("origin", new URL(STUDENT_API).origin);
     }),
 };
+/* 공개 로드맵은 두 서버에 모두 있다. 로그인한 학생의 요청만 학생 서버로 보낸다. */
+const PUBLIC = "/api/v1/public-roadmaps",
+  STUDENT_PREFIX = "/student-server";
+const publicRoadmaps = {
+  name: "har-public-roadmaps",
+  configureServer(server) {
+    server.middlewares.use((request, _, next) => {
+      if (
+        request.url.startsWith(PUBLIC) &&
+        /(^|;\s*)HARSESSION=/.test(request.headers.cookie || "")
+      )
+        request.url = STUDENT_PREFIX + request.url;
+      next();
+    });
+  },
+};
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), publicRoadmaps],
   base: "./",
   server: {
     host: "127.0.0.1",
@@ -26,6 +42,10 @@ export default defineConfig({
     proxy: {
       "/api/v1/auth": student,
       "/api/v1/students": student,
+      [STUDENT_PREFIX]: {
+        ...student,
+        rewrite: (path) => path.slice(STUDENT_PREFIX.length),
+      },
       "/api": API,
     },
   },

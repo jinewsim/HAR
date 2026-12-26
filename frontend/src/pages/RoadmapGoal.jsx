@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useKept } from "../state/useRoute.js";
 import Select from "../components/Select.jsx";
 import { Choice, FormRow } from "../components/Form.jsx";
 import { Button, Hero, Row } from "../components/ui.jsx";
@@ -23,8 +24,11 @@ export default function RoadmapGoal({
   update,
   advice,
   navigate,
+  leave,
+  returnTo,
   notify,
   session,
+  intent,
 }) {
   const c = studentContext(state),
     { primary, secondary } = advice.roadmap,
@@ -35,7 +39,13 @@ export default function RoadmapGoal({
       limit: state.creditLimit,
       goal: planning(state).goal,
     },
-    [form, setForm] = useState(now),
+    // 트랙 비교에서 들어오면 비교하던 조합을 미리 골라 둔다. 저장하기 전까지 로드맵은 그대로다.
+    [form, setForm] = useKept("form", {
+      ...now,
+      ...(TRACKS[intent?.primary] && TRACKS[intent.secondary]
+        ? { primary: intent.primary, secondary: intent.secondary }
+        : {}),
+    }),
     set = (key) => (value) => setForm((f) => ({ ...f, [key]: value })),
     jobs = careerRecommendations(state, advice.analysis),
     chosen = jobs.find((j) => j.id === form.job),
@@ -51,7 +61,7 @@ export default function RoadmapGoal({
       });
   /* 1학년은 직무 대신 트랙 조합을 비교한다. */
   useEffect(() => {
-    if (c.firstYear) navigate("compare");
+    if (c.firstYear) navigate("compare", null, { replace: true });
   }, []);
   if (c.firstYear) return null;
 
@@ -97,7 +107,7 @@ export default function RoadmapGoal({
       }
       return form.job === s.job ? next : chooseCareer(next, form.job);
     });
-    navigate("roadmap");
+    returnTo("roadmap");
     notify({
       text: "로드맵을 다시 그렸어요.",
       action: {
@@ -148,9 +158,16 @@ export default function RoadmapGoal({
                 onClick={() => navigate("competency")}
               />
               <Row
+                title="내 트랙 살펴보기"
+                text="트랙마다 남은 과목을 볼 때."
+                onClick={() =>
+                  navigate("track", { track: primary, back: "goal" })
+                }
+              />
+              <Row
                 title="트랙 비교하기"
                 text="지나온 과목이 어디까지 이어지는지 볼 때."
-                onClick={() => navigate("compare")}
+                onClick={() => navigate("compare", { back: "goal" })}
               />
             </div>
           </section>
@@ -239,7 +256,7 @@ export default function RoadmapGoal({
           <button
             type="button"
             className="h-plain"
-            onClick={() => navigate("roadmap")}
+            onClick={() => leave("roadmap")}
           >
             취소
           </button>

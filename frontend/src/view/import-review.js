@@ -101,8 +101,16 @@ const options = (state, max) =>
     label: semesterName(i + 1),
   }));
 
+/* 목록에 없는 과목이 이미 기록에 있는지. 이름이 같아도 학수번호가 서로 다르면 다른 과목이다. */
+const sameSchoolCourse = (row, known) =>
+  known.find((x) => x.id === row.course) ||
+  known.find(
+    (x) =>
+      nameKey(x.name) === nameKey(row.name) &&
+      (!x.code || !row.custom.code || x.code === row.custom.code),
+  );
 /* 확인할 것이 없는 과목은 checks가 비어 있다.
-   same: 기록과 같은 내용, blocked: 로그인한 기록에 아직 저장할 수 없는 과목. */
+   same: 기록과 같은 내용, blocked: 로그인한 기록에 저장할 수 없는 과목(서버는 학점을 정수로만 받는다). */
 export function reviewImport(packet, state, { student = false } = {}) {
   const c = studentContext(state),
     sample = !!state.demo && !student,
@@ -133,11 +141,12 @@ export function reviewImport(packet, state, { student = false } = {}) {
           ? { semester: semesterByYear(source.term, state) }
           : {}),
       },
-      mine =
-        row.custom && known.find((x) => nameKey(x.name) === nameKey(row.name));
+      mine = row.custom && sameSchoolCourse(row, known);
     if (mine) {
       row.course = mine.id;
-      row.custom = null;
+      // 직접 적은 학점이 표와 다르면 학교 표를 따른다.
+      row.custom =
+        mine.credits === row.credits ? null : { ...mine, credits: row.credits };
     }
     if (c.firstYear) row.unit = null;
     if (!groups.has(row.course)) groups.set(row.course, []);
@@ -183,16 +192,21 @@ export function reviewImport(packet, state, { student = false } = {}) {
             options: mine.map((u) => ({ value: u, label: TRACKS[u].name })),
           });
       }
+      // 학점이 다를 때만 학점도 함께 적는다.
+      const credit = (x) => (row.custom ? `${x?.credits}학점 ` : "");
       const same =
         !!before &&
         rows.length === 1 &&
         before.grade === row.grade &&
+        !row.custom &&
         (!row.term || before.semester === row.semester);
       if (before && !same)
         checks.push({
           id: "exist",
-          text: `이미 기록에 있는 과목입니다. 기록은 ${gradeText(before.grade)}${
-            rows.length === 1 ? `, 표는 ${gradeText(row.grade)}` : ""
+          text: `이미 기록에 있는 과목입니다. 기록은 ${credit(courseMap.get(before.course))}${gradeText(before.grade)}${
+            rows.length === 1
+              ? `, 표는 ${credit(row)}${gradeText(row.grade)}`
+              : ""
           }입니다.`,
           options: [
             { value: "keep", label: "기존 기록 유지" },
@@ -205,7 +219,7 @@ export function reviewImport(packet, state, { student = false } = {}) {
         rows,
         before,
         same,
-        blocked: student && !!row.custom,
+        blocked: student && !!row.custom && !Number.isInteger(row.credits),
         checks,
       };
     }),

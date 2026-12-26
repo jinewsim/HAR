@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Spring, clamp, mix } from "../view/spring.js";
+import { useLayer } from "../state/useRoute.js";
 import Icon from "./Icon.jsx";
 
 /* 표에서 누른 칸 옆에 뜨는 작은 창. 누른 칸에서 나오고 그 칸으로 돌아간다.
@@ -13,6 +14,7 @@ export default function PlanWindow({ open, onClose }) {
     now = open || shown,
     isOpen = useRef(false);
   isOpen.current = !!open;
+  useLayer(open, () => onClose(true));
   useLayoutEffect(() => {
     spring.current = new Spring(
       0,

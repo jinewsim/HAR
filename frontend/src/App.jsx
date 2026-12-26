@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Layout from "./components/Layout.jsx";
 import { Confirm, Toast } from "./components/ui.jsx";
 import { useHarState, useAdvice } from "./state/useHarState.js";
-import { VIEWS, resolveView } from "./view/student-view.js";
+import { Route, useRoute } from "./state/useRoute.js";
+import { insideSteps, wayOut } from "./view/route.js";
+import { VIEWS, parentOf, resolveView } from "./view/student-view.js";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -12,6 +14,9 @@ import SavedRoadmaps from "./pages/SavedRoadmaps.jsx";
 import { LoadFailed, Loading } from "./pages/Status.jsx";
 import PublicRoadmaps from "./pages/PublicRoadmaps.jsx";
 import TrackExplorer from "./pages/Tracks.jsx";
+import Fields from "./pages/Fields.jsx";
+import TrackDetail from "./pages/TrackDetail.jsx";
+import Compare from "./pages/Compare.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Replay from "./pages/Replay.jsx";
 import Competency from "./pages/Competency.jsx";
@@ -36,15 +41,17 @@ const NEW = {
   connect: Connect,
   points: Points,
   programs: Programs,
+  competency: Competency,
+  graduation: Graduation,
+  portfolio: Portfolio,
+  tracks: Fields,
+  track: TrackDetail,
+  compare: Compare,
 };
 // 새 디자인으로 아직 옮기지 않은 화면. 내용은 그대로 두고 새 틀 안에서 보여 준다.
 const OLD = {
-  tracks: TrackExplorer,
-  compare: TrackExplorer,
-  competency: Competency,
+  alltracks: TrackExplorer,
   replay: Replay,
-  graduation: Graduation,
-  portfolio: Portfolio,
   public: PublicRoadmaps,
   monitoring: Dashboard,
 };
@@ -55,29 +62,22 @@ const PROBLEM = {
 export default function App() {
   const { state, update, storageError, session } = useHarState(),
     advice = useAdvice(state),
-    [view, setView] = useState(() => resolveView(location.hash.slice(1))),
-    [intent, setIntent] = useState(null),
     [toast, setToast] = useState(null),
     problem = session.problem?.kind,
-    waiting = session.status === "loading" || session.status === "failed";
-  useEffect(() => {
-    const changed = () => setView(resolveView(location.hash.slice(1)));
-    addEventListener("hashchange", changed);
-    return () => removeEventListener("hashchange", changed);
-  }, []);
+    waiting = session.status === "loading" || session.status === "failed",
+    { entry, route } = useRoute(resolveView, !waiting),
+    { view, intent } = entry;
   useEffect(() => {
     document.title =
       view === "home"
         ? "HAR · HSU Academic Replay"
         : `${VIEWS[view].title} · HAR`;
   }, [view]);
-  /* intent: 옮겨 간 화면에서 바로 열 것. 예) 홈에서 누른 추천 과목 */
-  function navigate(next, what = null) {
-    setIntent(what);
+  /* intent: 옮겨 간 화면에서 바로 열 것. 예) 홈에서 누른 추천 과목
+     options: replace는 지금 화면을 대신하고, menu는 메뉴에서 바로 갔다는 뜻이다. */
+  function navigate(next, what = null, options) {
     if (session.status === "expired" && next !== "login") session.dismiss();
-    if (location.hash !== `#${next}`) location.hash = next;
-    setView(resolveView(next));
-    scrollTo(0, 0);
+    route.open(resolveView(next), what, options);
   }
   /* 예전 화면은 글만 보낸다. '했어요'로 끝나지 않는 글은 확인이 필요하다는 뜻이다. */
   const notify = (message) =>
@@ -86,9 +86,18 @@ export default function App() {
         ? { text: message, bad: !/[했었았왔겼웠]어요/.test(message) }
         : message,
     );
-  const shown = useRef(null);
+  const shown = useRef(null),
+    who = session.student?.id,
+    seen = useRef(who);
+  // 다른 학생으로 바뀌면 앞 학생의 되돌리기와 열어 둔 항목을 남기지 않는다.
   useEffect(() => {
-    if (session.status === "expired") navigate("login");
+    setToast(null);
+    if (seen.current && seen.current !== who) route.clear();
+    seen.current = who;
+  }, [who]);
+  useEffect(() => {
+    if (session.status === "expired")
+      navigate("login", null, { replace: true });
   }, [session.status]);
   useEffect(() => {
     if (problem === "unsaved")
@@ -126,13 +135,20 @@ export default function App() {
       update,
       advice,
       navigate,
+      leave: route.leave,
+      returnTo: route.returnTo,
       notify,
       session,
       intent,
+      // 방금 들어올 때 받은 것. 뒤로 가기로 돌아왔을 때는 비어 있다.
+      news: entry.news,
       ...(view === "public" ? { onDesign: () => navigate("roadmap") } : {}),
     };
+  const parent = intent?.back || parentOf(view, state),
+    // 직무 준비 안에서 단계를 옮긴 뒤에는 그 화면의 화살표가 한 단계씩 돌아간다.
+    stepped = view === "competency" && insideSteps(entry) > 0;
   return (
-    <>
+    <Route.Provider value={{ entry, route }}>
       <Layout
         state={state}
         view={view === "login" ? "home" : view}
@@ -140,11 +156,12 @@ export default function App() {
         session={session}
         onLogout={() => {
           session.logout();
-          navigate("login");
+          navigate("login", null, { replace: true });
         }}
         storageError={storageError}
         ready={!waiting}
-        back={intent?.back}
+        up={parent && !stepped && wayOut(entry, parent)}
+        onUp={() => route.leave(parent)}
       >
         {session.status === "loading" ? (
           <Loading />
@@ -153,17 +170,17 @@ export default function App() {
             onRetry={session.reload}
             onLeave={() => {
               session.logout();
-              navigate("login");
+              navigate("login", null, { replace: true });
             }}
           />
         ) : (
-          <div className={NEW[view] ? "h-new" : "h-old"} key={view}>
+          <div className={NEW[view] ? "h-new" : "h-old"} key={entry.page}>
             <Page {...props} />
           </div>
         )}
       </Layout>
       {confirm}
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </>
+    </Route.Provider>
   );
 }

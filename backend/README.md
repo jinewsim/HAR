@@ -117,7 +117,7 @@ npm.cmd run prepare:data
 
 다른 PowerShell 창에서 프로젝트 루트로 이동해 일반 API도 시연 서버로 연결합니다. 인증·학생 API는 기본적으로 8094를 사용합니다. 브라우저에서 `http://127.0.0.1:5173`을 엽니다.
 
-5173에서 공개 로드맵 등록(`POST /api/v1/public-roadmaps`)과 철회도 사용하려면 `frontend/vite.config.js`의 일반 `/api` 규칙 앞에 `"/api/v1/public-roadmaps": student` 프록시를 추가해야 합니다. 현재 `HAR_API`만 설정하면 이 경로의 Origin이 변환되지 않아 `403 ORIGIN_DENIED`가 발생합니다.
+5173에서 공개 로드맵(`/api/v1/public-roadmaps`)은 로그인 쿠키(`HARSESSION`)가 있으면 학생 서버(8094)로, 없으면 일반 API 서버로 전달합니다. 규칙은 `frontend/vite.config.js`에 있습니다.
 
 ```powershell
 $env:HAR_API = "http://127.0.0.1:8094"

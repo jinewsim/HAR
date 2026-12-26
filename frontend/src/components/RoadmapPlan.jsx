@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { useKept } from "../state/useRoute.js";
 import { TRACKS } from "../domain/engine.js";
 import { Spring, clamp, mix } from "../view/spring.js";
 import {
@@ -175,8 +176,10 @@ const HEAD = 64, // 학기 줄의 높이
 export default function RoadmapPlan({
   table,
   branches,
+  general,
   onItem,
   onGoal,
+  onGeneral,
   onAdd,
   onPair,
   onMove,
@@ -187,10 +190,9 @@ export default function RoadmapPlan({
     current = columns.findIndex((c) => c.when === "now"),
     old = first ? 0 : current,
     count = branches ? columns.length + 3 : columns.length,
-    [selected, setSelected] = useState(current),
-    [folded, setFolded] = useState(false),
-    [open, setOpen] = useState(showActivities),
-    [more, setMore] = useState({}),
+    [selected, setSelected] = useKept("plan-selected", current),
+    [folded, setFolded] = useKept("plan-folded", false),
+    [open, setOpen] = useKept("plan-open", showActivities),
     [stuck, setStuck] = useState(false),
     root = useRef(null),
     scroll = useRef(null),
@@ -216,10 +218,9 @@ export default function RoadmapPlan({
     ...(branches
       ? [
           {
-            id: "major",
-            name: "전공기초",
+            id: "primary",
+            name: table.major,
             tone: "primary",
-            is: (x) => x.tone === "primary" || x.tone === "secondary",
           },
         ]
       : [
@@ -240,7 +241,6 @@ export default function RoadmapPlan({
     { id: "program", name: "비교과", tone: "program", add: "비교과" },
     { id: "outside", name: "교외·상담", tone: "outside", add: "교외" },
   ];
-  const most = first ? 2 : 3;
 
   /* ---------- 너비, 줄 높이, 강조, 스크롤 ---------- */
   if (!m.current) {
@@ -442,7 +442,7 @@ export default function RoadmapPlan({
   useLayoutEffect(() => {
     if (mounted.current) c.fit(false);
     mounted.current = true;
-  }, [table, more]);
+  }, [table]);
   useLayoutEffect(() => c.sync(), [stuck]);
 
   /* 표 길이를 바꾸는 동작은 모두 여기를 지난다. 넘친 만큼 내려가고, 짧아진 만큼 올라온다.
@@ -564,12 +564,9 @@ export default function RoadmapPlan({
       ))}
     </div>
   );
+  /* 한 학기의 추천은 학기 최대 학점만큼뿐이라 접지 않고 모두 보여 준다. */
   const cellItems = (row, col, i, items) => {
-    const key = `${row.id}-${col.id}`,
-      list = keep(items),
-      long = list.length > most,
-      all = more[key],
-      now = col.when === "now";
+    const now = col.when === "now";
     return (
       <div
         key={col.id}
@@ -577,26 +574,21 @@ export default function RoadmapPlan({
         inert={folded && i < old ? "" : undefined}
       >
         <div className="rd-cell-in" data-col={i}>
-          {(long && !all ? list.slice(0, first ? 2 : most - 1) : list).map(
-            (item) => (
-              <PlanItem key={item.key} item={item} onPress={onItem} />
-            ),
+          {keep(items).map((item) => (
+            <PlanItem key={item.key} item={item} onPress={onItem} />
+          ))}
+          {row.id === "primary" && now && table.guide && (
+            <p className="rd-guide">{table.guide}</p>
           )}
-          {long && (
+          {row.id === "general" && now && general?.left > 0 && (
             <button
               type="button"
-              className="rd-more"
-              aria-expanded={!!all}
-              onClick={(e) => {
-                const button = e.currentTarget;
-                change(button, 0.45, () =>
-                  setMore((x) => ({ ...x, [key]: !all })),
-                );
-              }}
+              className="rd-add rd-left"
+              aria-label={`${general.name} ${general.left}학점 남음, 졸업요건 보기`}
+              onClick={onGeneral}
             >
-              {all
-                ? "접기"
-                : `${list.length - (first ? 2 : most - 1)}개 더 보기`}
+              {general.name} {general.left}학점 남음
+              <Icon name="right" size={16} />
             </button>
           )}
           {row.add && now && (
@@ -710,7 +702,7 @@ export default function RoadmapPlan({
                 <div
                   className="rd-row rd-fit"
                   key={row.id}
-                  data-min={branches && row.id === "general" ? 238 : 72}
+                  data-min={branches && row.id === "general" ? 268 : 72}
                   ref={(el) => {
                     if (el) rowEls.current[row.id] = el;
                     else delete rowEls.current[row.id];
@@ -726,7 +718,7 @@ export default function RoadmapPlan({
                       row,
                       col,
                       i,
-                      col.courses.filter(row.is || ((x) => x.tone === row.id)),
+                      col.courses.filter((x) => x.tone === row.id),
                     ),
                   )}
                 </div>

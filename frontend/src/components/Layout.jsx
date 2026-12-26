@@ -1,15 +1,27 @@
 import React, { createContext, useEffect, useRef, useState } from "react";
+import { useLayer } from "../state/useRoute.js";
+import { Reveal, useOpen } from "./parts.jsx";
 import { TRACKS, FIELDS, semesterName } from "../domain/engine.js";
 import { studentContext } from "../domain/student-context.js";
-import { VIEWS, fieldOf, menuFor, withRo } from "../view/student-view.js";
+import {
+  VIEWS,
+  fieldOf,
+  menuFor,
+  parentOf,
+  submenuOf,
+  withRo,
+} from "../view/student-view.js";
 import Icon, { Logo } from "./Icon.jsx";
 
 /* 스크롤을 내렸을 때 화면이 상단 바 아래에 이어 붙일 자리. 로드맵의 학기 줄이 쓴다. */
 export const TopSlot = createContext(null);
+/* 화면 이름의 왼쪽 자리. 한 화면 안에서 단계가 나뉘는 직무 준비가 뒤로 가는 화살표를 넣는다. */
+export const LeadSlot = createContext(null);
 
-function NavItem({ id, here, onGo }) {
+/* 하위 화면이 있는 메뉴는 오른쪽 화살표로 펼친다. 이름을 누르면 그 화면으로 간다. */
+function NavItem({ id, here, view, onGo, sub = [], open, onToggle }) {
   return (
-    <li>
+    <li className={sub.length ? "h-has-sub" : ""}>
       <a
         className="h-nav"
         href={`#${id}`}
@@ -22,15 +34,46 @@ function NavItem({ id, here, onGo }) {
         <Icon name={VIEWS[id].icon} />
         {VIEWS[id].title}
       </a>
+      {sub.length > 0 && (
+        <button
+          type="button"
+          className="h-sub-toggle"
+          aria-expanded={open}
+          aria-label={`${VIEWS[id].title} 상세 메뉴`}
+          onClick={onToggle}
+        >
+          <Icon name="down" size={16} />
+        </button>
+      )}
+      {sub.length > 0 && (
+        <Reveal open={open}>
+          <ul className="h-sub">
+            {sub.map(([to, title]) => (
+              <li key={to}>
+                <a
+                  href={`#${to}`}
+                  aria-current={view === to ? "page" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onGo(to);
+                  }}
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      )}
     </li>
   );
 }
-function Account({ state, session, onGo, onLogout }) {
+function Account({ open, state, session, onGo, onLogout }) {
   const c = studentContext(state),
     field = fieldOf(state),
     student = session.kind === "student";
   return (
-    <div className="h-account h-glass" id="h-account">
+    <div className={`h-account h-glass ${open ? "h-open" : ""}`} id="h-account">
       <div>
         <h2>
           {state.name}
@@ -95,14 +138,17 @@ export default function Layout({
   onLogout,
   storageError,
   ready = true,
-  back,
+  up,
+  onUp,
   children,
 }) {
   const menu = menuFor(state),
-    parent = VIEWS[view].parent,
+    parent = parentOf(view, state),
     here = parent || view,
     [slot, setSlot] = useState(null),
+    [lead, setLead] = useState(null),
     [more, setMore] = useState(menu.more.includes(here)),
+    [groups, toggleGroup, setGroups] = useOpen([here]),
     [account, setAccount] = useState(false),
     [side, setSide] = useState(false),
     main = useRef(null),
@@ -110,6 +156,8 @@ export default function Layout({
     me = useRef(null);
   useEffect(() => {
     if (menu.more.includes(here)) setMore(true);
+    // 지금 있는 메뉴를 펼친다. 이미 펼쳐 둔 다른 메뉴는 접지 않는다.
+    setGroups((list) => (list.includes(here) ? list : [...list, here]));
     setAccount(false);
     setSide(false);
     if (first.current) first.current = false;
@@ -133,10 +181,12 @@ export default function Layout({
       removeEventListener("pointerdown", away);
     };
   }, [account, side]);
+  // 휴대폰에서 뒤로 가면 메뉴만 닫힌다.
+  useLayer(side, () => setSide(false));
   const go = (id) => {
     setAccount(false);
     setSide(false);
-    navigate(id);
+    navigate(id, null, { menu: true });
   };
   return (
     <>
@@ -154,23 +204,35 @@ export default function Layout({
         <nav aria-label="주 메뉴">
           <ul>
             {menu.main.map((id) => (
-              <NavItem key={id} id={id} here={here} onGo={go} />
+              <NavItem
+                key={id}
+                id={id}
+                here={here}
+                view={view}
+                onGo={go}
+                sub={submenuOf(id, state)}
+                open={groups.includes(id)}
+                onToggle={() => toggleGroup(id)}
+              />
             ))}
-            <li>
+            <li className="h-more-item">
               <button
                 type="button"
-                className="h-nav"
+                className="h-nav-more"
                 aria-expanded={more}
                 onClick={() => setMore(!more)}
               >
-                <Icon name={more ? "up" : "down"} />
                 더보기
+                <Icon name="down" size={16} />
               </button>
+              <Reveal open={more}>
+                <ul className="h-rest">
+                  {menu.more.map((id) => (
+                    <NavItem key={id} id={id} here={here} onGo={go} />
+                  ))}
+                </ul>
+              </Reveal>
             </li>
-            {more &&
-              menu.more.map((id) => (
-                <NavItem key={id} id={id} here={here} onGo={go} />
-              ))}
           </ul>
         </nav>
       </aside>
@@ -189,24 +251,37 @@ export default function Layout({
                 >
                   <Icon name="menu" />
                 </button>
-                {parent && (
+                {/* 메뉴가 접히는 좁은 창에서도 어디서든 홈으로 간다. */}
+                <a
+                  href="#home"
+                  className="h-top-logo"
+                  aria-label="홈으로 가기"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go("home");
+                  }}
+                >
+                  <Logo />
+                </a>
+                {!up && <span className="h-lead" ref={setLead} />}
+                {up && (
                   <button
                     type="button"
                     className="h-back"
-                    aria-label={`${withRo(VIEWS[back || parent].title)} 돌아가기`}
-                    onClick={() => go(back || parent)}
+                    aria-label={`${withRo(VIEWS[up].title)} 돌아가기`}
+                    onClick={onUp}
                   >
                     <Icon name="left" />
                   </button>
                 )}
-                <strong>{VIEWS[here].title}</strong>
+                <strong>{VIEWS[up || here].title}</strong>
                 {ready && (
                   <button
                     type="button"
                     ref={me}
                     className="h-me"
                     aria-expanded={account}
-                    aria-controls={account ? "h-account" : undefined}
+                    aria-controls="h-account"
                     onClick={() => setAccount(!account)}
                   >
                     <small>{semesterName(state.semester)}</small>
@@ -217,8 +292,9 @@ export default function Layout({
               </div>
               <div ref={setSlot} />
             </header>
-            {account && (
+            {ready && (
               <Account
+                open={account}
                 state={state}
                 session={session}
                 onGo={go}
@@ -235,7 +311,9 @@ export default function Layout({
               프로필에서 기록을 파일로 저장해 주세요.
             </p>
           )}
-          <TopSlot.Provider value={slot}>{children}</TopSlot.Provider>
+          <LeadSlot.Provider value={lead}>
+            <TopSlot.Provider value={slot}>{children}</TopSlot.Provider>
+          </LeadSlot.Provider>
         </div>
       </main>
     </>

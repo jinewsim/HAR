@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { BigField, Choice, FormRow } from "../components/Form.jsx";
+import { useKept } from "../state/useRoute.js";
+import { BigField, Choice, FormRow, Missing } from "../components/Form.jsx";
 import { Button, Hero, Row } from "../components/ui.jsx";
 import { semesterName } from "../domain/engine.js";
 import {
@@ -17,17 +18,8 @@ import {
 const NO_SKILLS = [0, 0, 0, 0, 0];
 const chars = (v) => ({ width: `${Math.max(1, v.length) + 0.4}ch` });
 
-function Form({
-  state,
-  update,
-  navigate,
-  notify,
-  activity,
-  task,
-  draft,
-  back,
-}) {
-  const [form, setForm] = useState({
+function Form({ state, update, leave, notify, activity, task, draft, back }) {
+  const [form, setForm] = useKept("form", {
       name: activity?.name || task?.name || draft?.name || "",
       type: activity
         ? activity.type || "기타"
@@ -81,9 +73,7 @@ function Form({
       (r) =>
         r.semester === shown && r.activity && r.activity.id !== activity?.id,
     );
-  function leave() {
-    navigate(back || "records", { tab: "activities" });
-  }
+  const cancel = () => leave(back || "records", { tab: "activities" });
   function save(e) {
     e.preventDefault();
     if (!ready) return;
@@ -132,7 +122,7 @@ function Form({
       });
       return;
     }
-    navigate(back || "records", { tab: "activities", saved: !activity });
+    leave(back || "records", { tab: "activities", saved: !activity });
     notify({
       text: `${next.name}, ${activity ? "기록을 수정했어요." : "활동으로 기록했어요."}`,
       action: {
@@ -147,7 +137,7 @@ function Form({
       ...s,
       activities: s.activities.filter((a) => a.id !== activity.id),
     }));
-    navigate("records", { tab: "activities" });
+    leave(back || "records", { tab: "activities" });
     notify({
       text: `${activity.name}, 기록을 지웠어요.`,
       action: {
@@ -326,7 +316,7 @@ function Form({
           <Button kind="primary" type="submit" disabled={!ready}>
             저장하기
           </Button>
-          <button type="button" className="h-plain" onClick={leave}>
+          <button type="button" className="h-plain" onClick={cancel}>
             취소
           </button>
           {activity && (
@@ -338,6 +328,13 @@ function Form({
               기록 지우기
             </button>
           )}
+          <Missing
+            items={[
+              !form.name.trim() && "활동 이름",
+              !form.type && "활동 구분",
+              wrongDate ? "맞는 날짜" : !form.date && "날짜",
+            ]}
+          />
           {error?.key === "form" && (
             <small className="h-bad" role="alert">
               {error.text}
