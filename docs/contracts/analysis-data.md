@@ -8,7 +8,7 @@
 
 1. `WORK24_JOB_INFO_KEY`를 환경변수 또는 backend/.env에 설정한 환경에서 `node pipeline/analysis/work24-areas.mjs`를 실행한다. [고용24](https://www.work24.go.kr/) 직업정보 API의 직업 간 지식 중요도 33개를 확인하고, 86개 직무의 상위 8개 영역명만 outputs/analysis/work24/role-areas.json에 저장한다. 여러 직업은 동일 비중, 동점은 영역 목록 순으로 처리한 HAR 기준이다.
 2. `npm.cmd run prepare:data` 또는 앱 시작 시점에 영역명을 반영한다. 새 체크아웃에 로컬 파일이 없으면 직무 비교를 보류하고 이수 과목의 대표 영역을 표시한다. 직업별 원점수와 인증키는 번들에도 포함하지 않는다.
-3. Java와 브라우저는 P를 포함한 이수 과목 ID별로 한 번씩 집계한다. 1,123개 중 미분류 14개, 저신뢰 미검토 6개와 분류표 밖의 과목은 `experience.held`로 보낸다. 이 중 영역 후보가 있는 6개만 해당 영역의 판단 보류 근거가 된다. 미분류 과목은 특정 영역에 배정하지 않는다.
+3. Java와 브라우저는 P를 포함한 이수 과목 ID별로 한 번씩 집계한다. 1,123개 중 미분류 14개, 저신뢰 미확정 5개와 분류표 밖의 과목은 `experience.held`로 보낸다. 이 중 영역 후보가 있는 5개만 해당 영역의 판단 보류 근거가 된다. 미분류 과목은 특정 영역에 배정하지 않는다.
 4. [화면 합의](../design/screen-plan.md)에 따라 대표 영역 이수 → 보조 영역 접함 → 검토 중인 후보만 있으면 판단 보류 → 미확인 순서로 판정한다. 앞선 근거가 우선한다. 이수만 세고 판단 보류는 분모에서 뺀다. 분석 가능한 이수 과목이 없으면 개수를 표시하지 않는다.
 
 ### 12/27 추천·화면 연동
@@ -82,6 +82,7 @@ const list = jobs.filter(
 | --- | --- |
 | 실습 판정 | `practice.rule`은 null로 유지 |
 | 창업·사업개발을 GAP에서 제외 | `gapExclusion.decided`는 true, `gapExclusion.jobs`는 ["start"] |
+| 대표 영역만 확정 | `reviewedPrimaryOnly`에 과목 ID와 확정한 대표 영역을 기록한다. AI 일치도는 유지하고 보조 영역은 비운다. 원본의 대표 영역이 바뀌면 재검토한다. |
 | 근거 문장 공개 | 센터 확인 후 `evidence.publish`를 `true`로 바꾸고 `--courses=<분류 CSV>`를 붙여 실행 |
 
 분류를 새로 만들었을 때는 `--courses=<CSV>`, 직무 표를 바꿨을 때는 `--roles=<CSV>`를 붙인다. `course-areas.json`의 `meta` 버전과 날짜는 스크립트에서 함께 고친다.

@@ -1,5 +1,5 @@
 {
-  "meta": {"version":"v4","classifiedAt":"2026-12-23","source":"한성대학교 강의계획서·교과목 해설을 AI(gpt-5-mini)가 분류하고 일부를 사람이 검토","areaSource":"고용24 직업정보(한국직업정보, KNOW) 지식 항목 이름","total":1123,"classified":1109,"onHold":14},
+  "meta": {"version":"v5","classifiedAt":"2026-12-26","source":"한성대학교 강의계획서·교과목 해설을 AI(gpt-5-mini)가 분류하고 일부를 사람이 검토","areaSource":"고용24 직업정보(한국직업정보, KNOW) 지식 항목 이름","total":1123,"classified":1109,"onHold":14},
   "areas": ["경영 및 행정","사무","경제와 회계","영업과 마케팅","고객서비스","인사","상품 제조 및 공정","식품생산","컴퓨터와 전자공학","공학과 기술","디자인","건축 및 설계","기계","산수와 수학","물리","화학","생물","심리","사회와 인류","지리","의료","상담","교육 및 훈련","국어","영어","예술","역사","철학과 신학","안전과 보안","법","통신","의사소통과 미디어","운송"],
   "courses": {
     "hsu-CTH0025": {"name":"영화로 읽는 영미문화콘텐츠","status":"classified","primary":"사회와 인류","secondary":["영어","예술"],"confidence":"low","method":"ai","reviewed":true,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
@@ -364,7 +364,7 @@
     "hsu-T020055": {"name":"게임 3D 그래픽","status":"classified","primary":"디자인","secondary":["컴퓨터와 전자공학"],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
     "hsu-T022010": {"name":"캐릭터 개발 프로세스","status":"classified","primary":"디자인","secondary":["의사소통과 미디어"],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
     "hsu-T022008": {"name":"영상애니메이션 캡스톤디자인","status":"classified","primary":"의사소통과 미디어","secondary":[],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":true},"evidence":null},
-    "hsu-T022002": {"name":"영상애니메이션 스타트업워크샵","status":"classified","primary":"의사소통과 미디어","secondary":["경영 및 행정","예술"],"confidence":"low","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":true},"evidence":null},
+    "hsu-T022002": {"name":"영상애니메이션 스타트업워크샵","status":"classified","primary":"의사소통과 미디어","secondary":[],"confidence":"low","method":"human","reviewed":true,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":true},"evidence":null},
     "hsu-CTA0009": {"name":"VMD와 전시무대디자인","status":"classified","primary":"디자인","secondary":["영업과 마케팅"],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
     "hsu-T028015": {"name":"AI 공간디자인기초","status":"classified","primary":"디자인","secondary":["컴퓨터와 전자공학"],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
     "hsu-T026003": {"name":"공간 조형","status":"classified","primary":"디자인","secondary":["건축 및 설계"],"confidence":"high","method":"ai","reviewed":false,"hasPractice":null,"practiceCandidates":{"A":true,"B1":null,"B2":null,"C":false},"evidence":null},
