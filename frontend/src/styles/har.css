@@ -2657,9 +2657,13 @@ textarea.h-input {
 .h-mail small {
   display: block;
   margin-top: 6px;
-  color: var(--danger);
+  color: var(--text-3);
   font-size: 13px;
   line-height: 18px;
+  word-break: keep-all;
+}
+.h-mail .h-bad {
+  color: var(--danger);
 }
 
 /* ---------- 상세 메뉴와 눌러서 바꾸는 이름 ---------- */

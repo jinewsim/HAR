@@ -11,6 +11,7 @@ import {
   graduationStats,
   pointStats,
 } from "../src/domain/academic/academic.js";
+import { planning } from "../src/domain/academic/academic-plan.js";
 import { portfolioHtml } from "../src/view/portfolio-document.js";
 import {
   NOTHING,
@@ -138,6 +139,28 @@ test("email is optional, checked and kept with the plan", () => {
     assert.ok(!validEmail(bad), bad);
   assert.ok(validateState(withEmail(defaultState(), "me@example.com")));
   assert.ok(!validateState(withEmail(defaultState(), 3)));
+});
+test("a saved email stays in the record when it is left out of the document", () => {
+  const mail = "student-a@example.com",
+    s = withEmail(state(), mail);
+  assert.ok(!html(s, { email: false }, mail).includes(mail));
+  assert.equal(s.planning.email, mail);
+  assert.ok(html(s, { email: true }, mail).includes(mail));
+  // 주소가 틀리면 고르더라도 문서에 넣지 않는다.
+  assert.ok(!html(s, { email: true }, "student-a@").includes("student-a@"));
+});
+test("records without an email open, and a cleared email stays cleared", () => {
+  const old = state();
+  delete old.planning?.email;
+  assert.ok(validateState(old));
+  assert.equal(planning(old).email, "");
+  const cleared = withEmail(withEmail(state(), "student-a@example.com"), ""),
+    reopened = JSON.parse(JSON.stringify(cleared));
+  assert.ok(validateState(reopened));
+  assert.equal(planning(reopened).email, "");
+  assert.ok(!html(reopened, { email: true }, "").includes("student-a"));
+  assert.ok(validateState(withEmail(state(), "a".repeat(254))));
+  assert.ok(!validateState(withEmail(state(), "a".repeat(255))));
 });
 test("a long text is led by its first sentence", () => {
   assert.deepEqual(opening("첫 문장. 다음 문장."), ["첫 문장.", "다음 문장."]);
