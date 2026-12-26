@@ -151,12 +151,21 @@ export function applySettings(courses, jobs, settings, withEvidence = false) {
     throw Error("Evidence is missing. Import it with --courses.");
   for (const id of gapExclusion.jobs)
     if (!jobs.some((job) => job.id === id)) throw Error("Unknown job: " + id);
+  // Reapply confirmed primary-only decisions on CSV import. A changed
+  // primary needs a fresh review, not a silent override.
+  const primaryOnly = settings.reviewedPrimaryOnly ?? {};
+  for (const [id, area] of Object.entries(primaryOnly))
+    if (courses[id]?.status !== "classified" || courses[id].primary !== area)
+      throw Error("Review primary area again: " + id);
   return {
     courses: Object.fromEntries(
       Object.entries(courses).map(([id, c]) => [
         id,
         {
           ...c,
+          ...(Object.hasOwn(primaryOnly, id)
+            ? { secondary: [], method: "human", reviewed: true }
+            : {}),
           hasPractice: practice.rule
             ? c.practiceCandidates[practice.rule]
             : null,
@@ -263,8 +272,8 @@ async function main() {
     resolve(out, "course-areas.json"),
     coursesJson(
       {
-        version: "v4",
-        classifiedAt: "2026-12-23",
+        version: "v5",
+        classifiedAt: "2026-12-26",
         source:
           "한성대학교 강의계획서·교과목 해설을 AI(gpt-5-mini)가 분류하고 일부를 사람이 검토",
         areaSource: "고용24 직업정보(한국직업정보, KNOW) 지식 항목 이름",

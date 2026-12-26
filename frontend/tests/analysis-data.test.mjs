@@ -91,6 +91,22 @@ test("team decisions change only the setting's own values", () => {
     evidence: { publish: false },
   };
   const before = applySettings(source, work, base);
+  const reviewed = { ...base, reviewedPrimaryOnly: { "hsu-X1": "디자인" } };
+  const confirmed = applySettings(source, work, reviewed).courses["hsu-X1"];
+  assert.deepEqual(confirmed, {
+    ...before.courses["hsu-X1"],
+    secondary: [],
+    reviewed: true,
+    method: "human",
+  });
+  assert.throws(
+    () =>
+      applySettings(source, work, {
+        ...base,
+        reviewedPrimaryOnly: { "hsu-X1": "예술" },
+      }),
+    /Review primary area/,
+  );
   assert.equal(before.courses["hsu-X1"].hasPractice, null);
   assert.equal(before.courses["hsu-X1"].evidence, null);
   assert.ok(!JSON.stringify(before).includes("비공개"));

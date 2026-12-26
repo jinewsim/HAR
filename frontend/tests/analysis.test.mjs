@@ -233,7 +233,18 @@ test("pending classifications only hold affected areas and planned courses never
   const pending = Object.keys(source).filter(
     (id) => source[id].confidence === "low" && !source[id].reviewed,
   );
-  assert.equal(pending.length, 6);
+  assert.deepEqual(pending.sort(), [
+    "hsu-CTS0015",
+    "hsu-P017011",
+    "hsu-R01E001",
+    "hsu-V020035",
+    "hsu-W030040",
+  ]);
+  assert.deepEqual(courseExperience(["hsu-T022002"]), {
+    primary: { "의사소통과 미디어": ["hsu-T022002"] },
+    secondary: {},
+    held: [],
+  });
   for (const id of pending) {
     const role = {
       id: "sample",
