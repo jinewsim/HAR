@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { parseCsv } from "../build-analysis-data.mjs";
+import { topAreas } from "./role-ranking.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (file) => readFile(new URL(file, root), "utf8");
@@ -46,7 +47,7 @@ async function importance(code) {
   if (
     names.length !== areas.length ||
     scores.length !== names.length ||
-    scores.includes("") ||
+    scores.some((score) => !score.trim()) ||
     areas.some((area) => !(map.get(area) >= 0 && map.get(area) <= 100))
   ) {
     throw Error(code + " 지식 33개 검증 실패 " + names.length + "개");
@@ -57,17 +58,14 @@ async function importance(code) {
 
 const profiles = {};
 for (const job of jobs.filter((job) => job.inGap)) {
-  const codes = links
-    .find((row) => row.id === job.id)
-    .work24JobCodes.split("|");
+  const matches = links.filter((row) => row.id === job.id);
+  if (matches.length !== 1) throw Error(job.id + " 직업 연결표 확인 필요");
+  const codes = matches[0].work24JobCodes.split("|");
+  if (new Set(codes).size !== codes.length)
+    throw Error(job.id + " 직업코드 중복");
   const rows = [];
   for (const code of codes) rows.push(await importance(code));
-  // Equal weights for occupations linked to the same role. Preserve catalog order on ties.
-  const total = (area) => rows.reduce((sum, row) => sum + row.get(area), 0);
-  profiles[job.id] = areas
-    .slice()
-    .sort((a, b) => total(b) - total(a))
-    .slice(0, 8);
+  profiles[job.id] = topAreas(areas, rows);
 }
 const dir = new URL("outputs/analysis/work24/", root);
 await mkdir(dir, { recursive: true });
